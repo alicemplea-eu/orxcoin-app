@@ -10,21 +10,23 @@
         document.write('<scr' + 'ipt src="https://' + 'unpkg.com' + '/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></scr' + 'ipt>');
     </script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="gate-audio.css">
 </head>
 <body>
+    <div id="royalGate" class="royal-gate" onclick="openRoyalGate()">
+        <div class="gate-door gate-left"><div class="gate-emblem"></div></div>
+        <div class="gate-door gate-right"><div class="gate-emblem"></div></div>
+        <div class="gate-tap-hint">TAP TO ENTER ORX WORLD</div>
+    </div>
+
     <header class="top-bar">
         <div class="user-pill">
             <span id="verifiedIcon" class="unverified-dot"></span>
             <span id="userName">Miner</span>
         </div>
         <div class="top-actions">
-            <button class="icon-btn" onclick="toggleModal('infoModal', true)">ℹ️</button>
-            <select id="langSelect" class="lang-box">
-                <option value="en">EN</option>
-                <option value="ar">AR</option>
-                <option value="ru">RU</option>
-                <option value="es">ES</option>
-            </select>
+            <button class="icon-btn" onclick="toggleModal('settingsModal', true)">⚙️</button>
         </div>
     </header>
 
@@ -52,7 +54,7 @@
 
         <button class="boost-btn" id="watchAdBtn">
             <span>🚀 <span data-i18n="watchAd">Boost Hashrate +5% (15s Ad)</span></span>
-            <small><span data-i18n="adsLeft">Boosts Left:</span> <b id="adsLeft">30</b>/30</small>
+            <small><span data-i18n="adsLeft">Optional Boosts Left:</span> <b id="adsLeft">30</b>/30</small>
         </button>
     </main>
 
@@ -68,11 +70,12 @@
         <div class="glass-card task-item">
             <div>
                 <h4 data-i18n="adTaskTitle">Support Liquidity Pool</h4>
-                <small data-i18n="adTaskDesc">Watch 5 ads today (+0.25 $ORX)</small>
+                <small data-i18n="adTaskDesc">Watch 5 optional ads today (+0.25 $ORX)</small>
             </div>
             <button class="sm-gold-btn" id="adTaskBtn" data-i18n="verify">Verify</button>
         </div>
     </main>
+
     <main id="tab-team" class="page">
         <h2 class="section-title" data-i18n="teamTitle">Hierarchical Network</h2>
         <div class="glass-card">
@@ -86,9 +89,13 @@
         <h3 class="sub-title" data-i18n="leaderTitle">Top Verified Miners</h3>
         <div id="leaderboardList" class="list-box"></div>
     </main>
-
     <main id="tab-profile" class="page">
+        <h2 class="section-title" data-i18n="profileTitle">Personal Profile & Wallet</h2>
         <div class="glass-card">
+            <div style="margin-bottom:10px; font-size:13px; color:#cbd5e1;">
+                <span data-i18n="statusLabel">Account Status:</span>
+                <strong id="profileStatusText" style="color:#ef4444;">Unverified</strong>
+            </div>
             <div id="ton-connect" style="display:flex; justify-content:center; margin-bottom:12px;"></div>
             <button class="verify-btn" id="verifyAccountBtn" data-i18n="verifyAcc">Verify Account (0.05 TON)</button>
             <p class="tiny-note" data-i18n="burnNote">Unverified balances will be burned before TGE.</p>
@@ -111,22 +118,42 @@
         <button class="nav-btn" onclick="switchTab('profile', this)" data-i18n="navProfile">👤 Profile</button>
     </nav>
 
-    <div id="infoModal" class="modal-overlay">
-        <div class="modal-card">
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-card" style="max-height: 85vh; overflow-y: auto;">
             <div class="modal-header">
-                <h2 data-i18n="wpTitle">ORXcoin Whitepaper & Rules</h2>
-                <button class="close-btn" onclick="toggleModal('infoModal', false)">✕</button>
+                <h2 data-i18n="settingsTitle">Settings & Official Docs</h2>
+                <button class="close-btn" onclick="toggleModal('settingsModal', false)">✕</button>
             </div>
             <div class="modal-body">
+                <div class="info-section" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span data-i18n="langLabel">Language:</span>
+                    <select id="langSelect" class="lang-box">
+                        <option value="en">English (EN)</option>
+                        <option value="ar">العربية (AR)</option>
+                        <option value="ru">Русский (RU)</option>
+                        <option value="es">Español (ES)</option>
+                    </select>
+                </div>
+                <div class="info-section" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span data-i18n="soundLabel">Sound Effects:</span>
+                    <button class="sm-gold-btn" id="toggleSoundBtn" onclick="toggleSoundFX()">ON 🔊</button>
+                </div>
                 <div class="info-section">
-                    <h3 data-i18n="supplyTitle">Tokenomics (99,000,000 Fixed)</h3>
+                    <h3 data-i18n="wpTitle">Whitepaper & Tokenomics (99M Fixed)</h3>
                     <p>• 70% Community Mining & Airdrop (69.3M $ORX)</p>
                     <p>• 15% Liquidity Pool (Ad & Verification Funded)</p>
                     <p>• 10% Marketing & Hierarchical Referrals</p>
                     <p>• 5% Team (Locked Vesting for Transparency)</p>
                 </div>
                 <div class="info-section">
-                    <h3 data-i18n="protectTitle">Community & Anti-Sybil Rules</h3>
+                    <h3 data-i18n="roadTitle">Official Roadmap (TON Network)</h3>
+                    <p>• Phase 1: Global Launch, Halving & Ad Liquidity</p>
+                    <p>• Phase 2: 100K Users & Public Treasury Audit</p>
+                    <p>• Phase 3: Anti-Sybil Burn & TON Connect</p>
+                    <p>• Phase 4: Mint 99M $ORX & DEX Listing</p>
+                </div>
+                <div class="info-section">
+                    <h3 data-i18n="protectTitle">Community Protection & Terms</h3>
                     <p>• Bitcoin-style Halving reduces mining rate as network grows.</p>
                     <p>• 1 Account per Telegram ID. Multi-accounting = Permanent Ban.</p>
                     <p>• Unverified accounts (no 0.05 TON check) are burned at TGE.</p>
@@ -138,6 +165,7 @@
 
     <script src="db-config.js"></script>
     <script src="i18n.js"></script>
+    <script src="audio-fx.js"></script>
     <script src="mining-ads.js"></script>
     <script src="wallet-profile.js"></script>
 </body>
