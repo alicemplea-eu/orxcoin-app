@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ORXcoin ($ORX)</title>
+    <script src="https://telegram.org"></script>
+    <script src="https://adsgram.ai"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="top-bar">
+        <span class="user-tag" id="userName">Miner</span>
+        <select id="langSelect" class="lang-box">
+            <option value="en">EN</option>
+            <option value="ar">AR</option>
+            <option value="ru">RU</option>
+            <option value="es">ES</option>
+        </select>
+    </div>
+
+    <div id="tab-mine" class="page active">
+        <div class="balance-card">
+            <div class="label" data-i18n="balance">Total Balance</div>
+            <div class="amount"><span id="balance">0.0000</span> <small>$ORX</small></div>
+            <div class="rate-badge"><span data-i18n="speed">Rate:</span> <span id="rateVal">0.100</span> $ORX/h</div>
+        </div>
+
+        <div class="reactor" id="mineBtn">
+            <div class="core">
+                <h1>ORX</h1>
+                <span id="btnStatus" data-i18n="start">START MINING</span>
+            </div>
+        </div>
+
+        <div class="timer-box">
+            <span data-i18n="remaining">Session Timer:</span>
+            <strong id="timerDisplay">08:00:00</strong>
+        </div>
+
+        <button class="ad-btn" id="watchAdBtn">
+            🎬 <span data-i18n="watchAd">Watch Ad (15s) +5% Speed</span>
+        </button>
+        <div class="ad-counter"><span data-i18n="adsLeft">Daily Ads Left:</span> <span id="adsLeft">30</span>/30</div>
+    </div>
+
+    <div id="tab-info" class="page">
+        <h2 data-i18n="wpTitle">ORXcoin Whitepaper</h2>
+        <div class="info-card">
+            <h3 data-i18n="supplyTitle">Tokenomics (99M Fixed)</h3>
+            <p>70% Community Airdrop (69.3M $ORX)</p>
+            <p>15% Liquidity Pool (Ad-Funded)</p>
+            <p>10% Marketing & Referrals</p>
+            <p>5% Team (Locked Vesting)</p>
+        </div>
+        <div class="info-card">
+            <h3 data-i18n="roadTitle">Roadmap (TON Network)</h3>
+            <p><b>Phase 1:</b> Global Launch & Ad Revenue</p>
+            <p><b>Phase 2:</b> 100K Users & Liquidity Audit</p>
+            <p><b>Phase 3:</b> Anti-Bot Filter & TON Wallet</p>
+            <p><b>Phase 4:</b> Mint 99M $ORX & DEX Listing</p>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('mine')" data-i18n="navMine">⛏️ Mine</button>
+        <button class="nav-btn" onclick="switchTab('info')" data-i18n="navInfo">📄 Whitepaper</button>
+    </nav>
+
+    <script src="app.js"></script>
+</body>
+</html>
