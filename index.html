@@ -57,7 +57,6 @@
             <small><span data-i18n="adsLeft">Optional Boosts Left:</span> <b id="adsLeft">30</b>/30</small>
         </button>
     </main>
-
     <main id="tab-tasks" class="page">
         <h2 class="section-title" data-i18n="tasksTitle">Daily & Recurring Tasks</h2>
         <div class="glass-card task-item">
@@ -89,6 +88,7 @@
         <h3 class="sub-title" data-i18n="leaderTitle">Top Verified Miners</h3>
         <div id="leaderboardList" class="list-box"></div>
     </main>
+
     <main id="tab-profile" class="page">
         <h2 class="section-title" data-i18n="profileTitle">Personal Profile & Wallet</h2>
         <div class="glass-card">
@@ -117,7 +117,6 @@
         <button class="nav-btn" onclick="switchTab('team', this)" data-i18n="navTeam">👥 Team</button>
         <button class="nav-btn" onclick="switchTab('profile', this)" data-i18n="navProfile">👤 Profile</button>
     </nav>
-
     <div id="settingsModal" class="modal-overlay">
         <div class="modal-card" style="max-height: 85vh; overflow-y: auto;">
             <div class="modal-header">
@@ -130,8 +129,16 @@
                     <select id="langSelect" class="lang-box">
                         <option value="en">English (EN)</option>
                         <option value="ar">العربية (AR)</option>
-                        <option value="ru">Русский (RU)</option>
+                        <option value="fr">Français (FR)</option>
                         <option value="es">Español (ES)</option>
+                        <option value="ru">Русский (RU)</option>
+                        <option value="zh">中文 (ZH)</option>
+                        <option value="hi">हिन्दी (HI)</option>
+                        <option value="pt">Português (PT)</option>
+                        <option value="tr">Türkçe (TR)</option>
+                        <option value="fa">فارسی (FA)</option>
+                        <option value="id">Bahasa Indonesia (ID)</option>
+                        <option value="de">Deutsch (DE)</option>
                     </select>
                 </div>
                 <div class="info-section" style="display:flex; justify-content:space-between; align-items:center;">
@@ -139,25 +146,25 @@
                     <button class="sm-gold-btn" id="toggleSoundBtn" onclick="toggleSoundFX()">ON 🔊</button>
                 </div>
                 <div class="info-section">
-                    <h3 data-i18n="wpTitle">Whitepaper & Tokenomics (99M Fixed)</h3>
-                    <p>• 70% Community Mining & Airdrop (69.3M $ORX)</p>
-                    <p>• 15% Liquidity Pool (Ad & Verification Funded)</p>
-                    <p>• 10% Marketing & Hierarchical Referrals</p>
-                    <p>• 5% Team (Locked Vesting for Transparency)</p>
+                    <h3 data-i18n="wpTitle">Whitepaper & Allocation (99M Total)</h3>
+                    <p data-i18n="wp1">• 70% Community Activity & Rewards (69.3M $ORX)</p>
+                    <p data-i18n="wp2">• 15% Ecosystem Reserve (Ad & Verification Supported)</p>
+                    <p data-i18n="wp3">• 10% Growth & Hierarchical Referrals</p>
+                    <p data-i18n="wp4">• 5% Core Team (Locked Vesting)</p>
                 </div>
                 <div class="info-section">
                     <h3 data-i18n="roadTitle">Official Roadmap (TON Network)</h3>
-                    <p>• Phase 1: Global Launch, Halving & Ad Liquidity</p>
-                    <p>• Phase 2: 100K Users & Public Treasury Audit</p>
-                    <p>• Phase 3: Anti-Sybil Burn & TON Connect</p>
-                    <p>• Phase 4: Mint 99M $ORX & DEX Listing</p>
+                    <p data-i18n="road1">• Phase 1: Global Launch, Halving & Ad Support</p>
+                    <p data-i18n="road2">• Phase 2: 100K Users & Public Reserve Audit</p>
+                    <p data-i18n="road3">• Phase 3: Account Verification & TON Connect</p>
+                    <p data-i18n="road4">• Phase 4: 99M $ORX Distribution & Public Launch</p>
                 </div>
                 <div class="info-section">
-                    <h3 data-i18n="protectTitle">Community Protection & Terms</h3>
-                    <p>• Bitcoin-style Halving reduces mining rate as network grows.</p>
-                    <p>• 1 Account per Telegram ID. Multi-accounting = Permanent Ban.</p>
-                    <p>• Unverified accounts (no 0.05 TON check) are burned at TGE.</p>
-                    <p>• Minimum withdrawal: 50.00 $ORX after TGE listing.</p>
+                    <h3 data-i18n="protectTitle">Community Protection & Disclaimer</h3>
+                    <p data-i18n="prot1">• Rate adjusts automatically as active network grows.</p>
+                    <p data-i18n="prot2">• 1 Account per Telegram ID. Multiple accounts are restricted.</p>
+                    <p data-i18n="prot3">• 0.05 TON is a voluntary ecosystem contribution, not a fee or profit promise.</p>
+                    <p data-i18n="prot4">• Minimum claim threshold: 50.00 $ORX after Phase 4 launch.</p>
                 </div>
             </div>
         </div>
