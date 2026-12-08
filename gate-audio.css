@@ -1,0 +1,86 @@
+.royal-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+.royal-gate.hidden {
+    display: none;
+    pointer-events: none;
+}
+
+.gate-door {
+    width: 50%;
+    height: 100%;
+    background: radial-gradient(circle at center, #1e1b4b 0%, #05070c 100%);
+    position: relative;
+    overflow: hidden;
+    transition: transform 1.6s cubic-bezier(0.77, 0, 0.175, 1);
+    display: flex;
+    align-items: center;
+}
+
+.gate-left {
+    border-right: 2px solid #fbbf24;
+    justify-content: flex-end;
+    box-shadow: inset -15px 0 30px rgba(245, 158, 11, 0.25);
+}
+
+.gate-right {
+    border-left: 2px solid #fbbf24;
+    justify-content: flex-start;
+    box-shadow: inset 15px 0 30px rgba(245, 158, 11, 0.25);
+}
+
+.royal-gate.open .gate-left {
+    transform: translateX(-102%);
+}
+
+.royal-gate.open .gate-right {
+    transform: translateX(102%);
+}
+
+.gate-emblem {
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    border: 4px solid #fbbf24;
+    box-shadow: 0 0 40px rgba(251, 191, 36, 0.6);
+    background-image: url('logo.png.jpg');
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+}
+
+.gate-left .gate-emblem {
+    transform: translateX(50%);
+}
+
+.gate-right .gate-emblem {
+    transform: translateX(-50%);
+}
+
+.gate-tap-hint {
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #fbbf24;
+    color: #fef08a;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    z-index: 10000;
+    animation: pulseHint 1.5s infinite;
+}
+
+@keyframes pulseHint {
+    0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+}
