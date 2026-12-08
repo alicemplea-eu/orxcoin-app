@@ -84,3 +84,83 @@ function updateDashboard() {
         }
     }
 }
+// زر بدء جلسة التعدين (8 ساعات) أو جمع الأرباح عند الانتهاء
+document.getElementById("mineBtn").addEventListener("click", () => {
+    if (!isTelegramEnv) {
+        alert("Security Alert: Open ORXcoin inside official Telegram App only.");
+        return;
+    }
+
+    if (sessionStart === 0) {
+        sessionStart = Date.now();
+        boostCount = 0;
+        localStorage.setItem("orx_session_start", sessionStart);
+        localStorage.setItem("orx_boost_count", boostCount);
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+        updateDashboard();
+    } else {
+        const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
+        if (elapsed >= SESSION_SECONDS) {
+            const earned = getCurrentHourlyRate() * 8;
+            balance += earned;
+            sessionStart = 0;
+            boostCount = 0;
+            localStorage.setItem("orx_balance", balance);
+            localStorage.setItem("orx_session_start", 0);
+            localStorage.setItem("orx_boost_count", 0);
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+            tg.showAlert(`🎉 Claimed +${earned.toFixed(4)} $ORX!`);
+            updateDashboard();
+        }
+    }
+});
+
+// زر مشاهدة إعلان AdsGram (إجبارية 15 ثانية بحد أقصى 30 إعلاناً يومياً)
+document.getElementById("watchAdBtn").addEventListener("click", () => {
+    if (sessionStart === 0) {
+        tg.showAlert("Start your 8-hour mining session first!");
+        return;
+    }
+
+    if (dailyAds.count >= MAX_DAILY_ADS) {
+        tg.showAlert("Daily limit reached (30/30 ads). Come back tomorrow!");
+        return;
+    }
+
+    if (!AdController) {
+        tg.showAlert("AdsGram Block ID is missing.");
+        return;
+    }
+
+    const adBtn = document.getElementById("watchAdBtn");
+    adBtn.disabled = true;
+
+    // تشغيل الإعلان - لا يحتسب إلا إذا أكمل المستخدم الـ 15 ثانية كاملة
+    AdController.show().then(() => {
+        dailyAds.count += 1;
+        boostCount += 1;
+        localStorage.setItem("orx_daily_ads", JSON.stringify(dailyAds));
+        localStorage.setItem("orx_boost_count", boostCount);
+        tg.showAlert("✅ Ad completed (15s)! Mining speed increased by +5%.");
+    }).catch(() => {
+        tg.showAlert("❌ Ad not counted! You must watch the full 15 seconds.");
+    }).finally(() => {
+        adBtn.disabled = (dailyAds.count >= MAX_DAILY_ADS);
+        updateDashboard();
+    });
+});
+
+// تغيير اللغة الفوري
+const langSelect = document.getElementById("langSelect");
+langSelect.value = currentLang;
+langSelect.addEventListener("change", (e) => {
+    currentLang = e.target.value;
+    localStorage.setItem("orx_lang", currentLang);
+    applyLanguage(currentLang);
+    updateDashboard();
+});
+
+// تشغيل التحديث التلقائي كل ثانية
+applyLanguage(currentLang);
+updateDashboard();
+setInterval(updateDashboard, 1000);
