@@ -6,9 +6,9 @@ const SESSION_SECONDS = 8 * 3600;
 const MAX_DAILY_ADS = 30;
 const AD_BOOST_PERCENT = 0.05;
 
-// ضع رقم Block ID الخاص بك من AdsGram هنا فور استلامه
-const ADSGRAM_BLOCK_ID = "YOUR_BLOCK_ID";
-const AdController = (window.Adsgram && ADSGRAM_BLOCK_ID !== "YOUR_BLOCK_ID")
+// تم ربط رقم الوحدة الإعلانية الرسمي الخاص بك من AdsGram
+const ADSGRAM_BLOCK_ID = "64453";
+const AdController = window.Adsgram
     ? window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID })
     : null;
 
