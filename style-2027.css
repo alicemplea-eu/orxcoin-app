@@ -1,7 +1,7 @@
 :root {
   --bg-void: #05070f;
-  --glass-bg: rgba(14, 20, 38, 0.72);
-  --glass-border: rgba(0, 240, 255, 0.18);
+  --glass-bg: rgba(14, 20, 38, 0.78);
+  --glass-border: rgba(0, 240, 255, 0.22);
   --gold-primary: #ffb800;
   --gold-glow: rgba(255, 184, 0, 0.45);
   --cyan-neon: #00f0ff;
@@ -25,7 +25,7 @@ body {
   color: var(--text-main);
   min-height: 100vh;
   overflow-x: hidden;
-  padding-bottom: 96px;
+  padding-bottom: 120px;
 }
 
 .quantum-bg {
@@ -33,167 +33,129 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(circle at 50% 18%, rgba(255, 184, 0, 0.12), transparent 45%),
-    radial-gradient(circle at 85% 75%, rgba(0, 240, 255, 0.1), transparent 50%),
+    radial-gradient(circle at 50% 18%, rgba(255, 184, 0, 0.14), transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(0, 240, 255, 0.12), transparent 50%),
     linear-gradient(180deg, #070a17 0%, #04060c 100%);
 }
-
-.top-hud {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 16px;
-}
-.status-pill {
+.royal-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: radial-gradient(circle at 50% 30%, #101830 0%, #04060c 85%);
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(15, 22, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-}
-
-.status-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-
-.status-dot.offline {
-  background: var(--red-idle);
-  box-shadow: 0 0 8px var(--red-idle);
-}
-
-.status-dot.online {
-  background: var(--green-live);
-  box-shadow: 0 0 12px var(--green-live);
-  animation: pulseGreen 1.4s infinite;
-}
-
-@keyframes pulseGreen {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.35); opacity: 0.7; }
-}
-
-.hud-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.icon-btn {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-main);
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  font-size: 16px;
-  cursor: pointer;
-}
-.app-viewport {
-  padding: 0 16px;
-  max-width: 480px;
-  margin: 0 auto;
-}
-
-.tab-panel {
-  display: none;
-  animation: fadeSlide 0.28s ease;
-}
-
-.tab-panel.active {
-  display: block;
-}
-
-@keyframes fadeSlide {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  padding: 16px;
-  margin-bottom: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-}
-
-.balance-hud {
-  text-align: center;
-  border-color: rgba(255, 184, 0, 0.28);
-}
-
-.hud-label {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: var(--text-muted);
-}
-
-.balance-row {
-  margin: 6px 0 10px;
-  font-size: 36px;
-  font-weight: 800;
-  color: var(--gold-primary);
-  text-shadow: 0 0 22px var(--gold-glow);
-}
-.ticker {
-  font-size: 15px;
-  color: var(--text-main);
-  margin-left: 4px;
-}
-
-.epoch-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.badge-cyan {
-  color: var(--cyan-neon);
-  background: rgba(0, 240, 255, 0.1);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.rate-gold {
-  color: var(--gold-primary);
-  font-weight: 700;
-}
-
-.quantum-stage {
-  display: flex;
   justify-content: center;
-  align-items: center;
-  margin: 8px 0;
-  position: relative;
+  padding: 20px;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
-#quantumCoinCanvas {
-  filter: drop-shadow(0 0 24px rgba(255, 184, 0, 0.35));
+.royal-gate.gate-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.timer-capsule {
+.gate-card {
+  width: 100%;
+  max-width: 380px;
+  background: rgba(14, 20, 38, 0.85);
+  border: 1px solid rgba(255, 184, 0, 0.38);
+  border-radius: 28px;
+  padding: 28px 20px;
   text-align: center;
-  background: rgba(12, 18, 34, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.2);
-  border-radius: 999px;
-  padding: 7px 18px;
-  width: fit-content;
-  margin: 0 auto 14px;
-  font-size: 13px;
+  box-shadow: 0 0 45px rgba(255, 184, 0, 0.2);
 }
 
-.timer-capsule strong {
-  color: var(--cyan-neon);
-  margin-left: 6px;
+.gate-coin-ring {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(135deg, var(--gold-primary), var(--cyan-neon));
+  box-shadow: 0 0 28px var(--gold-glow);
 }
+
+.gate-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gate-badge {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--cyan-neon);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.gate-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.gate-title span {
+  color: var(--gold-primary);
+}
+
+.gate-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 22px;
+  line-height: 1.4;
+}
+
+.gate-enter-btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, #ffb800, #ff7b00);
+  color: #05070f;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 0 26px rgba(255, 184, 0, 0.5);
+}
+
+.gate-enter-btn span {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.gate-enter-btn small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.top-hud { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+.status-pill { display: flex; align-items: center; gap: 8px; background: rgba(15, 22, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.12); padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; }
+.status-dot { width: 9px; height: 9px; border-radius: 50%; }
+.status-dot.offline { background: var(--red-idle); box-shadow: 0 0 8px var(--red-idle); }
+.status-dot.online { background: var(--green-live); box-shadow: 0 0 12px var(--green-live); animation: pulseGreen 1.4s infinite; }
+@keyframes pulseGreen { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.7; } }
+.hud-actions { display: flex; gap: 8px; }
+.icon-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main); width: 36px; height: 36px; border-radius: 12px; font-size: 16px; cursor: pointer; }
+.app-viewport { padding: 0 16px; max-width: 480px; margin: 0 auto; }
+.tab-panel { display: none; animation: fadeSlide 0.25s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.glass-card { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 15px; margin-bottom: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.balance-hud { text-align: center; border-color: rgba(255, 184, 0, 0.3); }
+.hud-label { font-size: 11px; letter-spacing: 2px; color: var(--text-muted); }
+.balance-row { margin: 4px 0 8px; font-size: 34px; font-weight: 800; color: var(--gold-primary); text-shadow: 0 0 22px var(--gold-glow); }
+.ticker { font-size: 15px; color: var(--text-main); margin-left: 4px; }
+.epoch-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.badge-cyan { color: var(--cyan-neon); background: rgba(0, 240, 255, 0.12); padding: 4px 10px; border-radius: 999px; }
+.rate-gold { color: var(--gold-primary); font-weight: 700; }
+.quantum-stage { display: flex; justify-content: center; align-items: center; margin: 4px 0; position: relative; }
+#quantumCoinCanvas { filter: drop-shadow(0 0 20px rgba(255, 184, 0, 0.4)); }
+.timer-capsule { text-align: center; background: rgba(12, 18, 34, 0.9); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 999px; padding: 6px 18px; width: fit-content; margin: 0 auto 12px; font-size: 13px; }
+.timer-capsule strong { color: var(--cyan-neon); margin-left: 6px; }
