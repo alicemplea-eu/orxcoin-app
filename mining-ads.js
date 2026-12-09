@@ -1,7 +1,7 @@
 const tg = window.Telegram.WebApp;
 tg.expand();
 
-// إعدادات التعدين الهيكلي (99 مليون عملة - جلسة 8 ساعات - نظام التنصيف)
+// إعدادات التعدين الهيكلي (99 مليون عملة - جلسة 8 ساعات - نظام التنصيف الممتد +10 سنوات)
 const SESSION_SECONDS = 8 * 3600;
 const MAX_DAILY_ADS = 30;
 const AD_BOOST_PERCENT = 0.05;
@@ -36,12 +36,14 @@ let totalVerifiedUsers = 0;
 let currentLang = localStorage.getItem("orx_lang") || "en";
 let soundEnabled = localStorage.getItem("orx_sound") !== "off";
 
-// حساب معدل التعدين الهيكلي حسب التنصيف (Bitcoin-Style Halving)
+// حساب معدل التعدين الهيكلي حسب التنصيف (6 مراحل لضمان استدامة +10 سنوات)
 function getEpochInfo() {
-    if (totalVerifiedUsers < 10000) return { epoch: "Epoch 1 (Early)", baseRate: 0.100 };
-    if (totalVerifiedUsers < 50000) return { epoch: "Epoch 2 (1st Halving)", baseRate: 0.050 };
-    if (totalVerifiedUsers < 200000) return { epoch: "Epoch 3 (2nd Halving)", baseRate: 0.025 };
-    return { epoch: "Epoch 4 (3rd Halving)", baseRate: 0.0125 };
+    if (totalVerifiedUsers < 5000) return { epoch: "Epoch 1 (Genesis)", baseRate: 0.050 };
+    if (totalVerifiedUsers < 25000) return { epoch: "Epoch 2 (1st Halving)", baseRate: 0.025 };
+    if (totalVerifiedUsers < 100000) return { epoch: "Epoch 3 (2nd Halving)", baseRate: 0.0125 };
+    if (totalVerifiedUsers < 300000) return { epoch: "Epoch 4 (3rd Halving)", baseRate: 0.00625 };
+    if (totalVerifiedUsers < 1000000) return { epoch: "Epoch 5 (4th Halving)", baseRate: 0.003125 };
+    return { epoch: "Epoch 6 (5th Halving)", baseRate: 0.0015 };
 }
 
 function getCurrentHourlyRate() {
