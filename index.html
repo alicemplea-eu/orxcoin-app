@@ -8,10 +8,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-  <link rel="stylesheet" href="style-2027.css?v=2028" />
-  <link rel="stylesheet" href="style-2027-ui.css?v=2028" />
-  <link rel="stylesheet" href="style-2027-extra.css?v=2028" />
-  <link rel="stylesheet" href="style-2027-modals.css?v=2028" />
+  <link rel="stylesheet" href="style-2027.css?v=2029" />
+  <link rel="stylesheet" href="style-2027-ui.css?v=2029" />
+  <link rel="stylesheet" href="style-2027-extra.css?v=2029" />
+  <link rel="stylesheet" href="style-2027-modals.css?v=2029" />
 </head>
 <body>
   <div id="ottomanGate" class="ottoman-gate" dir="ltr">
@@ -38,8 +38,7 @@
   <audio id="audioWelcome" src="welcome.mp3" preload="auto"></audio>
   <audio id="audioBgm" src="bgm.mp3" preload="auto" loop></audio>
   <audio id="audioReward" src="reward.mp3" preload="auto"></audio>
-  <div class="quantum-bg">
-    <div class="grid-floor"></div>
+  <div class="quantum-bg pure-space-bg">
     <div class="ambient-orb orb-gold"></div>
     <div class="ambient-orb orb-cyan"></div>
   </div>
@@ -74,13 +73,26 @@
           <div class="particle p6"></div>
           <div class="coin-shatter-wrap">
             <img src="logo.png.jpg" alt="ORX Core" class="core-coin-img" />
+            <div class="geo-shards-layer" aria-hidden="true">
+              <span class="geo-shard shard-1"></span>
+              <span class="geo-shard shard-2"></span>
+              <span class="geo-shard shard-3"></span>
+              <span class="geo-shard shard-4"></span>
+              <span class="geo-shard shard-5"></span>
+              <span class="geo-shard shard-6"></span>
+              <span class="geo-shard shard-7"></span>
+              <span class="geo-shard shard-8"></span>
+            </div>
           </div>
         </div>
       </div>
       <div class="glass-card">
         <div class="mined-head" dir="ltr">
           <span class="label" data-i18n="total_balance">MINED • TOTAL BALANCE</span>
-          <span class="cyan-txt" id="statusText">IDLE</span>
+          <span class="status-pill-wrap">
+            <span class="status-glow-dot idle" id="statusDot"></span>
+            <span class="cyan-txt" id="statusText">IDLE</span>
+          </span>
         </div>
         <div class="balance-row" dir="ltr">
           <span id="balanceDisplay" class="balance-val">0.0000</span>
@@ -97,17 +109,17 @@
       </div>
       <div class="stats-trio" dir="ltr">
         <div class="mini-stat-card">
-          <span class="mini-lbl">EPOCH</span>
+          <span class="mini-lbl" data-i18n="stat_epoch">EPOCH</span>
           <strong id="epochBadge">1</strong>
-          <small>Genesis</small>
+          <small data-i18n="stat_genesis">Genesis</small>
         </div>
         <div class="mini-stat-card">
-          <span class="mini-lbl">CREW</span>
+          <span class="mini-lbl" data-i18n="stat_crew">CREW</span>
           <strong id="miniCrewCount">0</strong>
-          <small>Verified</small>
+          <small data-i18n="stat_verified">Verified</small>
         </div>
         <div class="mini-stat-card">
-          <span class="mini-lbl">BOOST</span>
+          <span class="mini-lbl" data-i18n="stat_boost">BOOST</span>
           <strong id="boostPct">+0%</strong>
           <small id="boostCount">0/30</small>
         </div>
@@ -124,6 +136,35 @@
       </div>
     </section>
     <section id="tab-tasks" class="tab-view">
+      <div class="glass-card protocol-highlight-card">
+        <div class="card-head" dir="ltr">
+          <span class="gold-txt" data-i18n="protocol_docs_title">ORXcoin Protocol &amp; Docs</span>
+          <span class="cyan-txt" data-i18n="protocol_cap">99M Cap</span>
+        </div>
+        <div class="docs-tabs" dir="ltr">
+          <button class="doc-pill active" data-doc="whitepaper" data-i18n="doc_wp_tab">Whitepaper</button>
+          <button class="doc-pill" data-doc="roadmap" data-i18n="doc_rm_tab">Roadmap</button>
+          <button class="doc-pill" data-doc="tokenomics" data-i18n="doc_tk_tab">Tokenomics</button>
+        </div>
+        <div id="docWhitepaper" class="doc-panel active">
+          <p class="doc-text" data-i18n="doc_wp_body">Fixed supply of 99,000,000 $ORX on TON. Exchange listing depends on negotiations, market recovery, and community growth with no time or financial guarantees.</p>
+        </div>
+        <div id="docRoadmap" class="doc-panel">
+          <ul class="doc-list">
+            <li data-i18n="doc_rm_1">Phase 1: Genesis Mining &amp; Ottoman Vault</li>
+            <li data-i18n="doc_rm_2">Phase 2: TON Verification (0.05 TON) &amp; Network</li>
+            <li data-i18n="doc_rm_3">Phase 3: Exchange Deals, Burn &amp; Listing</li>
+          </ul>
+        </div>
+        <div id="docTokenomics" class="doc-panel">
+          <ul class="doc-list">
+            <li data-i18n="doc_tk_1">70% (69.3M $ORX): Community Mining</li>
+            <li data-i18n="doc_tk_2">15% (14.85M $ORX): Exchange Liquidity</li>
+            <li data-i18n="doc_tk_3">10% (9.9M $ORX): Referral Rewards</li>
+            <li data-i18n="doc_tk_4">5% (4.95M $ORX): Core Team (Vesting)</li>
+          </ul>
+        </div>
+      </div>
       <div class="glass-card reward-hero">
         <div class="card-head" dir="ltr">
           <span class="gold-txt" data-i18n="quantum_cycle">DAILY REWARD</span>
@@ -141,75 +182,46 @@
           <button id="btnWatchAdTask" class="btn-cyan-sm" data-i18n="watch_btn">Watch</button>
         </div>
       </div>
-      <div class="glass-card">
-        <div class="card-head" dir="ltr">
-          <span>ORXcoin Protocol &amp; Docs</span>
-          <span class="cyan-txt">99M Cap</span>
-        </div>
-        <div class="docs-tabs" dir="ltr">
-          <button class="doc-pill active" data-doc="whitepaper">Whitepaper</button>
-          <button class="doc-pill" data-doc="roadmap">Roadmap</button>
-          <button class="doc-pill" data-doc="tokenomics">Tokenomics</button>
-        </div>
-        <div id="docWhitepaper" class="doc-panel active">
-          <p class="doc-text"><b>ORXcoin ($ORX)</b> has a fixed total supply of <b>99,000,000 $ORX</b> on TON. Listing will take place on trading exchanges depending on successful negotiations, market recovery, and community growth. Crypto markets are volatile; no financial guarantees are made and each user is solely responsible for their own decisions.</p>
-        </div>
-        <div id="docRoadmap" class="doc-panel">
-          <ul class="doc-list">
-            <li><b>Phase 1:</b> Genesis Quantum Mining &amp; Ottoman Vault Launch</li>
-            <li><b>Phase 2:</b> TON Wallet Verification (0.05 TON) &amp; Referral Expansion</li>
-            <li><b>Phase 3:</b> Exchange Negotiations, Unverified Burn &amp; Market Listing</li>
-          </ul>
-        </div>
-        <div id="docTokenomics" class="doc-panel">
-          <ul class="doc-list">
-            <li><b>70% (69,300,000 $ORX):</b> Community Mining Allocation</li>
-            <li><b>15% (14,850,000 $ORX):</b> Exchange Liquidity Pool</li>
-            <li><b>10% (9,900,000 $ORX):</b> Referral Network Rewards</li>
-            <li><b>5% (4,950,000 $ORX):</b> Core Team (Locked with Vesting)</li>
-          </ul>
-        </div>
-      </div>
     </section>
     <section id="tab-team" class="tab-view">
       <div class="glass-card">
         <h2 class="section-title" data-i18n="quantum_network">Invite Friends &amp; Earn 10% + 5%</h2>
         <div class="invite-actions" dir="ltr">
-          <button id="btnInviteShare" class="btn-primary-gold">👥 Invite a Friend</button>
-          <button id="btnCopyInvite" class="btn-copy-sq" aria-label="Copy">📋</button>
+          <button id="btnInviteShare" class="btn-primary-gold" data-i18n="invite_btn_tg">👥 Share on Telegram</button>
+          <button id="btnCopyInvite" class="btn-copy-sq" aria-label="Copy" title="Copy Link">📋</button>
         </div>
         <div class="pyramid-card" dir="ltr">
-          <div class="pyramid-apex">👑 YOU (APEX) • <span id="pyramidBonus">+0%</span></div>
+          <div class="pyramid-apex"><span data-i18n="you_apex">👑 YOU (APEX)</span> • <span id="pyramidBonus">+0%</span></div>
           <div class="pyramid-line"></div>
-          <div class="pyramid-tier tier-one-box"><span>Tier 1 Direct (10%)</span><strong id="tier1Count">0</strong></div>
+          <div class="pyramid-tier tier-one-box"><span data-i18n="tier1_label">Tier 1 Direct (10%)</span><strong id="tier1Count">0</strong></div>
           <div class="pyramid-line"></div>
-          <div class="pyramid-tier tier-two-box"><span>Tier 2 Network (5%)</span><strong id="tier2Count">0</strong></div>
+          <div class="pyramid-tier tier-two-box"><span data-i18n="tier2_label">Tier 2 Network (5%)</span><strong id="tier2Count">0</strong></div>
         </div>
       </div>
       <div class="glass-card">
-        <div class="card-head" dir="ltr"><span>How Referral System Works</span></div>
+        <div class="card-head" dir="ltr"><span data-i18n="how_ref_title">How Referral System Works</span></div>
         <ol class="how-list">
-          <li><b>Share Your Link:</b> Friends who open ORXcoin via your link are permanently linked to your network.</li>
-          <li><b>Wallet &amp; Verification:</b> When they connect a TON wallet and verify (0.05 TON), you earn <b>10%</b> of Tier 1 and <b>5%</b> of Tier 2 mining rewards.</li>
-          <li><b>Instant Bot Alerts:</b> You receive live notifications in @ORXcoin_mine_bot when a friend joins or verifies.</li>
+          <li data-i18n="how_ref_1">Share Your Link: Friends who open ORXcoin via your link join your network permanently.</li>
+          <li data-i18n="how_ref_2">Wallet &amp; Verification: Earn 10% Tier 1 and 5% Tier 2 rewards when they verify (0.05 TON).</li>
+          <li data-i18n="how_ref_3">Instant Bot Alerts: Get live notifications in @ORXcoin_mine_bot when friends join or verify.</li>
         </ol>
       </div>
       <div class="glass-card">
         <div class="card-head" dir="ltr">
-          <span>Your Invited Friends</span>
+          <span data-i18n="invited_friends_title">Your Invited Friends</span>
           <span class="gold-txt" id="friendsSummary">0 Friends • 0 Verified</span>
         </div>
         <div id="friendsList" class="leaderboard-list" dir="ltr">
-          <div class="lb-row"><span>No invited friends yet. Share your link!</span></div>
+          <div class="lb-row"><span data-i18n="no_friends_yet">No invited friends yet. Share your link!</span></div>
         </div>
       </div>
       <div class="glass-card">
         <div class="card-head" dir="ltr">
-          <span>🏆 Real Miners Leaderboard</span>
+          <span data-i18n="real_lb_title">🏆 Real Miners Leaderboard</span>
           <span class="cyan-txt" id="userRankBadge">Live</span>
         </div>
         <div id="leaderboardList" class="leaderboard-list" dir="ltr">
-          <div class="lb-row"><span>Loading real miners...</span></div>
+          <div class="lb-row"><span data-i18n="loading_miners">Loading real miners...</span></div>
         </div>
       </div>
     </section>
@@ -221,7 +233,7 @@
           <span class="ticker">$ORX</span>
         </div>
         <div id="ton-connect-btn" class="ton-btn-wrap" dir="ltr"></div>
-        <p id="walletStatus" class="muted-txt">TON Wallet Not Connected</p>
+        <p id="walletStatus" class="muted-txt" data-i18n="wallet_not_conn">TON Wallet Not Connected</p>
       </div>
       <div class="glass-card">
         <strong data-i18n="withdraw_title">Withdraw $ORX (Min: 50.00)</strong>
@@ -233,12 +245,12 @@
       <div class="glass-card center-txt">
         <img src="logo.png.jpg" alt="Profile" class="profile-avatar" id="profileAvatar" />
         <h3 id="profileName">ORX Miner</h3>
-        <p class="muted-txt" dir="ltr">Telegram ID: <strong id="profileTgId">---</strong></p>
+        <p class="muted-txt" dir="ltr"><span data-i18n="tg_id_lbl">Telegram ID:</span> <strong id="profileTgId">---</strong></p>
         <div class="verify-banner" dir="ltr">
-          <span>Status: <strong id="profileStatus" class="warn-txt">Unverified</strong></span>
-          <button id="btnVerify" class="btn-cyan-sm">Verify (0.05 TON)</button>
+          <span><span data-i18n="status_lbl">Status:</span> <strong id="profileStatus" class="warn-txt" data-i18n="unverified_lbl">Unverified</strong></span>
+          <button id="btnVerify" class="btn-cyan-sm" data-i18n="verify_btn_lbl">Verify (0.05 TON)</button>
         </div>
-        <p class="warn-note">Unverified balances will be burned before exchange listing.</p>
+        <p class="warn-note" data-i18n="burn_note">Unverified balances will be burned before exchange listing.</p>
       </div>
       <div class="glass-card">
         <button id="btnToggleLogs" class="accordion-btn" dir="ltr">
@@ -248,31 +260,37 @@
         <div id="logsContainer" class="logs-box hidden" dir="ltr"></div>
       </div>
       <div class="glass-card">
-        <div class="card-head" dir="ltr"><span>Appearance &amp; Language</span></div>
+        <div class="card-head" dir="ltr"><span data-i18n="appearance_lang">Appearance &amp; Language</span></div>
         <div class="theme-row" dir="ltr">
-          <button class="theme-btn active" data-theme="dark">🌙 Dark</button>
-          <button class="theme-btn" data-theme="light">☀️ Light</button>
+          <button class="theme-btn active" data-theme="dark" data-i18n="dark_mode">🌙 Dark</button>
+          <button class="theme-btn" data-theme="light" data-i18n="light_mode">☀️ Light</button>
         </div>
-        <div class="lang-grid" id="langGrid" dir="ltr"></div>
+        <button id="btnToggleLang" class="accordion-btn lang-dropdown-btn" type="button" dir="ltr">
+          <span id="currentLangLabel">🌐 Language (12 Languages)</span>
+          <span id="langArrow">▼</span>
+        </button>
+        <div class="lang-grid hidden" id="langGrid" dir="ltr"></div>
       </div>
     </section>
   </main>
   <nav class="floating-dock" dir="ltr">
-    <button class="dock-mine-btn active" data-target="tab-mine" aria-label="Mine">⛏️</button>
+    <button class="dock-mine-btn active" data-target="tab-mine" aria-label="Mine">
+      <svg class="gold-svg-icon mine-core-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 7 19 17 12 22 5 17 5 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
     <div class="dock-pill">
-      <button class="nav-item" data-target="tab-tasks"><span>🎁</span><small data-i18n="nav_tasks">Earn</small></button>
-      <button class="nav-item" data-target="tab-team"><span>👥</span><small data-i18n="nav_team">Friends</small></button>
-      <button class="nav-item" data-target="tab-wallet"><span>💼</span><small data-i18n="nav_wallet">Wallet</small></button>
-      <button class="nav-item" data-target="tab-profile"><span>👤</span><small data-i18n="nav_profile">Profile</small></button>
+      <button class="nav-item" data-target="tab-tasks"><svg class="gold-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><small data-i18n="nav_tasks">Earn</small></button>
+      <button class="nav-item" data-target="tab-team"><svg class="gold-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><small data-i18n="nav_team">Friends</small></button>
+      <button class="nav-item" data-target="tab-wallet"><svg class="gold-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="14" r="1"/></svg><small data-i18n="nav_wallet">Wallet</small></button>
+      <button class="nav-item" data-target="tab-profile"><svg class="gold-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><small data-i18n="nav_profile">Profile</small></button>
     </div>
   </nav>
   <div id="toastBox" class="toast-box hidden"></div>
-  <script src="db-config.js?v=2028"></script>
-  <script src="i18n.js?v=2028"></script>
-  <script src="i18n-extra.js?v=2028"></script>
-  <script src="i18n-extra2.js?v=2028"></script>
-  <script src="quantum-fx.js?v=2028"></script>
-  <script src="mining-ads.js?v=2028"></script>
-  <script src="wallet-profile.js?v=2028"></script>
+  <script src="db-config.js?v=2029"></script>
+  <script src="i18n.js?v=2029"></script>
+  <script src="i18n-extra.js?v=2029"></script>
+  <script src="i18n-extra2.js?v=2029"></script>
+  <script src="quantum-fx.js?v=2029"></script>
+  <script src="mining-ads.js?v=2029"></script>
+  <script src="wallet-profile.js?v=2029"></script>
 </body>
 </html>
