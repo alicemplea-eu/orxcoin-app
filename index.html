@@ -15,18 +15,23 @@
   <div class="quantum-bg"></div>
   <div id="toastBox" class="cyber-toast"></div>
 
-  <div id="royalGate" class="royal-gate">
-    <div class="gate-card">
-      <div class="gate-coin-ring">
-        <img src="logo.png.jpg" alt="ORX" class="gate-logo" />
+  <div id="ottomanGate" class="ottoman-gate" onclick="window.openOttomanGate()">
+    <div class="gate-wing left-wing">
+      <div class="ottoman-filigree"></div>
+      <div class="coin-half coin-left">
+        <img src="logo.png.jpg" alt="ORX Left" />
       </div>
-      <div class="gate-badge">TON BLOCKCHAIN • WEB3 PROTOCOL</div>
-      <h1 class="gate-title">ORXcoin <span>($ORX)</span></h1>
-      <p class="gate-sub">Next-Generation Decentralized Quantum Mining Ecosystem</p>
-      <button id="enterWorldBtn" class="gate-enter-btn">
-        <span>ENTER ORX WORLD</span>
-        <small>Initialize Quantum Reactor & Audio</small>
-      </button>
+    </div>
+    <div class="gate-wing right-wing">
+      <div class="ottoman-filigree"></div>
+      <div class="coin-half coin-right">
+        <img src="logo.png.jpg" alt="ORX Right" />
+      </div>
+    </div>
+    <div class="gate-seam-glow"></div>
+    <div class="gate-prompt">
+      <span class="gate-royal-badge">ROYAL OTTOMAN VAULT • $ORX</span>
+      <div class="gate-tap-pill">TAP TO UNLOCK WORLD</div>
     </div>
   </div>
   <header class="top-hud">
@@ -36,7 +41,7 @@
     </div>
     <div class="hud-actions">
       <button class="icon-btn" id="soundToggleBtn" type="button">🔊</button>
-      <button class="icon-btn" id="openSettingsBtn" type="button">⚙️</button>
+      <button class="icon-btn" id="openSettingsBtn" type="button" onclick="document.getElementById('settingsModal').classList.remove('hidden')">⚙️</button>
     </div>
   </header>
 
@@ -55,7 +60,7 @@
       </div>
 
       <div class="quantum-stage">
-        <canvas id="quantumCoinCanvas" width="220" height="220"></canvas>
+        <canvas id="quantumCoinCanvas" width="230" height="230"></canvas>
       </div>
 
       <div class="timer-capsule">
@@ -102,6 +107,7 @@
         <button id="dailyAdTaskBtn" type="button" class="cyber-btn cyan-btn" data-i18n="watch_btn">Watch</button>
       </div>
     </section>
+
     <section id="tab-team" class="tab-panel">
       <h2 class="section-title" data-i18n="team_title">Quantum Network & Referrals</h2>
       <div class="glass-card">
@@ -119,7 +125,6 @@
         <button id="copyRefBtn" type="button" class="cyber-btn cyan-btn" data-i18n="copy_invite">Copy Invite Link</button>
       </div>
     </section>
-
     <section id="tab-wallet" class="tab-panel">
       <h2 class="section-title" data-i18n="wallet_title">TON Web3 Wallet & Vault</h2>
       <div class="glass-card wallet-hero">
@@ -143,6 +148,7 @@
         <div class="logs-body" id="logsList"></div>
       </div>
     </section>
+
     <section id="tab-profile" class="tab-panel">
       <h2 class="section-title" data-i18n="profile_title">Personal Profile & Verification</h2>
       <div class="glass-card">
@@ -161,23 +167,23 @@
   </main>
 
   <nav class="cyber-dock">
-    <button type="button" class="dock-item active" data-tab="tab-mine">
+    <button type="button" class="dock-item active" data-tab="tab-mine" onclick="window.switchTab('tab-mine', this)">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L4.5 6 12 2.5 19.5 6 12 9.5zm-10 4.5l10 5 10-5m-20 4.5l10 5 10-5"/></svg>
       <span data-i18n="nav_mine">Mine</span>
     </button>
-    <button type="button" class="dock-item" data-tab="tab-tasks">
+    <button type="button" class="dock-item" data-tab="tab-tasks" onclick="window.switchTab('tab-tasks', this)">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
       <span data-i18n="nav_tasks">Tasks</span>
     </button>
-    <button type="button" class="dock-item" data-tab="tab-team">
+    <button type="button" class="dock-item" data-tab="tab-team" onclick="window.switchTab('tab-team', this)">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm14 10v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"/></svg>
       <span data-i18n="nav_team">Team</span>
     </button>
-    <button type="button" class="dock-item" data-tab="tab-wallet">
+    <button type="button" class="dock-item" data-tab="tab-wallet" onclick="window.switchTab('tab-wallet', this)">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M21 12V7H5a2 2 0 010-4h14v4M3 5v14a2 2 0 002 2h16v-5m-2-2h2v4h-2a2 2 0 010-4z"/></svg>
       <span data-i18n="nav_wallet">Wallet</span>
     </button>
-    <button type="button" class="dock-item" data-tab="tab-profile">
+    <button type="button" class="dock-item" data-tab="tab-profile" onclick="window.switchTab('tab-profile', this)">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8z"/></svg>
       <span data-i18n="nav_profile">Profile</span>
     </button>
@@ -187,7 +193,7 @@
     <div class="glass-card modal-box">
       <div class="modal-head">
         <h3 data-i18n="settings_title">Protocol Settings</h3>
-        <button type="button" id="closeSettingsBtn" class="close-x">✕</button>
+        <button type="button" id="closeSettingsBtn" class="close-x" onclick="document.getElementById('settingsModal').classList.add('hidden')">✕</button>
       </div>
       <select id="langSelect" class="cyber-select"></select>
       <div class="legal-box" data-i18n="legal_notice">
@@ -196,6 +202,16 @@
     </div>
   </div>
 
+  <script>
+    window.switchTab = function(tabId, btn) {
+      document.querySelectorAll(".dock-item").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      var target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+      if (window.ORX_FX) window.ORX_FX.playTone(620, 0.06, "sine");
+    };
+  </script>
   <script src="db-config.js"></script>
   <script src="i18n.js"></script>
   <script src="i18n-extra.js"></script>
