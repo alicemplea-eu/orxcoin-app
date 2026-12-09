@@ -8,14 +8,27 @@
     }
   } catch (e) {}
 
+  function recoverOldBalance() {
+    var keys = ["orx_balance", "balance", "orx_bal", "total_balance"];
+    var maxVal = 0;
+    keys.forEach(function (k) {
+      var v = parseFloat(localStorage.getItem(k) || "0");
+      if (!isNaN(v) && v > maxVal) maxVal = v;
+    });
+    return maxVal;
+  }
+
   var state = {
-    balance: parseFloat(localStorage.getItem("orx_balance") || "0"),
+    balance: recoverOldBalance(),
     miningEnd: parseInt(localStorage.getItem("orx_mining_end") || "0", 10),
     lastTick: parseInt(localStorage.getItem("orx_last_tick") || "0", 10),
     boostCells: parseInt(localStorage.getItem("orx_boost_cells") || "0", 10),
     streakDay: parseInt(localStorage.getItem("orx_streak_day") || "1", 10),
-    lastClaimDate: localStorage.getItem("orx_last_claim") || ""
+    lastClaimDate: localStorage.getItem("orx_last_claim") || "",
+    lastAdTaskDate: localStorage.getItem("orx_last_ad_task") || ""
   };
+
+  window.ORX_STATE = state;
 
   function saveState() {
     localStorage.setItem("orx_balance", state.balance.toFixed(6));
@@ -24,11 +37,13 @@
     localStorage.setItem("orx_boost_cells", String(state.boostCells));
     localStorage.setItem("orx_streak_day", String(state.streakDay));
     localStorage.setItem("orx_last_claim", state.lastClaimDate);
+    localStorage.setItem("orx_last_ad_task", state.lastAdTaskDate);
     if (window.syncUserToSupabase) {
       window.syncUserToSupabase(state);
     }
   }
 
+  window.saveORXState = saveState;
   function getHourlyRate() {
     var bonusMult = 1 + (state.boostCells * 0.05);
     return BASE_RATE * bonusMult;
@@ -56,20 +71,21 @@
       bar.appendChild(u);
     }
   }
+
   function renderStreak() {
     var grid = document.getElementById("streakGrid");
     var lbl = document.getElementById("streakLabel");
     if (lbl) lbl.textContent = "Day " + state.streakDay + " / 7";
     if (!grid) return;
     grid.innerHTML = "";
+    var rewards = ["+0.05", "+0.10", "+0.15", "+0.20", "+0.25", "+0.30", "🎁+0.50"];
     for (var d = 1; d <= 7; d++) {
       var box = document.createElement("div");
       box.className = "streak-day" + (d <= state.streakDay ? " done" : "");
-      box.textContent = "D" + d;
+      box.innerHTML = "<div>D" + d + "</div><div>" + rewards[d - 1] + "</div>";
       grid.appendChild(box);
     }
   }
-
   function updateMiningUI() {
     var now = Date.now();
     var isMining = state.miningEnd > now;
@@ -89,33 +105,38 @@
     }
 
     var balEl = document.getElementById("balanceDisplay");
+    var topBal = document.getElementById("topBalance");
     var wBalEl = document.getElementById("walletBalance");
     var rateEl = document.getElementById("rateDisplay");
     var timerEl = document.getElementById("timerDisplay");
+    var barFill = document.getElementById("sessionBarFill");
     var btnMine = document.getElementById("btnMine");
     var core = document.getElementById("gyroCore");
-    var dot = document.getElementById("statusDot");
     var stTxt = document.getElementById("statusText");
 
     if (balEl) balEl.textContent = state.balance.toFixed(4);
+    if (topBal) topBal.textContent = state.balance.toFixed(4);
     if (wBalEl) wBalEl.textContent = state.balance.toFixed(4);
     if (rateEl) rateEl.textContent = getHourlyRate().toFixed(4);
 
     if (isMining) {
       var rem = Math.max(0, Math.floor((state.miningEnd - now) / 1000));
+      var pctDone = Math.min(100, Math.max(0, ((SESSION_SEC - rem) / SESSION_SEC) * 100));
       if (timerEl) timerEl.textContent = formatTime(rem);
+      if (barFill) barFill.style.width = pctDone + "%";
       if (btnMine) { btnMine.textContent = "MINING ACTIVE"; btnMine.disabled = true; }
       if (core) core.classList.add("mining");
-      if (dot) dot.classList.add("active");
-      if (stTxt) stTxt.textContent = "ORX • ACTIVE";
+      if (stTxt) stTxt.textContent = "ACTIVE";
     } else {
       if (timerEl) timerEl.textContent = "08:00:00";
+      if (barFill) barFill.style.width = "0%";
       if (btnMine) { btnMine.textContent = "START MINING"; btnMine.disabled = false; }
       if (core) core.classList.remove("mining");
-      if (dot) dot.classList.remove("active");
-      if (stTxt) stTxt.textContent = "ORX • IDLE";
+      if (stTxt) stTxt.textContent = "IDLE";
     }
   }
+  window.refreshMiningUI = updateMiningUI;
+
   function triggerAd(onReward) {
     if (AdController) {
       AdController.show().then(function () {
@@ -153,7 +174,7 @@
     if (btnOverdrive) {
       btnOverdrive.addEventListener("click", function () {
         if (state.boostCells >= 30) {
-          window.showToast("Maximum Quantum Overdrive (30/30) reached!");
+          window.showToast("Maximum Overdrive (30/30) reached!");
           return;
         }
         triggerAd(function () {
@@ -171,10 +192,10 @@
       btnClaimDaily.addEventListener("click", function () {
         var today = new Date().toISOString().slice(0, 10);
         if (state.lastClaimDate === today) {
-          window.showToast("Today's signal already claimed!");
+          window.showToast("Today's reward already collected!");
           return;
         }
-        var reward = state.streakDay * 0.05;
+        var reward = state.streakDay === 7 ? 0.50 : state.streakDay * 0.05;
         state.balance += reward;
         state.lastClaimDate = today;
         state.streakDay = state.streakDay >= 7 ? 1 : state.streakDay + 1;
@@ -182,19 +203,25 @@
         saveState();
         updateMiningUI();
         window.ORX_AUDIO.playReward();
-        window.showToast("Claimed +" + reward.toFixed(2) + " $ORX!");
+        window.showToast("Collected +" + reward.toFixed(2) + " $ORX!");
       });
     }
 
     var btnWatchAdTask = document.getElementById("btnWatchAdTask");
     if (btnWatchAdTask) {
       btnWatchAdTask.addEventListener("click", function () {
+        var today = new Date().toISOString().slice(0, 10);
+        if (state.lastAdTaskDate === today) {
+          window.showToast("Daily ad reward already claimed today!");
+          return;
+        }
         triggerAd(function () {
-          state.balance += 0.10;
+          state.balance += 0.05;
+          state.lastAdTaskDate = today;
           saveState();
           updateMiningUI();
           window.ORX_AUDIO.playReward();
-          window.showToast("Daily Ad Reward: +0.10 $ORX!");
+          window.showToast("Daily Ad Reward: +0.05 $ORX!");
         });
       });
     }
