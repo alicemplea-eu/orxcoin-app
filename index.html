@@ -15,14 +15,28 @@
   <div class="quantum-bg"></div>
   <div id="toastBox" class="cyber-toast"></div>
 
+  <div id="royalGate" class="royal-gate">
+    <div class="gate-card">
+      <div class="gate-coin-ring">
+        <img src="logo.png.jpg" alt="ORX" class="gate-logo" />
+      </div>
+      <div class="gate-badge">TON BLOCKCHAIN • WEB3 PROTOCOL</div>
+      <h1 class="gate-title">ORXcoin <span>($ORX)</span></h1>
+      <p class="gate-sub">Next-Generation Decentralized Quantum Mining Ecosystem</p>
+      <button id="enterWorldBtn" class="gate-enter-btn">
+        <span>ENTER ORX WORLD</span>
+        <small>Initialize Quantum Reactor & Audio</small>
+      </button>
+    </div>
+  </div>
   <header class="top-hud">
     <div class="status-pill" id="statusPill">
       <span class="status-dot offline" id="statusDot"></span>
       <span id="statusText">ORX • IDLE</span>
     </div>
     <div class="hud-actions">
-      <button class="icon-btn" id="soundToggleBtn" title="Sound">🔊</button>
-      <button class="icon-btn" id="openSettingsBtn" title="Settings">⚙️</button>
+      <button class="icon-btn" id="soundToggleBtn" type="button">🔊</button>
+      <button class="icon-btn" id="openSettingsBtn" type="button">⚙️</button>
     </div>
   </header>
 
@@ -41,18 +55,18 @@
       </div>
 
       <div class="quantum-stage">
-        <canvas id="quantumCoinCanvas" width="240" height="240"></canvas>
+        <canvas id="quantumCoinCanvas" width="220" height="220"></canvas>
       </div>
 
       <div class="timer-capsule">
         <span data-i18n="session_timer">Session Timer:</span>
         <strong id="timerDisplay">08:00:00</strong>
       </div>
-      <button id="mineBtn" class="reactor-btn idle">
+
+      <button id="mineBtn" type="button" class="reactor-btn idle">
         <span class="reactor-wave"></span>
         <span class="reactor-label" id="mineBtnText" data-i18n="start_mining">START MINING</span>
       </button>
-
       <div id="boostBtn" class="overdrive-reactor">
         <div class="reactor-top">
           <div class="turbine-core" id="turbineCore">💠</div>
@@ -74,10 +88,10 @@
       <div class="glass-card">
         <div class="card-header-row">
           <span class="card-title" data-i18n="daily_checkin">7-Day Quantum Cycle</span>
-          <span class="badge-gold" id="streakBadge">Cycle Active</span>
+          <span class="badge-gold" id="streakBadge">Day 1 / 7</span>
         </div>
         <div class="week-matrix" id="weekMatrix"></div>
-        <button id="claimDailyBtn" class="cyber-btn gold-btn" data-i18n="claim_today">Claim Today's Signal</button>
+        <button id="claimDailyBtn" type="button" class="cyber-btn gold-btn" data-i18n="claim_today">Claim Today's Signal</button>
       </div>
 
       <div class="glass-card task-row">
@@ -85,7 +99,7 @@
           <div class="task-name" data-i18n="daily_ad_reward">Daily Ad Reward</div>
           <div class="task-desc" data-i18n="daily_ad_desc">Watch a short sponsor clip for +0.10 $ORX</div>
         </div>
-        <button id="dailyAdTaskBtn" class="cyber-btn cyan-btn" data-i18n="watch_btn">Watch</button>
+        <button id="dailyAdTaskBtn" type="button" class="cyber-btn cyan-btn" data-i18n="watch_btn">Watch</button>
       </div>
     </section>
     <section id="tab-team" class="tab-panel">
@@ -102,29 +116,26 @@
           </div>
         </div>
         <p class="hint-text" data-i18n="ref_rule">Verified referrals unlock instant 10% + 5% mining commissions.</p>
-        <button id="copyRefBtn" class="cyber-btn cyan-btn" data-i18n="copy_invite">Copy Invite Link</button>
+        <button id="copyRefBtn" type="button" class="cyber-btn cyan-btn" data-i18n="copy_invite">Copy Invite Link</button>
       </div>
     </section>
 
-    <section id="tab-profile" class="tab-panel">
-      <h2 class="section-title" data-i18n="profile_title">Personal Profile & Wallet</h2>
-      <div class="glass-card">
-        <div class="status-line">
-          <span data-i18n="account_status">Account Status:</span>
-          <strong id="verifyStatusText" class="unverified-txt" data-i18n="unverified">Unverified</strong>
-        </div>
+    <section id="tab-wallet" class="tab-panel">
+      <h2 class="section-title" data-i18n="wallet_title">TON Web3 Wallet & Vault</h2>
+      <div class="glass-card wallet-hero">
+        <div class="hud-label" data-i18n="vault_balance">VAULT $ORX BALANCE</div>
+        <div class="wallet-bal"><span id="walletBalDisplay">0.0000</span> <small>$ORX</small></div>
         <div id="ton-connect-btn" class="ton-btn-wrap"></div>
-        <button id="verifyAccountBtn" class="cyber-btn cyan-btn" data-i18n="verify_btn">Verify Account (0.05 TON)</button>
-        <p class="warn-text" data-i18n="burn_warning">Unverified balances will be burned before TGE.</p>
+        <div class="wallet-addr-box" id="walletAddressBox">Not Connected</div>
       </div>
 
       <div class="glass-card">
         <div class="withdraw-title" data-i18n="withdraw_title">Withdraw $ORX (Min: 50.00)</div>
         <p class="hint-text" data-i18n="withdraw_desc">Requires Verified Account. Unlocks at DEX Listing (TGE).</p>
-        <button id="withdrawBtn" class="cyber-btn gold-btn" data-i18n="request_withdraw">Request Withdrawal</button>
+        <button id="withdrawBtn" type="button" class="cyber-btn gold-btn" data-i18n="request_withdraw">Request Withdrawal</button>
       </div>
 
-      <div class="glass-card logs-accordion" id="logsCard">
+      <div class="glass-card logs-accordion">
         <div class="logs-header" id="toggleLogsBtn">
           <span data-i18n="activity_logs">Activity & Withdrawal Logs</span>
           <span id="logsArrow">▼</span>
@@ -132,21 +143,41 @@
         <div class="logs-body" id="logsList"></div>
       </div>
     </section>
+    <section id="tab-profile" class="tab-panel">
+      <h2 class="section-title" data-i18n="profile_title">Personal Profile & Verification</h2>
+      <div class="glass-card">
+        <div class="status-line">
+          <span>Telegram ID:</span>
+          <strong id="profileUserId">---</strong>
+        </div>
+        <div class="status-line">
+          <span data-i18n="account_status">Account Status:</span>
+          <strong id="verifyStatusText" class="unverified-txt" data-i18n="unverified">Unverified</strong>
+        </div>
+        <button id="verifyAccountBtn" type="button" class="cyber-btn cyan-btn" data-i18n="verify_btn">Verify Account (0.05 TON)</button>
+        <p class="warn-text" data-i18n="burn_warning">Unverified balances will be burned before TGE.</p>
+      </div>
+    </section>
   </main>
+
   <nav class="cyber-dock">
-    <button class="dock-item active" data-tab="tab-mine">
+    <button type="button" class="dock-item active" data-tab="tab-mine">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L4.5 6 12 2.5 19.5 6 12 9.5zm-10 4.5l10 5 10-5m-20 4.5l10 5 10-5"/></svg>
       <span data-i18n="nav_mine">Mine</span>
     </button>
-    <button class="dock-item" data-tab="tab-tasks">
+    <button type="button" class="dock-item" data-tab="tab-tasks">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
       <span data-i18n="nav_tasks">Tasks</span>
     </button>
-    <button class="dock-item" data-tab="tab-team">
+    <button type="button" class="dock-item" data-tab="tab-team">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm14 10v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"/></svg>
       <span data-i18n="nav_team">Team</span>
     </button>
-    <button class="dock-item" data-tab="tab-profile">
+    <button type="button" class="dock-item" data-tab="tab-wallet">
+      <svg viewBox="0 0 24 24" class="dock-svg"><path d="M21 12V7H5a2 2 0 010-4h14v4M3 5v14a2 2 0 002 2h16v-5m-2-2h2v4h-2a2 2 0 010-4z"/></svg>
+      <span data-i18n="nav_wallet">Wallet</span>
+    </button>
+    <button type="button" class="dock-item" data-tab="tab-profile">
       <svg viewBox="0 0 24 24" class="dock-svg"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8z"/></svg>
       <span data-i18n="nav_profile">Profile</span>
     </button>
@@ -156,7 +187,7 @@
     <div class="glass-card modal-box">
       <div class="modal-head">
         <h3 data-i18n="settings_title">Protocol Settings</h3>
-        <button id="closeSettingsBtn" class="close-x">✕</button>
+        <button type="button" id="closeSettingsBtn" class="close-x">✕</button>
       </div>
       <select id="langSelect" class="cyber-select"></select>
       <div class="legal-box" data-i18n="legal_notice">
