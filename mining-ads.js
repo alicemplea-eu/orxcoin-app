@@ -1,244 +1,222 @@
-const tg = window.Telegram.WebApp;
-tg.expand();
-
-// إعدادات التعدين الهيكلي (99 مليون عملة - جلسة 8 ساعات - نظام التنصيف الممتد +10 سنوات)
 const SESSION_SECONDS = 8 * 3600;
-const MAX_DAILY_ADS = 30;
-const AD_BOOST_PERCENT = 0.05;
-
-// تم ربط رقم الوحدة الإعلانية الرسمي الخاص بك من AdsGram
+const BASE_RATE = 0.05;
+const MAX_BOOSTS = 30;
 const ADSGRAM_BLOCK_ID = "64453";
-const AdController = window.Adsgram
-    ? window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID })
-    : null;
 
-// التحقق الصارم من هوية تليجرام (منع تعدد الحسابات والوصول الخارجي)
-const tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-const USER_ID = tgUser ? String(tgUser.id) : null;
-const USER_NAME = tgUser ? (tgUser.first_name || "Miner") : "Guest";
-
-let userState = {
-    tg_id: USER_ID,
-    username: USER_NAME,
-    balance: 0,
-    session_start: 0,
-    boost_count: 0,
-    daily_ads_count: 0,
-    last_ad_date: "",
-    referrer_id: null,
-    is_verified: false,
-    wallet_address: null,
-    last_checkin: "",
-    streak_days: 0
+window.ORX_STATE = {
+  userId: null,
+  balance: 0,
+  miningStart: 0,
+  boostCount: 0,
+  boostResetDate: "",
+  isVerified: false,
+  logs: []
 };
 
-let totalVerifiedUsers = 0;
-let currentLang = localStorage.getItem("orx_lang") || "en";
-let soundEnabled = localStorage.getItem("orx_sound") !== "off";
-
-// حساب معدل التعدين الهيكلي حسب التنصيف (6 مراحل لضمان استدامة +10 سنوات)
-function getEpochInfo() {
-    if (totalVerifiedUsers < 5000) return { epoch: "Epoch 1 (Genesis)", baseRate: 0.050 };
-    if (totalVerifiedUsers < 25000) return { epoch: "Epoch 2 (1st Halving)", baseRate: 0.025 };
-    if (totalVerifiedUsers < 100000) return { epoch: "Epoch 3 (2nd Halving)", baseRate: 0.0125 };
-    if (totalVerifiedUsers < 300000) return { epoch: "Epoch 4 (3rd Halving)", baseRate: 0.00625 };
-    if (totalVerifiedUsers < 1000000) return { epoch: "Epoch 5 (4th Halving)", baseRate: 0.003125 };
-    return { epoch: "Epoch 6 (5th Halving)", baseRate: 0.0015 };
+function showToast(msg) {
+  const box = document.getElementById("toastBox");
+  if (!box) return;
+  box.textContent = msg;
+  box.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3200);
 }
 
-function getCurrentHourlyRate() {
-    const { baseRate } = getEpochInfo();
-    return baseRate * (1 + userState.boost_count * AD_BOOST_PERCENT);
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function formatTime(sec) {
-    const h = String(Math.floor(sec / 3600)).padStart(2, "0");
-    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
-    const s = String(sec % 60).padStart(2, "0");
-    return `${h}:${m}:${s}`;
+function initUserIdentity() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  window.ORX_STATE.userId = user ? String(user.id) : "guest_orx_user";
 }
 
-function toggleModal(modalId, show) {
-    const el = document.getElementById(modalId);
-    if (el) el.classList.toggle("open", show);
+function loadLocalState() {
+  const raw = localStorage.getItem("orx_state_" + window.ORX_STATE.userId);
+  if (raw) {
+    try {
+      Object.assign(window.ORX_STATE, JSON.parse(raw));
+    } catch (e) {}
+  }
+  if (window.ORX_STATE.boostResetDate !== getTodayKey()) {
+    window.ORX_STATE.boostCount = 0;
+    window.ORX_STATE.boostResetDate = getTodayKey();
+  }
 }
 
-function toggleSoundFX() {
-    soundEnabled = !soundEnabled;
-    localStorage.setItem("orx_sound", soundEnabled ? "on" : "off");
-    const btn = document.getElementById("toggleSoundBtn");
-    if (btn) btn.innerText = soundEnabled ? "ON 🔊" : "OFF 🔇";
+function saveLocalState() {
+  localStorage.setItem("orx_state_" + window.ORX_STATE.userId, JSON.stringify(window.ORX_STATE));
 }
-
-function switchTab(tabName, btnEl) {
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + tabName).classList.add("active");
-    if (btnEl) btnEl.classList.add("active");
-    if (tabName === "team" && typeof loadTeamAndLeaderboard === "function") loadTeamAndLeaderboard();
-    if (tabName === "profile" && typeof loadUserLogs === "function") loadUserLogs();
-}
-
-// تحميل أو تسجيل بيانات المستخدم في قاعدة بيانات Supabase
-async function initUserDatabase() {
-    if (!USER_ID) return;
-    document.getElementById("userName").innerText = USER_NAME;
-    const todayStr = new Date().toDateString();
-
-    const verifiedRes = await dbRequest("users?is_verified=eq.true&select=tg_id");
-    if (Array.isArray(verifiedRes)) totalVerifiedUsers = verifiedRes.length;
-
-    const existing = await dbRequest(`users?tg_id=eq.${USER_ID}`);
-    if (Array.isArray(existing) && existing.length > 0) {
-        userState = existing[0];
-        if (userState.last_ad_date !== todayStr) {
-            userState.daily_ads_count = 0;
-            userState.last_ad_date = todayStr;
-            await dbRequest(`users?tg_id=eq.${USER_ID}`, "PATCH", { daily_ads_count: 0, last_ad_date: todayStr });
+async function syncCloudState(pushOnly = false) {
+  if (!window.supabaseClient || !window.ORX_STATE.userId) return;
+  try {
+    if (!pushOnly) {
+      const { data } = await window.supabaseClient
+        .from("users")
+        .select("*")
+        .eq("telegram_id", window.ORX_STATE.userId)
+        .maybeSingle();
+      if (data) {
+        if (Number(data.balance) > window.ORX_STATE.balance) {
+          window.ORX_STATE.balance = Number(data.balance);
         }
-    } else {
-        const startParam = tg.initDataUnsafe.start_param || null;
-        const validRef = (startParam && startParam !== USER_ID) ? String(startParam) : null;
-        const newUser = {
-            tg_id: USER_ID,
-            username: USER_NAME,
-            balance: 0,
-            session_start: 0,
-            boost_count: 0,
-            daily_ads_count: 0,
-            last_ad_date: todayStr,
-            referrer_id: validRef
-        };
-        const created = await dbRequest("users", "POST", newUser);
-        if (Array.isArray(created) && created.length > 0) userState = created[0];
-    }
-    if (typeof updateProfileUI === "function") updateProfileUI();
-}
-// تحديث لوحة التعدين كل ثانية
-function updateMiningDashboard() {
-    const dict = translations[currentLang] || translations.en;
-    const { epoch } = getEpochInfo();
-    const rate = getCurrentHourlyRate();
-
-    document.getElementById("epochLabel").innerText = epoch;
-    document.getElementById("rateVal").innerText = rate.toFixed(4);
-    document.getElementById("adsLeft").innerText = MAX_DAILY_ADS - userState.daily_ads_count;
-
-    const mineBtn = document.getElementById("mineBtn");
-    const halo = document.getElementById("coinHalo");
-    const bal = parseFloat(userState.balance) || 0;
-
-    if (userState.session_start === 0) {
-        document.getElementById("balance").innerText = bal.toFixed(4);
-        document.getElementById("timerDisplay").innerText = "08:00:00";
-        mineBtn.innerText = dict.start;
-        halo.classList.remove("active");
-    } else {
-        const elapsed = Math.floor((Date.now() - userState.session_start) / 1000);
-        if (elapsed >= SESSION_SECONDS) {
-            const earned = rate * 8;
-            document.getElementById("balance").innerText = (bal + earned).toFixed(4);
-            document.getElementById("timerDisplay").innerText = "00:00:00";
-            mineBtn.innerText = dict.claim;
-            halo.classList.remove("active");
-        } else {
-            const remaining = SESSION_SECONDS - elapsed;
-            const liveEarned = (rate / 3600) * elapsed;
-            document.getElementById("balance").innerText = (bal + liveEarned).toFixed(4);
-            document.getElementById("timerDisplay").innerText = formatTime(remaining);
-            mineBtn.innerText = dict.mining;
-            halo.classList.add("active");
+        if (Number(data.mining_start) > window.ORX_STATE.miningStart) {
+          window.ORX_STATE.miningStart = Number(data.mining_start);
         }
+        if (data.is_verified) window.ORX_STATE.isVerified = true;
+      }
     }
+    await window.supabaseClient.from("users").upsert({
+      telegram_id: window.ORX_STATE.userId,
+      balance: window.ORX_STATE.balance,
+      mining_start: window.ORX_STATE.miningStart,
+      is_verified: window.ORX_STATE.isVerified,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "telegram_id" });
+  } catch (e) {}
 }
 
-// زر بدء التعدين أو جمع الأرباح وتوزيع مكافآت الإحالة الهرمية
-document.getElementById("mineBtn").addEventListener("click", async () => {
-    if (!USER_ID) {
-        alert("Security Alert: Open ORXcoin inside official Telegram App only.");
-        return;
-    }
+function getEffectiveRate() {
+  const boostFactor = 1 + window.ORX_STATE.boostCount * 0.05;
+  return BASE_RATE * boostFactor;
+}
 
-    if (userState.session_start === 0) {
-        userState.session_start = Date.now();
-        userState.boost_count = 0;
-        if (soundEnabled && typeof AudioEngine !== "undefined") AudioEngine.playStartMining();
-        await dbRequest(`users?tg_id=eq.${USER_ID}`, "PATCH", {
-            session_start: userState.session_start,
-            boost_count: 0
-        });
-        updateMiningDashboard();
+function settleOfflineMining() {
+  const start = window.ORX_STATE.miningStart;
+  if (!start) return;
+  const now = Math.floor(Date.now() / 1000);
+  const elapsed = Math.max(0, now - start);
+  const effectiveElapsed = Math.min(elapsed, SESSION_SECONDS);
+  const earned = (effectiveElapsed / 3600) * getEffectiveRate();
+  if (earned > 0) {
+    window.ORX_STATE.balance += earned;
+    if (elapsed >= SESSION_SECONDS) {
+      window.ORX_STATE.miningStart = 0;
     } else {
-        const elapsed = Math.floor((Date.now() - userState.session_start) / 1000);
-        if (elapsed >= SESSION_SECONDS) {
-            const earned = getCurrentHourlyRate() * 8;
-            const newBal = (parseFloat(userState.balance) || 0) + earned;
-            userState.balance = newBal;
-            userState.session_start = 0;
-            userState.boost_count = 0;
-
-            if (soundEnabled && typeof AudioEngine !== "undefined") AudioEngine.playClaimCoins();
-            await dbRequest(`users?tg_id=eq.${USER_ID}`, "PATCH", {
-                balance: newBal,
-                session_start: 0,
-                boost_count: 0
-            });
-            await logUserAction(USER_ID, "Mining Session Claim", earned);
-
-            if (typeof distributeHierarchicalRewards === "function") {
-                await distributeHierarchicalRewards(userState.referrer_id, earned);
-            }
-            tg.showAlert(`🎉 Claimed +${earned.toFixed(4)} $ORX!`);
-            updateMiningDashboard();
-        }
+      window.ORX_STATE.miningStart = now;
     }
-});
+    saveLocalState();
+    syncCloudState(true);
+  }
+}
+function renderEnergyMatrix() {
+  const matrix = document.getElementById("energyMatrix");
+  const countEl = document.getElementById("boostCountDisplay");
+  const multEl = document.getElementById("boostMultiplier");
+  if (!matrix) return;
+  matrix.innerHTML = "";
+  for (let i = 0; i < MAX_BOOSTS; i++) {
+    const cell = document.createElement("div");
+    cell.className = "energy-cell" + (i < window.ORX_STATE.boostCount ? " charged" : "");
+    matrix.appendChild(cell);
+  }
+  if (countEl) countEl.textContent = `${window.ORX_STATE.boostCount}/${MAX_BOOSTS}`;
+  if (multEl) multEl.textContent = `+${window.ORX_STATE.boostCount * 5}%`;
+}
 
-// زر مشاهدة إعلان AdsGram (معزز اختياري +5% لمدة 15 ثانية إجبارية بحد 30 يومياً)
-document.getElementById("watchAdBtn").addEventListener("click", () => {
-    if (userState.session_start === 0) {
-        tg.showAlert("Start your 8-hour mining session first!");
-        return;
-    }
-    if (userState.daily_ads_count >= MAX_DAILY_ADS) {
-        tg.showAlert("Daily boost limit reached (30/30).");
-        return;
-    }
-    if (!AdController) {
-        tg.showAlert("AdsGram will activate right after linking your Block ID.");
-        return;
-    }
+function updateMiningVisuals() {
+  const start = window.ORX_STATE.miningStart;
+  const now = Math.floor(Date.now() / 1000);
+  const dot = document.getElementById("statusDot");
+  const statusTxt = document.getElementById("statusText");
+  const btn = document.getElementById("mineBtn");
+  const btnTxt = document.getElementById("mineBtnText");
+  const timerEl = document.getElementById("timerDisplay");
+  const balEl = document.getElementById("balanceDisplay");
+  const rateEl = document.getElementById("rateDisplay");
 
-    const adBtn = document.getElementById("watchAdBtn");
-    adBtn.disabled = true;
+  const rate = getEffectiveRate();
+  if (rateEl) rateEl.textContent = `⚡ ${rate.toFixed(4)} $ORX/h`;
 
-    AdController.show().then(async () => {
-        userState.daily_ads_count += 1;
-        userState.boost_count += 1;
-        await dbRequest(`users?tg_id=eq.${USER_ID}`, "PATCH", {
-            daily_ads_count: userState.daily_ads_count,
-            boost_count: userState.boost_count
-        });
-        await logUserAction(USER_ID, "Ad Boost +5%", 0);
-        tg.showAlert("✅ Full 15s ad watched! Hashrate boosted by +5%.");
+  if (start > 0 && now - start < SESSION_SECONDS) {
+    const elapsed = now - start;
+    const rem = SESSION_SECONDS - elapsed;
+    const liveBalance = window.ORX_STATE.balance + (elapsed / 3600) * rate;
+    if (balEl) balEl.textContent = liveBalance.toFixed(4);
+
+    const h = String(Math.floor(rem / 3600)).padStart(2, "0");
+    const m = String(Math.floor((rem % 3600) / 60)).padStart(2, "0");
+    const s = String(rem % 60).padStart(2, "0");
+    if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
+
+    if (dot) dot.className = "status-dot online";
+    if (statusTxt) statusTxt.textContent = "ORX • LIVE";
+    if (btn) btn.className = "reactor-btn active";
+    if (btnTxt) btnTxt.textContent = "REACTOR ACTIVE...";
+    if (window.ORX_FX) window.ORX_FX.isMining = true;
+  } else {
+    if (start > 0) settleOfflineMining();
+    if (balEl) balEl.textContent = window.ORX_STATE.balance.toFixed(4);
+    if (timerEl) timerEl.textContent = "08:00:00";
+    if (dot) dot.className = "status-dot offline";
+    if (statusTxt) statusTxt.textContent = "ORX • IDLE";
+    if (btn) btn.className = "reactor-btn idle";
+    if (btnTxt) btnTxt.textContent = "START MINING";
+    if (window.ORX_FX) window.ORX_FX.isMining = false;
+  }
+}
+function triggerAdBlock(onSuccess) {
+  if (!window.Adsgram) {
+    showToast("Ad network is initializing. Please try shortly.");
+    return;
+  }
+  try {
+    const controller = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+    controller.show().then(() => {
+      if (window.ORX_FX) window.ORX_FX.playReward();
+      onSuccess();
     }).catch(() => {
-        tg.showAlert("❌ Ad not counted! You must watch the full 15 seconds.");
-    }).finally(() => {
-        adBtn.disabled = (userState.daily_ads_count >= MAX_DAILY_ADS);
-        updateMiningDashboard();
+      showToast("No sponsor signal available right now. Try again soon.");
     });
-});
+  } catch (e) {
+    showToast("Sponsor channel calibrating. Try again shortly.");
+  }
+}
 
-// إعداد اللغة والصوت عند التشغيل
-const langSelect = document.getElementById("langSelect");
-langSelect.value = currentLang;
-langSelect.addEventListener("change", (e) => {
-    currentLang = e.target.value;
-    localStorage.setItem("orx_lang", currentLang);
-    applyLanguage(currentLang);
-    updateMiningDashboard();
-});
+window.addEventListener("DOMContentLoaded", async () => {
+  initUserIdentity();
+  loadLocalState();
+  settleOfflineMining();
+  await syncCloudState(false);
+  renderEnergyMatrix();
+  updateMiningVisuals();
 
-applyLanguage(currentLang);
-initUserDatabase().then(() => updateMiningDashboard());
-setInterval(updateMiningDashboard, 1000);
+  const mineBtn = document.getElementById("mineBtn");
+  if (mineBtn) {
+    mineBtn.onclick = () => {
+      const now = Math.floor(Date.now() / 1000);
+      if (window.ORX_STATE.miningStart > 0 && now - window.ORX_STATE.miningStart < SESSION_SECONDS) {
+        showToast("Quantum Reactor is already running!");
+        return;
+      }
+      window.ORX_STATE.miningStart = now;
+      if (window.ORX_FX) window.ORX_FX.playIgnition();
+      if (window.addActivityLog) window.addActivityLog("Mining Session Started", "+8h Cycle");
+      saveLocalState();
+      syncCloudState(true);
+      updateMiningVisuals();
+    };
+  }
+
+  const boostBtn = document.getElementById("boostBtn");
+  if (boostBtn) {
+    boostBtn.onclick = () => {
+      if (window.ORX_STATE.boostCount >= MAX_BOOSTS) {
+        showToast("Daily Overdrive capacity reached (30/30).");
+        return;
+      }
+      triggerAdBlock(() => {
+        settleOfflineMining();
+        window.ORX_STATE.boostCount += 1;
+        if (window.addActivityLog) window.addActivityLog("Overdrive Boost +5%", `Cell ${window.ORX_STATE.boostCount}/30`);
+        saveLocalState();
+        renderEnergyMatrix();
+        updateMiningVisuals();
+        showToast("Overdrive +5% Hashrate Activated!");
+      });
+    };
+  }
+
+  setInterval(updateMiningVisuals, 1000);
+});
