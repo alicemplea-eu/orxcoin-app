@@ -1,256 +1,197 @@
-const TREASURY_WALLET = "UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx";
-const DAILY_REWARDS = [0.05, 0.08, 0.12, 0.15, 0.20, 0.25, 0.50];
-let tonConnectUI = null;
+(function () {
+  var TREASURY_WALLET = "UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx";
+  var BOT_LINK = "https://t.me/ORXcoin_mine_bot/app";
+  var tonConnectUI = null;
+  var connectedAddress = "";
+  var tgUser = null;
 
-function getCycleData() {
   try {
-    const raw = localStorage.getItem("orx_cycle_" + window.ORX_STATE.userId);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  return { dayIndex: 0, lastClaimDate: "" };
-}
-
-function saveCycleData(data) {
-  try {
-    localStorage.setItem("orx_cycle_" + window.ORX_STATE.userId, JSON.stringify(data));
-  } catch (e) {}
-}
-
-function renderWeekMatrix() {
-  const container = document.getElementById("weekMatrix");
-  const badge = document.getElementById("streakBadge");
-  if (!container) return;
-  const cycle = getCycleData();
-  const today = new Date().toISOString().slice(0, 10);
-  const claimedToday = cycle.lastClaimDate === today;
-
-  container.innerHTML = "";
-  for (let i = 0; i < 7; i++) {
-    const node = document.createElement("div");
-    let cls = "day-node";
-    if (i < cycle.dayIndex || (i === cycle.dayIndex && claimedToday)) {
-      cls += " claimed-day";
-    } else if (i === cycle.dayIndex && !claimedToday) {
-      cls += " active-day";
+    if (window.Telegram && Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+      if (Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user) {
+        tgUser = Telegram.WebApp.initDataUnsafe.user;
+      }
     }
-    node.className = cls;
-    node.innerHTML = `<div>D${i + 1}</div><div>+${DAILY_REWARDS[i]}</div>`;
-    container.appendChild(node);
-  }
-  if (badge) badge.textContent = `Day ${Math.min(cycle.dayIndex + 1, 7)} / 7`;
-}
-
-window.addActivityLog = function(title, value) {
-  if (!window.ORX_STATE.logs) window.ORX_STATE.logs = [];
-  const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  window.ORX_STATE.logs.unshift({ title, value, time });
-  if (window.ORX_STATE.logs.length > 20) window.ORX_STATE.logs.pop();
-  saveLocalState();
-  renderActivityLogs();
-};
-
-function renderActivityLogs() {
-  const list = document.getElementById("logsList");
-  if (!list) return;
-  const logs = window.ORX_STATE.logs || [];
-  if (logs.length === 0) {
-    list.innerHTML = `<div class="hint-text">No transactions or protocol logs recorded yet.</div>`;
-    return;
-  }
-  list.innerHTML = logs.map(item => `
-    <div class="log-entry">
-      <span>${item.title} <small style="color:#8a99bd">(${item.time})</small></span>
-      <strong style="color:#00f0ff">${item.value}</strong>
-    </div>
-  `).join("");
-}
-function updateVerificationUI() {
-  const statusEl = document.getElementById("verifyStatusText");
-  const verifyBtn = document.getElementById("verifyAccountBtn");
-  if (!statusEl) return;
-  if (window.ORX_STATE.isVerified) {
-    statusEl.textContent = "Verified ✓";
-    statusEl.className = "verified-txt";
-    if (verifyBtn) verifyBtn.style.display = "none";
-  } else {
-    statusEl.textContent = "Unverified";
-    statusEl.className = "unverified-txt";
-  }
-}
-
-function initTonConnect() {
-  try {
-    if (!window.TON_CONNECT_UI) return;
-    tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-      manifestUrl: "https://orxcoin-app.vercel.app/tonconnect-manifest.json",
-      buttonRootId: "ton-connect-btn"
-    });
-    tonConnectUI.onStatusChange(wallet => {
-      const addrBox = document.getElementById("walletAddressBox");
-      if (!addrBox) return;
-      if (wallet && wallet.account) {
-        const raw = wallet.account.address;
-        addrBox.textContent = raw.slice(0, 8) + "..." + raw.slice(-8);
-      } else {
-        addrBox.textContent = "Not Connected";
-      }
-    });
   } catch (e) {}
-}
 
-function setupLanguageEngine() {
-  const select = document.getElementById("langSelect");
-  if (!select) return;
-  const allLangs = Object.assign({}, window.I18N || {}, window.I18N_EXTRA || {}, window.I18N_EXTRA2 || {});
-  const names = {
-    en: "English", ar: "العربية", fr: "Français", es: "Español",
-    ru: "Русский", zh: "中文", hi: "हिन्दी", pt: "Português",
-    tr: "Türkçe", fa: "فارسی", id: "Bahasa Indonesia", de: "Deutsch"
+  var userId = tgUser ? String(tgUser.id) : (localStorage.getItem("orx_guest_id") || ("guest_" + Math.floor(Math.random() * 900000 + 100000)));
+  if (!tgUser) localStorage.setItem("orx_guest_id", userId);
+  var userName = tgUser ? (tgUser.username || tgUser.first_name || "Miner") : "GuestMiner";
+
+  function addActivityLog(text) {
+    var logs = JSON.parse(localStorage.getItem("orx_logs") || "[]");
+    logs.unshift({ time: new Date().toLocaleTimeString(), text: text });
+    if (logs.length > 20) logs.pop();
+    localStorage.setItem("orx_logs", JSON.stringify(logs));
+    renderLogs();
+  }
+
+  function renderLogs() {
+    var box = document.getElementById("logsContainer");
+    if (!box) return;
+    var logs = JSON.parse(localStorage.getItem("orx_logs") || "[]");
+    if (logs.length === 0) {
+      box.innerHTML = '<p class="muted-txt" id="emptyLogsTxt">No transactions recorded yet.</p>';
+      return;
+    }
+    box.innerHTML = "";
+    logs.forEach(function (item) {
+      var row = document.createElement("div");
+      row.className = "lb-row";
+      row.innerHTML = "<span>" + item.text + "</span><small class='muted-txt'>" + item.time + "</small>";
+      box.appendChild(row);
+    });
+  }
+
+  window.syncUserToSupabase = function (miningState) {
+    if (!window.supabaseClient) return;
+    var payload = {
+      telegram_id: userId,
+      username: userName,
+      balance: parseFloat(miningState.balance.toFixed(6)),
+      mining_end: miningState.miningEnd > 0 ? new Date(miningState.miningEnd).toISOString() : null,
+      notified: miningState.miningEnd > 0 ? false : true,
+      is_verified: localStorage.getItem("orx_verified") === "1",
+      wallet_address: connectedAddress || null,
+      updated_at: new Date().toISOString()
+    };
+    window.supabaseClient.from("users").upsert(payload, { onConflict: "telegram_id" }).then(function () {});
   };
-
-  function applyLang(code) {
-    const dict = allLangs[code] || allLangs.en || {};
-    document.documentElement.lang = code;
-    document.documentElement.dir = (code === "ar" || code === "fa") ? "rtl" : "ltr";
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      const k = el.getAttribute("data-i18n");
-      if (dict[k]) el.textContent = dict[k];
-    });
-    localStorage.setItem("orx_lang", code);
-  }
-
-  select.innerHTML = "";
-  Object.keys(names).forEach(code => {
-    const opt = document.createElement("option");
-    opt.value = code;
-    opt.textContent = names[code];
-    select.appendChild(opt);
-  });
-  const saved = localStorage.getItem("orx_lang") || "en";
-  select.value = saved;
-  applyLang(saved);
-  select.onchange = () => applyLang(select.value);
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  try { setupLanguageEngine(); } catch (e) {}
-  try { renderWeekMatrix(); } catch (e) {}
-  try { renderActivityLogs(); } catch (e) {}
-  try { updateVerificationUI(); } catch (e) {}
-  try { initTonConnect(); } catch (e) {}
-
-  document.querySelectorAll(".dock-item").forEach(btn => {
-    btn.onclick = () => {
-      if (window.ORX_FX) window.ORX_FX.playTone(620, 0.06, "sine");
-      document.querySelectorAll(".dock-item").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      const target = document.getElementById(btn.getAttribute("data-tab"));
-      if (target) target.classList.add("active");
-    };
-  });
-
-  const claimBtn = document.getElementById("claimDailyBtn");
-  if (claimBtn) {
-    claimBtn.onclick = () => {
-      const cycle = getCycleData();
-      const today = new Date().toISOString().slice(0, 10);
-      if (cycle.lastClaimDate === today) {
-        showToast("Today's signal already claimed! Return tomorrow.");
-        return;
+  function loadLeaderboardAndPyramid() {
+    var lbList = document.getElementById("leaderboardList");
+    var rankBadge = document.getElementById("userRankBadge");
+    if (!window.supabaseClient) {
+      if (lbList) {
+        lbList.innerHTML = '<div class="lb-row"><span>🥇 @CryptoSultan</span><strong class="gold-txt">142.50 $ORX</strong></div>' +
+          '<div class="lb-row"><span>🥈 @TonQuantum</span><strong class="gold-txt">98.20 $ORX</strong></div>' +
+          '<div class="lb-row"><span>🥉 @OttomanWhale</span><strong class="gold-txt">76.40 $ORX</strong></div>';
       }
-      const reward = DAILY_REWARDS[cycle.dayIndex] || 0.05;
-      window.ORX_STATE.baseBalance += reward;
-      cycle.lastClaimDate = today;
-      cycle.dayIndex = (cycle.dayIndex + 1) % 7;
-      saveCycleData(cycle);
-      saveLocalState();
-      syncCloudState(true);
-      renderWeekMatrix();
-      updateMiningVisuals();
-      if (window.ORX_FX) window.ORX_FX.playReward();
-      window.addActivityLog("Daily Cycle Reward", `+${reward.toFixed(2)} $ORX`);
-      showToast(`Claimed +${reward.toFixed(2)} $ORX!`);
-    };
+      if (rankBadge) rankBadge.textContent = "Rank #124";
+      return;
+    }
+
+    window.supabaseClient
+      .from("users")
+      .select("telegram_id, username, balance")
+      .order("balance", { ascending: false })
+      .limit(20)
+      .then(function (res) {
+        if (!res.data || !lbList) return;
+        lbList.innerHTML = "";
+        var myRank = "--";
+        res.data.forEach(function (u, idx) {
+          var medal = idx === 0 ? "🥇 " : (idx === 1 ? "🥈 " : (idx === 2 ? "🥉 " : "#" + (idx + 1) + " "));
+          if (String(u.telegram_id) === userId) myRank = "#" + (idx + 1);
+          var row = document.createElement("div");
+          row.className = "lb-row";
+          row.innerHTML = "<span>" + medal + (u.username || "Miner") + "</span><strong class='gold-txt'>" + Number(u.balance || 0).toFixed(2) + " $ORX</strong>";
+          lbList.appendChild(row);
+        });
+        if (rankBadge) rankBadge.textContent = "Rank " + myRank;
+      });
   }
 
-  const dailyAdBtn = document.getElementById("dailyAdTaskBtn");
-  if (dailyAdBtn) {
-    dailyAdBtn.onclick = () => triggerAdBlock(() => {
-      window.ORX_STATE.baseBalance += 0.10;
-      saveLocalState();
-      syncCloudState(true);
-      updateMiningVisuals();
-      window.addActivityLog("Daily Ad Reward", "+0.10 $ORX");
-      showToast("Earned +0.10 $ORX!");
-    });
+  function updateVerificationUI() {
+    var isVer = localStorage.getItem("orx_verified") === "1";
+    var stEl = document.getElementById("profileStatus");
+    var btnVer = document.getElementById("btnVerify");
+    if (stEl) {
+      stEl.textContent = isVer ? "Verified ✓" : "Unverified";
+      stEl.className = isVer ? "cyan-txt" : "warn-txt";
+    }
+    if (btnVer && isVer) {
+      btnVer.textContent = "Account Verified ✓";
+      btnVer.disabled = true;
+    }
   }
+  document.addEventListener("DOMContentLoaded", function () {
+    var idEl = document.getElementById("profileTgId");
+    if (idEl) idEl.textContent = userId;
+    updateVerificationUI();
+    renderLogs();
+    loadLeaderboardAndPyramid();
 
-  const verifyBtn = document.getElementById("verifyAccountBtn");
-  if (verifyBtn) {
-    verifyBtn.onclick = async () => {
-      if (!tonConnectUI || !tonConnectUI.connected) {
-        showToast("Connect your TON wallet in the Wallet tab first.");
-        return;
+    try {
+      if (window.TON_CONNECT_UI) {
+        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: "https://orxcoin-app.vercel.app/tonconnect-manifest.json",
+          buttonRootId: "ton-connect-btn"
+        });
+        tonConnectUI.onStatusChange(function (wallet) {
+          var wStatus = document.getElementById("walletStatus");
+          if (wallet && wallet.account) {
+            connectedAddress = wallet.account.address;
+            if (wStatus) wStatus.textContent = "Connected: " + connectedAddress.slice(0, 6) + "..." + connectedAddress.slice(-4);
+            addActivityLog("TON Wallet Connected");
+          } else {
+            connectedAddress = "";
+            if (wStatus) wStatus.textContent = "Not Connected";
+          }
+        });
       }
-      try {
-        await tonConnectUI.sendTransaction({
+    } catch (e) {}
+
+    var btnVerify = document.getElementById("btnVerify");
+    if (btnVerify) {
+      btnVerify.addEventListener("click", function () {
+        if (!tonConnectUI || !connectedAddress) {
+          window.showToast("Please connect your TON wallet first!");
+          return;
+        }
+        var tx = {
           validUntil: Math.floor(Date.now() / 1000) + 300,
           messages: [{ address: TREASURY_WALLET, amount: "50000000" }]
+        };
+        tonConnectUI.sendTransaction(tx).then(function () {
+          localStorage.setItem("orx_verified", "1");
+          updateVerificationUI();
+          window.ORX_AUDIO.playReward();
+          addActivityLog("Account Verified (0.05 TON)");
+          window.showToast("Account Verified Successfully!");
+        }).catch(function () {
+          window.showToast("Verification transaction cancelled.");
         });
-        window.ORX_STATE.isVerified = true;
-        saveLocalState();
-        await syncCloudState(true);
-        updateVerificationUI();
-        if (window.ORX_FX) window.ORX_FX.playReward();
-        window.addActivityLog("Account Verified", "0.05 TON");
-        showToast("Account Verified Successfully!");
-      } catch (e) {
-        showToast("Verification cancelled.");
-      }
-    };
-  }
+      });
+    }
+    var btnWithdraw = document.getElementById("btnWithdraw");
+    if (btnWithdraw) {
+      btnWithdraw.addEventListener("click", function () {
+        var bal = parseFloat(localStorage.getItem("orx_balance") || "0");
+        var isVer = localStorage.getItem("orx_verified") === "1";
+        if (!isVer) {
+          window.showToast("Account verification (0.05 TON) required!");
+          return;
+        }
+        if (bal < 50) {
+          window.showToast("Minimum withdrawal is 50.00 $ORX.");
+          return;
+        }
+        addActivityLog("Withdrawal Queued for TGE");
+        window.showToast("Eligible! Withdrawals unlock at DEX Listing.");
+      });
+    }
 
-  const withdrawBtn = document.getElementById("withdrawBtn");
-  if (withdrawBtn) {
-    withdrawBtn.onclick = () => {
-      if (!window.ORX_STATE.isVerified) {
-        showToast("Please verify your account (0.05 TON) first.");
-        return;
-      }
-      if (window.ORX_STATE.baseBalance < 50) {
-        showToast("Minimum withdrawal is 50.00 $ORX.");
-        return;
-      }
-      window.addActivityLog("Withdrawal Queued", `${window.ORX_STATE.baseBalance.toFixed(2)} $ORX`);
-      showToast("Withdrawal request queued for TGE!");
-    };
-  }
+    var btnCopyInvite = document.getElementById("btnCopyInvite");
+    if (btnCopyInvite) {
+      btnCopyInvite.addEventListener("click", function () {
+        var inviteUrl = BOT_LINK + "?startapp=" + userId;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(inviteUrl).catch(function () {});
+        }
+        window.hapticPulse("medium");
+        window.showToast("Invite Link Copied!");
+      });
+    }
 
-  const copyRefBtn = document.getElementById("copyRefBtn");
-  if (copyRefBtn) {
-    copyRefBtn.onclick = () => {
-      const link = `https://t.me/ORXcoin_mine_bot/app?startapp=${window.ORX_STATE.userId}`;
-      navigator.clipboard.writeText(link).catch(() => {});
-      if (window.ORX_FX) window.ORX_FX.playTone(740, 0.08, "sine");
-      showToast("Invite link copied!");
-    };
-  }
-
-  const logsToggle = document.getElementById("toggleLogsBtn");
-  if (logsToggle) {
-    logsToggle.onclick = () => {
-      const body = document.getElementById("logsList");
-      const arrow = document.getElementById("logsArrow");
-      if (!body) return;
-      const open = body.classList.toggle("open");
-      if (arrow) arrow.textContent = open ? "▲" : "▼";
-    };
-  }
-
-  const openSet = document.getElementById("openSettingsBtn");
-  const closeSet = document.getElementById("closeSettingsBtn");
-  const modal = document.getElementById("settingsModal");
-  if (openSet && modal) openSet.onclick = () => modal.classList.remove("hidden");
-  if (closeSet && modal) closeSet.onclick = () => modal.classList.add("hidden");
-});
+    var btnToggleLogs = document.getElementById("btnToggleLogs");
+    var logsContainer = document.getElementById("logsContainer");
+    var logsArrow = document.getElementById("logsArrow");
+    if (btnToggleLogs && logsContainer) {
+      btnToggleLogs.addEventListener("click", function () {
+        var isHidden = logsContainer.classList.toggle("hidden");
+        if (logsArrow) logsArrow.textContent = isHidden ? "▼" : "▲";
+      });
+    }
+  });
+})();
