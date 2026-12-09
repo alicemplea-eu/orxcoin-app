@@ -1,45 +1,62 @@
 window.ORX_FX = {
   soundEnabled: true,
   isMining: false,
-  welcomePlayed: false,
   audioCtx: null,
-  particles: [],
+  slices: [],
   coinImg: new Image(),
+  imgReady: false,
 
   init() {
-    this.coinImg.src = "logo.png.jpg";
     this.setupTelegramShell();
+    this.coinImg.onload = () => {
+      this.imgReady = true;
+      this.buildImageSlices();
+    };
+    this.coinImg.src = "logo.png.jpg";
     this.setupCanvas();
-    this.bindAudioTriggers();
+    this.bindGateAndSound();
   },
 
   setupTelegramShell() {
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (!tg) return;
-    tg.ready();
-    tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor("#05070f");
-    if (tg.setBackgroundColor) tg.setBackgroundColor("#05070f");
-    if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (!tg) return;
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#05070f");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#05070f");
+      if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
+    } catch (e) {}
   },
 
   haptic(style = "light") {
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg && tg.HapticFeedback) {
-      tg.HapticFeedback.impactOccurred(style);
-    }
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style);
+    } catch (e) {}
+  },
+  ensureAudio() {
+    try {
+      if (!this.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) this.audioCtx = new Ctx();
+      }
+      if (this.audioCtx && this.audioCtx.state === "suspended") {
+        this.audioCtx.resume().catch(() => {});
+      }
+    } catch (e) {}
   },
 
-  ensureAudio() {
-    if (!this.audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) this.audioCtx = new Ctx();
+  bindGateAndSound() {
+    const enterBtn = document.getElementById("enterWorldBtn");
+    const gate = document.getElementById("royalGate");
+    if (enterBtn && gate) {
+      enterBtn.onclick = () => {
+        this.haptic("medium");
+        this.playAmbientWelcome();
+        gate.classList.add("gate-hidden");
+      };
     }
-    if (this.audioCtx && this.audioCtx.state === "suspended") {
-      this.audioCtx.resume().catch(() => {});
-    }
-  },
-  bindAudioTriggers() {
     const toggleBtn = document.getElementById("soundToggleBtn");
     if (toggleBtn) {
       toggleBtn.onclick = () => {
@@ -48,34 +65,25 @@ window.ORX_FX = {
         this.playTone(520, 0.08, "sine");
       };
     }
-
-    const launchWelcome = () => {
-      if (this.welcomePlayed || !this.soundEnabled) return;
-      this.welcomePlayed = true;
-      this.playAmbientWelcome();
-    };
-
-    window.addEventListener("load", () => setTimeout(launchWelcome, 350));
-    document.addEventListener("pointerdown", launchWelcome, { once: true });
-    document.addEventListener("touchstart", launchWelcome, { once: true });
   },
 
   playAmbientWelcome() {
     if (!this.soundEnabled) return;
     this.ensureAudio();
-    this.playPadChord([261.63, 329.63, 392.0, 493.88], 2.8);
-
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance("Welcome to the world of ORX. Good luck.");
-      utter.lang = "en-US";
-      utter.rate = 0.92;
-      utter.pitch = 1.08;
-      const voices = window.speechSynthesis.getVoices();
-      const female = voices.find(v => /female|samantha|zira|victoria|google us english/i.test(v.name) && v.lang.includes("en"));
-      if (female) utter.voice = female;
-      window.speechSynthesis.speak(utter);
-    }
+    this.playPadChord([261.63, 329.63, 392.0, 493.88], 3.2);
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Welcome to the world of ORX. Good luck.");
+        utter.lang = "en-US";
+        utter.rate = 0.92;
+        utter.pitch = 1.1;
+        const voices = window.speechSynthesis.getVoices();
+        const female = voices.find(v => /female|samantha|zira|victoria|google us english/i.test(v.name) && v.lang.includes("en"));
+        if (female) utter.voice = female;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (e) {}
   },
   playPadChord(freqs, duration) {
     if (!this.audioCtx || !this.soundEnabled) return;
@@ -86,7 +94,7 @@ window.ORX_FX = {
       osc.type = "sine";
       osc.frequency.setValueAtTime(f, now);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.03, now + 0.5);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.5);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
       gain.connect(this.audioCtx.destination);
@@ -95,7 +103,7 @@ window.ORX_FX = {
     });
   },
 
-  playTone(freq = 440, dur = 0.12, type = "triangle") {
+  playTone(freq = 440, dur = 0.12, type = "sine") {
     if (!this.soundEnabled) return;
     this.ensureAudio();
     if (!this.audioCtx) return;
@@ -124,6 +132,34 @@ window.ORX_FX = {
     this.playTone(587.33, 0.12, "sine");
     setTimeout(() => this.playTone(880, 0.25, "sine"), 100);
   },
+
+  buildImageSlices() {
+    this.slices = [];
+    const grid = 14;
+    const radius = 84;
+    const step = (radius * 2) / grid;
+    for (let gx = 0; gx < grid; gx++) {
+      for (let gy = 0; gy < grid; gy++) {
+        const rx = -radius + gx * step;
+        const ry = -radius + gy * step;
+        const dist = Math.hypot(rx + step / 2, ry + step / 2);
+        if (dist <= radius) {
+          const angle = Math.atan2(ry, rx);
+          const force = 18 + Math.random() * 28;
+          this.slices.push({
+            rx, ry, step,
+            sx: (gx / grid) * this.coinImg.naturalWidth,
+            sy: (gy / grid) * this.coinImg.naturalHeight,
+            sw: this.coinImg.naturalWidth / grid,
+            sh: this.coinImg.naturalHeight / grid,
+            vx: Math.cos(angle) * force,
+            vy: Math.sin(angle) * force
+          });
+        }
+      }
+    }
+  },
+
   setupCanvas() {
     const canvas = document.getElementById("quantumCoinCanvas");
     if (!canvas) return;
@@ -131,33 +167,16 @@ window.ORX_FX = {
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
     const radius = 84;
-
-    for (let x = -radius; x <= radius; x += 8) {
-      for (let y = -radius; y <= radius; y += 8) {
-        if (x * x + y * y <= radius * radius) {
-          this.particles.push({
-            ox: cx + x,
-            oy: cy + y,
-            x: cx + x,
-            y: cy + y,
-            dx: (Math.random() - 0.5) * 90,
-            dy: (Math.random() - 0.5) * 90,
-            size: 5,
-            gold: Math.random() > 0.25
-          });
-        }
-      }
-    }
-
     let phase = 0;
+
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (!this.isMining) {
+      if (!this.isMining || !this.imgReady || this.slices.length === 0) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.clip();
-        if (this.coinImg.complete && this.coinImg.naturalWidth > 0) {
+        if (this.imgReady) {
           ctx.drawImage(this.coinImg, cx - radius, cy - radius, radius * 2, radius * 2);
         } else {
           ctx.fillStyle = "#ffb800";
@@ -165,14 +184,13 @@ window.ORX_FX = {
         }
         ctx.restore();
       } else {
-        phase += 0.032;
-        const spread = Math.max(0, Math.sin(phase));
-        for (let i = 0; i < this.particles.length; i++) {
-          const p = this.particles[i];
-          const px = p.ox + p.dx * spread;
-          const py = p.oy + p.dy * spread;
-          ctx.fillStyle = p.gold ? "#ffb800" : "#00f0ff";
-          ctx.fillRect(px, py, p.size, p.size);
+        phase += 0.025;
+        const wave = Math.pow(Math.max(0, Math.sin(phase)), 1.6);
+        for (let i = 0; i < this.slices.length; i++) {
+          const s = this.slices[i];
+          const dx = cx + s.rx + s.vx * wave;
+          const dy = cy + s.ry + s.vy * wave;
+          ctx.drawImage(this.coinImg, s.sx, s.sy, s.sw, s.sh, dx, dy, s.step - 0.5, s.step - 0.5);
         }
       }
       requestAnimationFrame(render);
@@ -181,4 +199,4 @@ window.ORX_FX = {
   }
 };
 
-window.addEventListener("DOMContentLoaded", () => window.ORX_FX.init());
+document.addEventListener("DOMContentLoaded", () => window.ORX_FX.init());
