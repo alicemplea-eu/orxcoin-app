@@ -1,6 +1,5 @@
 (function () {
   var TREASURY_WALLET = "UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx";
-  var BOT_LINK = "https://t.me/ORXcoin_mine_bot/app";
   var SB_URL = "https://ijsempvvoalvngmutjzf.supabase.co";
   var SB_KEY = "sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ";
   var WORKER_URL = SB_URL + "/functions/v1/hyper-worker";
@@ -18,8 +17,10 @@
 
   var userId = tgUser ? String(tgUser.id) : (localStorage.getItem("orx_guest_id") || ("guest_" + Math.floor(Math.random() * 900000 + 100000)));
   if (!tgUser) localStorage.setItem("orx_guest_id", userId);
-  var userName = tgUser ? (tgUser.username ? "@" + tgUser.username : (tgUser.first_name || "Miner")) : "GuestMiner";
-  var userPhoto = (tgUser && tgUser.photo_url) ? tgUser.photo_url : "logo.png.jpg";
+  var defaultTgName = tgUser ? (tgUser.username ? "@" + tgUser.username : (tgUser.first_name || "Miner")) : "ORX Miner";
+  var userName = localStorage.getItem("orx_custom_name") || defaultTgName;
+  var defaultPhoto = (tgUser && tgUser.photo_url) ? tgUser.photo_url : "logo.png.jpg";
+  var userPhoto = localStorage.getItem("orx_custom_avatar") || defaultPhoto;
 
   function getDb() {
     if (window.supabaseClient && window.supabaseClient.from) return window.supabaseClient;
@@ -170,6 +171,21 @@
       });
     });
   }
+  function applyProfileIdentity() {
+    var hudName = document.getElementById("hudName");
+    var profName = document.getElementById("profileName");
+    var idEl = document.getElementById("profileTgId");
+    var hudAv = document.getElementById("hudAvatar");
+    var profAv = document.getElementById("profileAvatar");
+    var nameInput = document.getElementById("customNameInput");
+    if (hudName) hudName.textContent = userName;
+    if (profName) profName.textContent = userName;
+    if (idEl) idEl.textContent = userId;
+    if (nameInput && !nameInput.value) nameInput.value = userName;
+    if (hudAv) { hudAv.src = userPhoto; hudAv.onerror = function () { hudAv.src = "logo.png.jpg"; }; }
+    if (profAv) { profAv.src = userPhoto; profAv.onerror = function () { profAv.src = "logo.png.jpg"; }; }
+  }
+
   function updateVerificationUI() {
     var isVer = localStorage.getItem("orx_verified") === "1";
     var stEl = document.getElementById("profileStatus");
@@ -185,21 +201,56 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    var hudName = document.getElementById("hudName");
-    var profName = document.getElementById("profileName");
-    var idEl = document.getElementById("profileTgId");
-    var hudAv = document.getElementById("hudAvatar");
-    var profAv = document.getElementById("profileAvatar");
-    if (hudName) hudName.textContent = userName;
-    if (profName) profName.textContent = userName;
-    if (idEl) idEl.textContent = userId;
-    if (hudAv) hudAv.src = userPhoto;
-    if (profAv) profAv.src = userPhoto;
-
+    applyProfileIdentity();
     updateVerificationUI();
     renderLogs();
     hydrateCloudData();
 
+    var btnSaveName = document.getElementById("btnSaveProfileName");
+    var nameInput = document.getElementById("customNameInput");
+    if (btnSaveName && nameInput) {
+      btnSaveName.addEventListener("click", function () {
+        var val = nameInput.value.trim();
+        if (!val) {
+          window.showToast("Please enter a valid name!");
+          return;
+        }
+        userName = val;
+        localStorage.setItem("orx_custom_name", userName);
+        applyProfileIdentity();
+        addActivityLog("Display Name Updated: " + userName);
+        if (window.ORX_STATE && window.saveORXState) window.saveORXState();
+        window.hapticPulse("medium");
+        window.showToast("Profile name saved!");
+      });
+    }
+
+    var avatarInput = document.getElementById("avatarFileInput");
+    if (avatarInput) {
+      avatarInput.addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement("canvas");
+            canvas.width = 160;
+            canvas.height = 160;
+            var ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, 160, 160);
+            userPhoto = canvas.toDataURL("image/jpeg", 0.82);
+            localStorage.setItem("orx_custom_avatar", userPhoto);
+            applyProfileIdentity();
+            addActivityLog("Profile Photo Updated");
+            window.hapticPulse("medium");
+            window.showToast("Profile photo updated!");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
     try {
       if (window.TON_CONNECT_UI) {
         tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
