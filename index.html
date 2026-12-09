@@ -5,213 +5,248 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ORXcoin ($ORX) — Quantum Mining 2027</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <link rel="stylesheet" href="style-2027.css" />
   <link rel="stylesheet" href="style-2027-ui.css" />
 </head>
 <body>
-  <div class="quantum-bg"></div>
-  <div id="toastBox" class="cyber-toast"></div>
-
-  <div id="ottomanGate" class="ottoman-gate" onclick="window.openOttomanGate()">
-    <div class="gate-wing left-wing">
-      <div class="ottoman-filigree"></div>
-      <div class="coin-half coin-left">
+  <div id="ottomanGate" class="ottoman-gate">
+    <div class="gate-arch-frame"></div>
+    <div class="gate-panel gate-left">
+      <div class="gate-ornament"></div>
+      <div class="gate-handle"></div>
+      <div class="gate-coin-half coin-left">
         <img src="logo.png.jpg" alt="ORX Left" />
       </div>
     </div>
-    <div class="gate-wing right-wing">
-      <div class="ottoman-filigree"></div>
-      <div class="coin-half coin-right">
+    <div class="gate-panel gate-right">
+      <div class="gate-ornament"></div>
+      <div class="gate-handle"></div>
+      <div class="gate-coin-half coin-right">
         <img src="logo.png.jpg" alt="ORX Right" />
       </div>
     </div>
-    <div class="gate-seam-glow"></div>
-    <div class="gate-prompt">
-      <span class="gate-royal-badge">ROYAL OTTOMAN VAULT • $ORX</span>
-      <div class="gate-tap-pill">TAP TO UNLOCK WORLD</div>
+    <div class="gate-prompt" id="gatePrompt">
+      <span class="gate-crown">ROYAL OTTOMAN VAULT • $ORX</span>
+      <p data-i18n="tap_unlock">TAP TO UNLOCK WORLD</p>
     </div>
   </div>
-  <header class="top-hud">
+  <audio id="audioWelcome" src="welcome.mp3" preload="auto"></audio>
+  <audio id="audioBgm" src="bgm.mp3" preload="auto" loop></audio>
+  <audio id="audioReward" src="reward.mp3" preload="auto"></audio>
+  <div class="quantum-bg">
+    <div class="grid-floor"></div>
+    <div class="ambient-orb orb-gold"></div>
+    <div class="ambient-orb orb-cyan"></div>
+  </div>
+  <header class="top-bar">
     <div class="status-pill" id="statusPill">
-      <span class="status-dot offline" id="statusDot"></span>
+      <span class="status-dot" id="statusDot"></span>
       <span id="statusText">ORX • IDLE</span>
     </div>
-    <div class="hud-actions">
-      <button class="icon-btn" id="soundToggleBtn" type="button">🔊</button>
-      <button class="icon-btn" id="openSettingsBtn" type="button" onclick="document.getElementById('settingsModal').classList.remove('hidden')">⚙️</button>
+    <div class="top-controls">
+      <button id="btnAudio" class="icon-btn" aria-label="Toggle Sound">🔊</button>
+      <button id="btnSettings" class="icon-btn" aria-label="Settings">⚙</button>
     </div>
   </header>
-
-  <main class="app-viewport">
-    <section id="tab-mine" class="tab-panel active">
-      <div class="glass-card balance-hud">
-        <div class="hud-label" data-i18n="total_balance">TOTAL BALANCE</div>
+  <main class="app-container">
+    <section id="tab-mine" class="tab-view active">
+      <div class="balance-card">
+        <span class="label" data-i18n="total_balance">TOTAL BALANCE</span>
         <div class="balance-row">
-          <span id="balanceDisplay">0.0000</span>
+          <span id="balanceDisplay" class="balance-val">0.0000</span>
           <span class="ticker">$ORX</span>
         </div>
-        <div class="epoch-bar">
-          <span class="badge-cyan" id="epochLabel">Epoch 1 (Genesis)</span>
-          <span class="rate-gold" id="rateDisplay">⚡ 0.0500 $ORX/h</span>
+        <div class="rate-row">
+          <span class="epoch-badge" id="epochBadge">Epoch 1 (Genesis)</span>
+          <span class="rate-pill">⚡ <span id="rateDisplay">0.0500</span> $ORX/h</span>
         </div>
       </div>
-
       <div class="quantum-stage">
-        <canvas id="quantumCoinCanvas" width="230" height="230"></canvas>
+        <div class="gyro-core" id="gyroCore">
+          <div class="gyro-ring ring-outer"></div>
+          <div class="gyro-ring ring-mid"></div>
+          <div class="gyro-ring ring-inner"></div>
+          <div class="laser-scan"></div>
+          <div class="core-coin-wrap">
+            <img src="logo.png.jpg" alt="ORX Core" class="core-coin-img" />
+          </div>
+        </div>
       </div>
-
-      <div class="timer-capsule">
-        <span data-i18n="session_timer">Session Timer:</span>
-        <strong id="timerDisplay">08:00:00</strong>
-      </div>
-
-      <button id="mineBtn" type="button" class="reactor-btn idle">
-        <span class="reactor-wave"></span>
-        <span class="reactor-label" id="mineBtnText" data-i18n="start_mining">START MINING</span>
-      </button>
-      <div id="boostBtn" class="overdrive-reactor">
-        <div class="reactor-top">
-          <div class="turbine-core" id="turbineCore">💠</div>
-          <div class="reactor-info">
-            <div class="reactor-title" data-i18n="boost_btn">Quantum Overdrive +5% (15s Ad)</div>
-            <div class="reactor-sub">
-              <span data-i18n="boosts_left">Cells Charged:</span>
-              <strong id="boostCountDisplay">0/30</strong>
-              <span class="boost-multiplier" id="boostMultiplier">+0%</span>
+      <div class="mining-controls">
+        <div class="timer-row">
+          <span data-i18n="session_timer">Session Timer:</span>
+          <strong id="timerDisplay">08:00:00</strong>
+        </div>
+        <button id="btnMine" class="btn-primary-gold" data-i18n="start_mining">START MINING</button>
+        <div class="boost-box" id="btnOverdrive">
+          <div class="boost-info">
+            <span class="boost-icon">💠</span>
+            <div>
+              <strong data-i18n="overdrive_title">Quantum Overdrive +5% (15s Ad)</strong>
+              <small><span data-i18n="cells_charged">Cells Charged:</span> <b id="boostCount">0/30</b> <span id="boostPct" class="cyan-txt">+0%</span></small>
             </div>
           </div>
+          <div class="cells-bar" id="cellsBar"></div>
         </div>
-        <div class="energy-matrix" id="energyMatrix"></div>
       </div>
     </section>
-
-    <section id="tab-tasks" class="tab-panel">
-      <h2 class="section-title" data-i18n="tasks_title">Daily Quests & Protocol</h2>
+    <section id="tab-tasks" class="tab-view">
+      <h2 class="section-title" data-i18n="daily_quests">Daily Quests &amp; Protocol</h2>
       <div class="glass-card">
-        <div class="card-header-row">
-          <span class="card-title" data-i18n="daily_checkin">7-Day Quantum Cycle</span>
-          <span class="badge-gold" id="streakBadge">Day 1 / 7</span>
+        <div class="card-head">
+          <span data-i18n="quantum_cycle">7-Day Quantum Cycle</span>
+          <span class="gold-txt" id="streakLabel">Day 1 / 7</span>
         </div>
-        <div class="week-matrix" id="weekMatrix"></div>
-        <button id="claimDailyBtn" type="button" class="cyber-btn gold-btn" data-i18n="claim_today">Claim Today's Signal</button>
+        <div class="streak-grid" id="streakGrid"></div>
+        <button id="btnClaimDaily" class="btn-secondary-gold" data-i18n="claim_signal">Claim Today's Signal</button>
       </div>
-
-      <div class="glass-card task-row">
-        <div>
-          <div class="task-name" data-i18n="daily_ad_reward">Daily Ad Reward</div>
-          <div class="task-desc" data-i18n="daily_ad_desc">Watch a short sponsor clip for +0.10 $ORX</div>
-        </div>
-        <button id="dailyAdTaskBtn" type="button" class="cyber-btn cyan-btn" data-i18n="watch_btn">Watch</button>
-      </div>
-    </section>
-
-    <section id="tab-team" class="tab-panel">
-      <h2 class="section-title" data-i18n="team_title">Quantum Network & Referrals</h2>
       <div class="glass-card">
-        <div class="team-stats">
-          <div class="stat-box">
-            <span class="stat-label" data-i18n="tier1_label">Tier 1 (10%)</span>
-            <strong id="tier1Count">0</strong>
+        <div class="ad-task-row">
+          <div>
+            <strong data-i18n="daily_ad_reward">Daily Ad Reward</strong>
+            <p class="muted-txt" data-i18n="watch_clip_desc">Watch a short sponsor clip for +0.10 $ORX</p>
           </div>
-          <div class="stat-box">
-            <span class="stat-label" data-i18n="tier2_label">Tier 2 (5%)</span>
-            <strong id="tier2Count">0</strong>
-          </div>
+          <button id="btnWatchAdTask" class="btn-cyan-sm" data-i18n="watch_btn">Watch</button>
         </div>
-        <p class="hint-text" data-i18n="ref_rule">Verified referrals unlock instant 10% + 5% mining commissions.</p>
-        <button id="copyRefBtn" type="button" class="cyber-btn cyan-btn" data-i18n="copy_invite">Copy Invite Link</button>
+      </div>
+      <div class="glass-card">
+        <div class="card-head">
+          <span>ORXcoin Protocol Docs</span>
+          <span class="cyan-txt">2027</span>
+        </div>
+        <div class="docs-tabs">
+          <button class="doc-pill active" data-doc="whitepaper">Whitepaper</button>
+          <button class="doc-pill" data-doc="roadmap">Roadmap</button>
+          <button class="doc-pill" data-doc="tokenomics">Tokenomics</button>
+        </div>
+        <div id="docWhitepaper" class="doc-panel active">
+          <p class="doc-text">ORXcoin ($ORX) is a decentralized quantum-inspired mining protocol built on The Open Network (TON) with a fixed cap of 99,000,000 $ORX and fair 8-hour active epochs.</p>
+        </div>
+        <div id="docRoadmap" class="doc-panel">
+          <ul class="doc-list">
+            <li><b>Phase 1:</b> Genesis Quantum Mining &amp; Ottoman Vault Launch</li>
+            <li><b>Phase 2:</b> TON Wallet Verification &amp; Referral Pyramid Expansion</li>
+            <li><b>Phase 3:</b> TGE, Unverified Burn &amp; TON DEX Liquidity Listing</li>
+          </ul>
+        </div>
+        <div id="docTokenomics" class="doc-panel">
+          <ul class="doc-list">
+            <li><b>70% (69.3M):</b> Community Quantum Mining Pool</li>
+            <li><b>15% (14.85M):</b> DEX Liquidity &amp; Market Stability</li>
+            <li><b>10% (9.9M):</b> Multi-Tier Referral Rewards</li>
+            <li><b>5% (4.95M):</b> Core Team (Locked with Vesting)</li>
+          </ul>
+        </div>
       </div>
     </section>
-    <section id="tab-wallet" class="tab-panel">
-      <h2 class="section-title" data-i18n="wallet_title">TON Web3 Wallet & Vault</h2>
-      <div class="glass-card wallet-hero">
-        <div class="hud-label" data-i18n="vault_balance">VAULT $ORX BALANCE</div>
-        <div class="wallet-bal"><span id="walletBalDisplay">0.0000</span> <small>$ORX</small></div>
+    <section id="tab-team" class="tab-view">
+      <h2 class="section-title" data-i18n="quantum_network">Quantum Network &amp; Referrals</h2>
+      <div class="pyramid-card">
+        <div class="pyramid-apex">
+          <div class="apex-node">👑 YOU (APEX)</div>
+          <small class="gold-txt" id="pyramidBonus">+0% Network Power</small>
+        </div>
+        <div class="pyramid-lines-top"></div>
+        <div class="pyramid-tier tier-one-box">
+          <span>Tier 1 (10%)</span>
+          <strong id="tier1Count">0</strong>
+        </div>
+        <div class="pyramid-lines-mid"></div>
+        <div class="pyramid-tier tier-two-box">
+          <span>Tier 2 (5%)</span>
+          <strong id="tier2Count">0</strong>
+        </div>
+        <p class="muted-txt center-txt" data-i18n="ref_desc">Verified referrals unlock instant 10% + 5% mining commissions.</p>
+        <button id="btnCopyInvite" class="btn-cyan-full" data-i18n="copy_invite">Copy Invite Link</button>
+      </div>
+      <div class="glass-card">
+        <div class="card-head">
+          <span>🏆 Global Quantum Leaderboard</span>
+          <span class="gold-txt" id="userRankBadge">Rank #--</span>
+        </div>
+        <div id="leaderboardList" class="leaderboard-list">
+          <div class="lb-row"><span>Loading top miners...</span></div>
+        </div>
+      </div>
+    </section>
+    <section id="tab-wallet" class="tab-view">
+      <h2 class="section-title" data-i18n="ton_wallet_title">TON Web3 Wallet &amp; Vault</h2>
+      <div class="glass-card center-txt">
+        <span class="label" data-i18n="vault_balance">VAULT $ORX BALANCE</span>
+        <div class="balance-row center-flex">
+          <span id="walletBalance" class="balance-val">0.0000</span>
+          <span class="ticker">$ORX</span>
+        </div>
         <div id="ton-connect-btn" class="ton-btn-wrap"></div>
-        <div class="wallet-addr-box" id="walletAddressBox">Not Connected</div>
+        <p id="walletStatus" class="muted-txt">Not Connected</p>
       </div>
-
       <div class="glass-card">
-        <div class="withdraw-title" data-i18n="withdraw_title">Withdraw $ORX (Min: 50.00)</div>
-        <p class="hint-text" data-i18n="withdraw_desc">Requires Verified Account. Unlocks at DEX Listing (TGE).</p>
-        <button id="withdrawBtn" type="button" class="cyber-btn gold-btn" data-i18n="request_withdraw">Request Withdrawal</button>
+        <strong data-i18n="withdraw_title">Withdraw $ORX (Min: 50.00)</strong>
+        <p class="muted-txt" data-i18n="withdraw_note">Requires Verified Account. Unlocks at DEX Listing (TGE).</p>
+        <button id="btnWithdraw" class="btn-secondary-gold" data-i18n="req_withdraw">Request Withdrawal</button>
       </div>
-
-      <div class="glass-card logs-accordion">
-        <div class="logs-header" id="toggleLogsBtn">
-          <span data-i18n="activity_logs">Activity & Withdrawal Logs</span>
+      <div class="glass-card">
+        <button id="btnToggleLogs" class="accordion-btn">
+          <span data-i18n="activity_logs">Activity &amp; Withdrawal Logs</span>
           <span id="logsArrow">▼</span>
+        </button>
+        <div id="logsContainer" class="logs-box hidden">
+          <p class="muted-txt" id="emptyLogsTxt">No transactions recorded yet.</p>
         </div>
-        <div class="logs-body" id="logsList"></div>
       </div>
     </section>
-
-    <section id="tab-profile" class="tab-panel">
-      <h2 class="section-title" data-i18n="profile_title">Personal Profile & Verification</h2>
+    <section id="tab-profile" class="tab-view">
+      <h2 class="section-title" data-i18n="profile_title">Personal Profile &amp; Verification</h2>
       <div class="glass-card">
-        <div class="status-line">
+        <div class="profile-row">
           <span>Telegram ID:</span>
-          <strong id="profileUserId">---</strong>
+          <strong id="profileTgId">---</strong>
         </div>
-        <div class="status-line">
-          <span data-i18n="account_status">Account Status:</span>
-          <strong id="verifyStatusText" class="unverified-txt" data-i18n="unverified">Unverified</strong>
+        <div class="profile-row">
+          <span>Account Status:</span>
+          <strong id="profileStatus" class="warn-txt">Unverified</strong>
         </div>
-        <button id="verifyAccountBtn" type="button" class="cyber-btn cyan-btn" data-i18n="verify_btn">Verify Account (0.05 TON)</button>
-        <p class="warn-text" data-i18n="burn_warning">Unverified balances will be burned before TGE.</p>
+        <button id="btnVerify" class="btn-primary-gold">Verify Account (0.05 TON)</button>
+        <p class="warn-note">Unverified balances will be burned before TGE.</p>
       </div>
     </section>
   </main>
-
-  <nav class="cyber-dock">
-    <button type="button" class="dock-item active" data-tab="tab-mine" onclick="window.switchTab('tab-mine', this)">
-      <svg viewBox="0 0 24 24" class="dock-svg"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L4.5 6 12 2.5 19.5 6 12 9.5zm-10 4.5l10 5 10-5m-20 4.5l10 5 10-5"/></svg>
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="tab-mine">
+      <span class="nav-ico">◈</span>
       <span data-i18n="nav_mine">Mine</span>
     </button>
-    <button type="button" class="dock-item" data-tab="tab-tasks" onclick="window.switchTab('tab-tasks', this)">
-      <svg viewBox="0 0 24 24" class="dock-svg"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    <button class="nav-item" data-target="tab-tasks">
+      <span class="nav-ico">☑</span>
       <span data-i18n="nav_tasks">Tasks</span>
     </button>
-    <button type="button" class="dock-item" data-tab="tab-team" onclick="window.switchTab('tab-team', this)">
-      <svg viewBox="0 0 24 24" class="dock-svg"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm14 10v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"/></svg>
+    <button class="nav-item" data-target="tab-team">
+      <span class="nav-ico">❖</span>
       <span data-i18n="nav_team">Team</span>
     </button>
-    <button type="button" class="dock-item" data-tab="tab-wallet" onclick="window.switchTab('tab-wallet', this)">
-      <svg viewBox="0 0 24 24" class="dock-svg"><path d="M21 12V7H5a2 2 0 010-4h14v4M3 5v14a2 2 0 002 2h16v-5m-2-2h2v4h-2a2 2 0 010-4z"/></svg>
+    <button class="nav-item" data-target="tab-wallet">
+      <span class="nav-ico">▣</span>
       <span data-i18n="nav_wallet">Wallet</span>
     </button>
-    <button type="button" class="dock-item" data-tab="tab-profile" onclick="window.switchTab('tab-profile', this)">
-      <svg viewBox="0 0 24 24" class="dock-svg"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8z"/></svg>
+    <button class="nav-item" data-target="tab-profile">
+      <span class="nav-ico">◉</span>
       <span data-i18n="nav_profile">Profile</span>
     </button>
   </nav>
-
-  <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="glass-card modal-box">
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-card">
       <div class="modal-head">
-        <h3 data-i18n="settings_title">Protocol Settings</h3>
-        <button type="button" id="closeSettingsBtn" class="close-x" onclick="document.getElementById('settingsModal').classList.add('hidden')">✕</button>
+        <h3>Protocol Settings</h3>
+        <button id="btnCloseSettings" class="icon-btn">✕</button>
       </div>
-      <select id="langSelect" class="cyber-select"></select>
-      <div class="legal-box" data-i18n="legal_notice">
-        ORXcoin ($ORX) is a decentralized Web3 protocol on TON. Optional 0.05 TON verification prevents sybil bots and secures network liquidity.
-      </div>
+      <div class="lang-grid" id="langGrid"></div>
+      <p class="muted-txt small-txt">ORXcoin ($ORX) is a decentralized Web3 protocol on TON. Optional 0.05 TON verification prevents sybil bots and secures network liquidity.</p>
     </div>
   </div>
-
-  <script>
-    window.switchTab = function(tabId, btn) {
-      document.querySelectorAll(".dock-item").forEach(function(b) { b.classList.remove("active"); });
-      document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
-      if (btn) btn.classList.add("active");
-      var target = document.getElementById(tabId);
-      if (target) target.classList.add("active");
-      if (window.ORX_FX) window.ORX_FX.playTone(620, 0.06, "sine");
-    };
-  </script>
+  <div id="toastBox" class="toast-box hidden"></div>
   <script src="db-config.js"></script>
   <script src="i18n.js"></script>
   <script src="i18n-extra.js"></script>
