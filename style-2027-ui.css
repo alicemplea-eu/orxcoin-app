@@ -21,18 +21,18 @@
 .balance-card,
 .glass-card,
 .pyramid-card {
-  background: var(--bg-card);
+  background: linear-gradient(160deg, rgba(16, 26, 48, 0.92) 0%, rgba(8, 13, 25, 0.95) 100%);
   border: 1px solid var(--border-gold);
-  border-radius: 18px;
-  padding: 16px;
+  border-radius: 20px;
+  padding: 18px;
   margin-bottom: 14px;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(245, 185, 66, 0.18);
 }
 
 .label {
   font-size: 11px;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.6px;
   color: var(--text-muted);
   display: block;
   margin-bottom: 4px;
@@ -49,54 +49,54 @@
 }
 
 .balance-val {
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 800;
   color: var(--gold-main);
-  text-shadow: 0 0 18px var(--gold-glow);
-}
-.ticker {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--cyan-main);
+  text-shadow: 0 0 20px var(--gold-glow);
 }
 
+.ticker {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cyan-main);
+}
 .rate-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
+  margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 12px;
 }
 
 .epoch-badge {
-  background: rgba(0, 229, 255, 0.12);
+  background: rgba(0, 229, 255, 0.14);
+  border: 1px solid rgba(0, 229, 255, 0.28);
   color: var(--cyan-main);
   padding: 4px 10px;
   border-radius: 8px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .rate-pill {
   color: var(--gold-main);
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .quantum-stage {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 18px 0;
+  padding: 16px 0;
 }
 
 .gyro-core {
   position: relative;
-  width: 210px;
-  height: 210px;
+  width: 212px;
+  height: 212px;
   display: grid;
   place-items: center;
-  perspective: 800px;
 }
 
 .gyro-ring {
@@ -105,73 +105,83 @@
   border: 2px solid transparent;
   pointer-events: none;
 }
+
 .ring-outer {
   inset: 0;
   border-top-color: var(--gold-main);
   border-bottom-color: var(--cyan-main);
-  box-shadow: 0 0 20px var(--cyan-glow);
-  animation: spinClock 10s linear infinite;
+  box-shadow: 0 0 22px var(--cyan-glow);
+  animation: spinRingA 11s linear infinite;
 }
 
 .ring-mid {
   inset: 16px;
   border-left-color: var(--cyan-main);
   border-right-color: var(--gold-main);
-  animation: spinCounter 7s linear infinite;
+  animation: spinRingB 8s linear infinite;
 }
-
 .ring-inner {
-  inset: 32px;
-  border: 1px dashed rgba(245, 185, 66, 0.65);
-  animation: spinClock 5s linear infinite;
+  inset: 30px;
+  border: 1px dashed rgba(245, 185, 66, 0.7);
+  animation: spinRingA 6s linear infinite;
 }
 
 .gyro-core.mining .ring-outer {
-  animation-duration: 2.5s;
+  animation-duration: 3s;
 }
 
 .gyro-core.mining .ring-mid {
-  animation-duration: 1.8s;
+  animation-duration: 2.2s;
 }
 
-@keyframes spinClock {
-  from { transform: rotateZ(0deg) rotateX(22deg); }
-  to { transform: rotateZ(360deg) rotateX(22deg); }
+@keyframes spinRingA {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-@keyframes spinCounter {
-  from { transform: rotateZ(360deg) rotateY(22deg); }
-  to { transform: rotateZ(0deg) rotateY(22deg); }
+@keyframes spinRingB {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
 
 .laser-scan {
   position: absolute;
   inset: 38px;
   border-radius: 50%;
-  background: linear-gradient(180deg, transparent 40%, rgba(0, 229, 255, 0.35) 50%, transparent 60%);
+  background: linear-gradient(180deg, transparent 42%, rgba(0, 229, 255, 0.35) 50%, transparent 58%);
   opacity: 0;
   pointer-events: none;
 }
+
 .gyro-core.mining .laser-scan {
   opacity: 1;
-  animation: laserSweep 2s ease-in-out infinite;
+  animation: laserSweep 2.2s ease-in-out infinite;
 }
 
 @keyframes laserSweep {
-  0%, 100% { transform: translateY(-28px); }
-  50% { transform: translateY(28px); }
+  0%, 100% { transform: translateY(-24px); }
+  50% { transform: translateY(24px); }
 }
 
 .core-coin-wrap {
-  width: 124px;
-  height: 124px;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
   padding: 4px;
-  background: linear-gradient(135deg, var(--gold-main), var(--cyan-main));
-  box-shadow: 0 0 28px var(--gold-glow);
+  background: linear-gradient(135deg, #ffe08a, #f5b942, #00e5ff);
+  box-shadow: 0 0 30px var(--gold-glow);
   z-index: 2;
+  transition: transform 0.3s ease;
 }
 
+.gyro-core.mining .core-coin-wrap {
+  animation: coinPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes coinPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 26px var(--gold-glow); }
+  50% { transform: scale(1.04); box-shadow: 0 0 42px rgba(245, 185, 66, 0.65); }
+}
 .core-coin-img {
   width: 100%;
   height: 100%;
@@ -191,36 +201,32 @@
 
 .timer-row strong {
   color: var(--cyan-main);
-  font-size: 15px;
-  letter-spacing: 1px;
+  font-size: 16px;
+  letter-spacing: 1.2px;
 }
 
 .btn-primary-gold {
   width: 100%;
-  padding: 14px;
+  padding: 15px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #f5b942 0%, #d48c17 100%);
-  color: #080b12;
+  background: linear-gradient(135deg, #ffd470 0%, #f5b942 50%, #c98212 100%);
+  color: #060911;
   font-weight: 800;
   font-size: 15px;
   letter-spacing: 1px;
   cursor: pointer;
-  box-shadow: 0 6px 20px var(--gold-glow);
-  transition: transform 0.15s ease, opacity 0.2s ease;
-}
-
-.btn-primary-gold:active {
-  transform: scale(0.98);
+  box-shadow: 0 6px 22px var(--gold-glow);
 }
 
 .btn-primary-gold:disabled {
-  opacity: 0.65;
+  opacity: 0.75;
   cursor: not-allowed;
 }
+
 .boost-box {
   margin-top: 12px;
-  background: rgba(8, 14, 28, 0.9);
+  background: rgba(7, 13, 26, 0.94);
   border: 1px solid var(--border-cyan);
   border-radius: 14px;
   padding: 12px;
@@ -249,17 +255,9 @@
   color: var(--text-muted);
 }
 
-.cyan-txt {
-  color: var(--cyan-main);
-}
-
-.gold-txt {
-  color: var(--gold-main);
-}
-
-.warn-txt {
-  color: #ff5252;
-}
+.cyan-txt { color: var(--cyan-main); }
+.gold-txt { color: var(--gold-main); }
+.warn-txt { color: #ff5252; }
 
 .cells-bar {
   display: grid;
