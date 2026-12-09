@@ -1,7 +1,9 @@
 (function () {
   var TREASURY_WALLET = "UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx";
   var BOT_LINK = "https://t.me/ORXcoin_mine_bot/app";
-  var WORKER_URL = "https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker";
+  var SB_URL = "https://ijsempvvoalvngmutjzf.supabase.co";
+  var SB_KEY = "sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ";
+  var WORKER_URL = SB_URL + "/functions/v1/hyper-worker";
   var tonConnectUI = null;
   var connectedAddress = "";
   var tgUser = null;
@@ -10,7 +12,7 @@
   try {
     if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe) {
       tgUser = Telegram.WebApp.initDataUnsafe.user || null;
-      startParam = Telegram.WebApp.initDataUnsafe.start_param || "";
+      startParam = String(Telegram.WebApp.initDataUnsafe.start_param || "").trim();
     }
   } catch (e) {}
 
@@ -20,18 +22,26 @@
   var userPhoto = (tgUser && tgUser.photo_url) ? tgUser.photo_url : "logo.png.jpg";
 
   function getDb() {
-    return window.supabaseClient || window.supabase || null;
+    if (window.supabaseClient && window.supabaseClient.from) return window.supabaseClient;
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      window.supabaseClient = window.supabase.createClient(SB_URL, SB_KEY);
+      return window.supabaseClient;
+    }
+    return null;
   }
 
   function notifyBotEvent(eventType, targetId, actorName) {
     if (!targetId || String(targetId).indexOf("guest_") === 0) return;
     fetch(WORKER_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: eventType, target_id: String(targetId), actor: actorName })
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY
+      },
+      body: JSON.stringify({ event: eventType, target_id: String(targetId), actor: actorName || userName })
     }).catch(function () {});
   }
-
   function addActivityLog(text) {
     var logs = JSON.parse(localStorage.getItem("orx_logs") || "[]");
     logs.unshift({ time: new Date().toLocaleTimeString(), text: text });
@@ -39,6 +49,7 @@
     localStorage.setItem("orx_logs", JSON.stringify(logs));
     renderLogs();
   }
+
   function renderLogs() {
     var box = document.getElementById("logsContainer");
     if (!box) return;
@@ -60,12 +71,13 @@
     var db = getDb();
     if (!db || !db.from) return;
     var refBy = localStorage.getItem("orx_referred_by") || null;
+    var isMiningActive = miningState && miningState.miningEnd > Date.now();
     var payload = {
       telegram_id: userId,
       username: userName,
-      balance: parseFloat(miningState.balance.toFixed(6)),
-      mining_end: miningState.miningEnd > 0 ? new Date(miningState.miningEnd).toISOString() : null,
-      notified: miningState.miningEnd > 0 ? false : true,
+      balance: parseFloat((miningState ? miningState.balance : 0).toFixed(6)),
+      mining_end: isMiningActive ? new Date(miningState.miningEnd).toISOString() : null,
+      notified: isMiningActive ? false : true,
       is_verified: localStorage.getItem("orx_verified") === "1",
       wallet_address: connectedAddress || null,
       referred_by: refBy,
@@ -73,12 +85,11 @@
     };
     db.from("users").upsert(payload, { onConflict: "telegram_id" }).then(function () {});
   };
-
   function hydrateCloudData() {
     var db = getDb();
     if (!db || !db.from) return;
     db.from("users").select("*").eq("telegram_id", userId).single().then(function (res) {
-      if (res.data) {
+      if (res && res.data) {
         var cloudBal = parseFloat(res.data.balance || "0");
         if (window.ORX_STATE && cloudBal > window.ORX_STATE.balance) {
           window.ORX_STATE.balance = cloudBal;
@@ -89,31 +100,43 @@
           localStorage.setItem("orx_verified", "1");
           updateVerificationUI();
         }
-      } else if (startParam && startParam !== userId && !localStorage.getItem("orx_referred_by")) {
-        localStorage.setItem("orx_referred_by", startParam);
-        notifyBotEvent("referral_join", startParam, userName);
+        if (res.data.referred_by && !localStorage.getItem("orx_referred_by")) {
+          localStorage.setItem("orx_referred_by", String(res.data.referred_by));
+        }
+      } else {
+        if (startParam && startParam !== userId && !localStorage.getItem("orx_referred_by")) {
+          localStorage.setItem("orx_referred_by", startParam);
+          notifyBotEvent("referral_join", startParam, userName);
+          addActivityLog("Joined via Referral: " + startParam);
+        }
         if (window.ORX_STATE && window.saveORXState) window.saveORXState();
       }
+      loadRealNetworkAndLeaderboard();
     });
   }
+
   function loadRealNetworkAndLeaderboard() {
     var db = getDb();
     var lbList = document.getElementById("leaderboardList");
     var frList = document.getElementById("friendsList");
     var frSum = document.getElementById("friendsSummary");
     var t1El = document.getElementById("tier1Count");
+    var t2El = document.getElementById("tier2Count");
     var crewEl = document.getElementById("miniCrewCount");
-    if (!db || !db.from) {
-      if (lbList) lbList.innerHTML = '<div class="lb-row"><span>Connecting to TON Cloud...</span></div>';
-      return;
-    }
+    if (!db || !db.from) return;
 
-    db.from("users").select("telegram_id, username, is_verified, created_at").eq("referred_by", userId).then(function (res) {
-      var list = res.data || [];
+    db.from("users").select("telegram_id, username, is_verified, updated_at").eq("referred_by", userId).then(function (res) {
+      var list = (res && res.data) ? res.data : [];
       var verCount = list.filter(function (f) { return f.is_verified; }).length;
       if (t1El) t1El.textContent = String(list.length);
       if (crewEl) crewEl.textContent = String(verCount);
       if (frSum) frSum.textContent = list.length + " Friends • " + verCount + " Verified";
+      if (t2El && list.length > 0) {
+        var t1Ids = list.map(function (f) { return String(f.telegram_id); });
+        db.from("users").select("telegram_id").in("referred_by", t1Ids).then(function (r2) {
+          t2El.textContent = String((r2 && r2.data) ? r2.data.length : 0);
+        });
+      }
       if (frList) {
         if (list.length === 0) {
           frList.innerHTML = '<div class="lb-row"><span>No invited friends yet. Share your link!</span></div>';
@@ -131,7 +154,7 @@
     });
 
     db.from("users").select("telegram_id, username, balance").order("balance", { ascending: false }).limit(20).then(function (res) {
-      var rows = res.data || [];
+      var rows = (res && res.data) ? res.data : [];
       if (!lbList) return;
       if (rows.length === 0) {
         lbList.innerHTML = '<div class="lb-row"><span>No miners ranked yet. Start mining!</span></div>';
@@ -176,7 +199,6 @@
     updateVerificationUI();
     renderLogs();
     hydrateCloudData();
-    loadRealNetworkAndLeaderboard();
 
     try {
       if (window.TON_CONNECT_UI) {
@@ -190,6 +212,7 @@
             connectedAddress = wallet.account.address;
             if (wStatus) wStatus.textContent = "Connected: " + connectedAddress.slice(0, 6) + "..." + connectedAddress.slice(-4);
             addActivityLog("TON Wallet Connected");
+            if (window.ORX_STATE && window.saveORXState) window.saveORXState();
           } else {
             connectedAddress = "";
             if (wStatus) wStatus.textContent = "TON Wallet Not Connected";
@@ -197,6 +220,7 @@
         });
       }
     } catch (e) {}
+
     var btnVerify = document.getElementById("btnVerify");
     if (btnVerify) {
       btnVerify.addEventListener("click", function () {
@@ -213,6 +237,7 @@
           updateVerificationUI();
           window.ORX_AUDIO.playReward();
           addActivityLog("Account Verified (0.05 TON)");
+          notifyBotEvent("account_verified", userId, userName);
           var refBy = localStorage.getItem("orx_referred_by");
           if (refBy) notifyBotEvent("referral_verified", refBy, userName);
           if (window.ORX_STATE && window.saveORXState) window.saveORXState();
@@ -222,18 +247,6 @@
         });
       });
     }
-
-    function copyInviteLink() {
-      var inviteUrl = BOT_LINK + "?startapp=" + userId;
-      if (navigator.clipboard) navigator.clipboard.writeText(inviteUrl).catch(function () {});
-      window.hapticPulse("medium");
-      window.showToast("Invite Link Copied!");
-    }
-
-    var btnCopy = document.getElementById("btnCopyInvite");
-    var btnShare = document.getElementById("btnInviteShare");
-    if (btnCopy) btnCopy.addEventListener("click", copyInviteLink);
-    if (btnShare) btnShare.addEventListener("click", copyInviteLink);
 
     var btnWithdraw = document.getElementById("btnWithdraw");
     if (btnWithdraw) {
