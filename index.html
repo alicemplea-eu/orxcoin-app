@@ -8,10 +8,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-  <link rel="stylesheet" href="style-2027.css?v=2029" />
-  <link rel="stylesheet" href="style-2027-ui.css?v=2029" />
-  <link rel="stylesheet" href="style-2027-extra.css?v=2029" />
-  <link rel="stylesheet" href="style-2027-modals.css?v=2029" />
+  <link rel="stylesheet" href="style-2027.css?v=2030" />
+  <link rel="stylesheet" href="style-2027-ui.css?v=2030" />
+  <link rel="stylesheet" href="style-2027-extra.css?v=2030" />
+  <link rel="stylesheet" href="style-2027-modals.css?v=2030" />
 </head>
 <body>
   <div id="ottomanGate" class="ottoman-gate" dir="ltr">
@@ -43,7 +43,7 @@
     <div class="ambient-orb orb-cyan"></div>
   </div>
   <header class="top-hud" dir="ltr">
-    <div class="hud-user">
+    <div class="hud-user hud-user-clickable" id="hudUserBtn" title="Open Profile">
       <img src="logo.png.jpg" alt="Avatar" class="hud-avatar" id="hudAvatar" />
       <div class="hud-meta">
         <strong id="hudName">ORX Miner</strong>
@@ -55,33 +55,33 @@
     </div>
     <div class="hud-stats">
       <div class="hud-bal">🪙 <span id="topBalance">0.0000</span></div>
-      <div class="hud-rate">⚡ <span id="rateDisplay">0.0500</span>/h</div>
+      <div class="hud-rate">⚡ <span id="rateDisplay">0.0125</span>/h</div>
     </div>
-    <button id="btnAudio" class="hud-plus-btn" aria-label="Sound">🔊</button>
+    <div class="hud-actions-right">
+      <button id="btnTopLang" class="hud-lang-pill" type="button" aria-label="Language">🌐 EN ▾</button>
+      <button id="btnAudio" class="hud-plus-btn" aria-label="Sound">🔊</button>
+    </div>
   </header>
+  <div id="topLangDropdown" class="top-lang-dropdown hidden" dir="ltr">
+    <div class="lang-grid" id="langGrid"></div>
+  </div>
   <main class="app-container">
     <section id="tab-mine" class="tab-view active">
-      <div class="quantum-stage" dir="ltr">
-        <div class="atom-assembly" id="gyroCore">
-          <div class="atom-ring ring-a"></div>
-          <div class="atom-ring ring-b"></div>
-          <div class="particle p1"></div>
-          <div class="particle p2"></div>
-          <div class="particle p3"></div>
-          <div class="particle p4"></div>
-          <div class="particle p5"></div>
-          <div class="particle p6"></div>
-          <div class="coin-shatter-wrap">
+      <div class="quantum-stage mech-3d-stage" dir="ltr">
+        <div class="atom-assembly mech-3d-core" id="gyroCore">
+          <div class="mech-gear-outer"></div>
+          <div class="mech-gear-inner"></div>
+          <div class="coin-3d-reactor">
             <img src="logo.png.jpg" alt="ORX Core" class="core-coin-img" />
-            <div class="geo-shards-layer" aria-hidden="true">
-              <span class="geo-shard shard-1"></span>
-              <span class="geo-shard shard-2"></span>
-              <span class="geo-shard shard-3"></span>
-              <span class="geo-shard shard-4"></span>
-              <span class="geo-shard shard-5"></span>
-              <span class="geo-shard shard-6"></span>
-              <span class="geo-shard shard-7"></span>
-              <span class="geo-shard shard-8"></span>
+            <div class="mech-slices-3d" aria-hidden="true">
+              <div class="mech-slice slice-1"><img src="logo.png.jpg" alt="" /></div>
+              <div class="mech-slice slice-2"><img src="logo.png.jpg" alt="" /></div>
+              <div class="mech-slice slice-3"><img src="logo.png.jpg" alt="" /></div>
+              <div class="mech-slice slice-4"><img src="logo.png.jpg" alt="" /></div>
+              <div class="mech-slice slice-5"><img src="logo.png.jpg" alt="" /></div>
+              <div class="mech-slice slice-6"><img src="logo.png.jpg" alt="" /></div>
+              <div class="mech-slice slice-7"><img src="logo.png.jpg" alt="" /></div>
+              <div class="mech-slice slice-8"><img src="logo.png.jpg" alt="" /></div>
             </div>
           </div>
         </div>
@@ -136,6 +136,29 @@
       </div>
     </section>
     <section id="tab-tasks" class="tab-view">
+      <div class="earn-header" dir="ltr">
+        <h2 class="earn-main-title" data-i18n="nav_tasks">EARN</h2>
+        <p class="muted-txt" data-i18n="earn_sub">Daily rewards &amp; ecosystem tasks</p>
+      </div>
+      <div class="glass-card daily-modern-card">
+        <div class="daily-modern-top" dir="ltr">
+          <div>
+            <h3 class="daily-big-title" data-i18n="quantum_cycle">DAILY REWARD</h3>
+            <div class="daily-meta-line">🔥 <span id="streakLabel">Day 1 / 7</span></div>
+          </div>
+          <div class="gold-bars-badge" aria-hidden="true">🪙✨</div>
+        </div>
+        <div class="streak-grid-7" id="streakGrid" dir="ltr"></div>
+        <button id="btnClaimDaily" class="btn-primary-gold modern-collect-btn" data-i18n="claim_signal">Collect Daily Reward</button>
+      </div>
+      <div class="glass-card watch-modern-card" dir="ltr">
+        <div class="watch-play-icon">▶</div>
+        <div class="watch-mid-info">
+          <strong data-i18n="daily_ad_reward">WATCH A SHORT AD</strong>
+          <small class="gold-txt" data-i18n="watch_clip_desc">+0.015 $ORX • every 6h</small>
+        </div>
+        <button id="btnWatchAdTask" class="btn-pill-action" data-i18n="watch_btn">Watch</button>
+      </div>
       <div class="glass-card protocol-highlight-card">
         <div class="card-head" dir="ltr">
           <span class="gold-txt" data-i18n="protocol_docs_title">ORXcoin Protocol &amp; Docs</span>
@@ -147,7 +170,7 @@
           <button class="doc-pill" data-doc="tokenomics" data-i18n="doc_tk_tab">Tokenomics</button>
         </div>
         <div id="docWhitepaper" class="doc-panel active">
-          <p class="doc-text" data-i18n="doc_wp_body">Fixed supply of 99,000,000 $ORX on TON. Exchange listing depends on negotiations, market recovery, and community growth with no time or financial guarantees.</p>
+          <p class="doc-text" data-i18n="doc_wp_body">Fixed supply of 99,000,000 $ORX on TON. Listing depends on exchange deals, market conditions, and community growth without time guarantees.</p>
         </div>
         <div id="docRoadmap" class="doc-panel">
           <ul class="doc-list">
@@ -165,28 +188,11 @@
           </ul>
         </div>
       </div>
-      <div class="glass-card reward-hero">
-        <div class="card-head" dir="ltr">
-          <span class="gold-txt" data-i18n="quantum_cycle">DAILY REWARD</span>
-          <span id="streakLabel">Day 1 / 7</span>
-        </div>
-        <div class="streak-grid" id="streakGrid" dir="ltr"></div>
-        <button id="btnClaimDaily" class="btn-primary-gold" data-i18n="claim_signal">Collect Daily Reward</button>
-      </div>
-      <div class="glass-card">
-        <div class="ad-task-row">
-          <div>
-            <strong data-i18n="daily_ad_reward">WATCH &amp; EARN (1/Day)</strong>
-            <p class="muted-txt" data-i18n="watch_clip_desc">Watch a short sponsor ad for +0.05 $ORX</p>
-          </div>
-          <button id="btnWatchAdTask" class="btn-cyan-sm" data-i18n="watch_btn">Watch</button>
-        </div>
-      </div>
     </section>
     <section id="tab-team" class="tab-view">
       <div class="glass-card">
         <h2 class="section-title" data-i18n="quantum_network">Invite Friends &amp; Earn 10% + 5%</h2>
-        <div class="invite-actions" dir="ltr">
+        <div class="invite-actions-row" dir="ltr">
           <button id="btnInviteShare" class="btn-primary-gold" data-i18n="invite_btn_tg">👥 Share on Telegram</button>
           <button id="btnCopyInvite" class="btn-copy-sq" aria-label="Copy" title="Copy Link">📋</button>
         </div>
@@ -238,14 +244,22 @@
       <div class="glass-card">
         <strong data-i18n="withdraw_title">Withdraw $ORX (Min: 50.00)</strong>
         <p class="muted-txt" data-i18n="withdraw_note">Requires Verified Account (0.05 TON). Unlocks upon Exchange Listing.</p>
-        <button id="btnWithdraw" class="btn-secondary-gold" data-i18n="req_withdraw">Request Withdrawal</button>
+        <button id="btnWithdraw" class="btn-withdraw-modern" data-i18n="req_withdraw">Request Withdrawal</button>
       </div>
     </section>
     <section id="tab-profile" class="tab-view">
-      <div class="glass-card center-txt">
-        <img src="logo.png.jpg" alt="Profile" class="profile-avatar" id="profileAvatar" />
+      <div class="glass-card center-txt profile-hero-card">
+        <div class="avatar-upload-wrap">
+          <img src="logo.png.jpg" alt="Profile" class="profile-avatar" id="profileAvatar" />
+          <label for="avatarFileInput" class="avatar-cam-btn" title="Change Photo">📷</label>
+          <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
+        </div>
         <h3 id="profileName">ORX Miner</h3>
         <p class="muted-txt" dir="ltr"><span data-i18n="tg_id_lbl">Telegram ID:</span> <strong id="profileTgId">---</strong></p>
+        <div class="edit-name-row" dir="ltr">
+          <input type="text" id="customNameInput" class="profile-name-input" maxlength="22" placeholder="Enter display name..." />
+          <button type="button" id="btnSaveProfileName" class="btn-cyan-sm" data-i18n="save_btn">Save</button>
+        </div>
         <div class="verify-banner" dir="ltr">
           <span><span data-i18n="status_lbl">Status:</span> <strong id="profileStatus" class="warn-txt" data-i18n="unverified_lbl">Unverified</strong></span>
           <button id="btnVerify" class="btn-cyan-sm" data-i18n="verify_btn_lbl">Verify (0.05 TON)</button>
@@ -260,16 +274,11 @@
         <div id="logsContainer" class="logs-box hidden" dir="ltr"></div>
       </div>
       <div class="glass-card">
-        <div class="card-head" dir="ltr"><span data-i18n="appearance_lang">Appearance &amp; Language</span></div>
+        <div class="card-head" dir="ltr"><span data-i18n="appearance_lang">Appearance</span></div>
         <div class="theme-row" dir="ltr">
           <button class="theme-btn active" data-theme="dark" data-i18n="dark_mode">🌙 Dark</button>
           <button class="theme-btn" data-theme="light" data-i18n="light_mode">☀️ Light</button>
         </div>
-        <button id="btnToggleLang" class="accordion-btn lang-dropdown-btn" type="button" dir="ltr">
-          <span id="currentLangLabel">🌐 Language (12 Languages)</span>
-          <span id="langArrow">▼</span>
-        </button>
-        <div class="lang-grid hidden" id="langGrid" dir="ltr"></div>
       </div>
     </section>
   </main>
@@ -285,12 +294,12 @@
     </div>
   </nav>
   <div id="toastBox" class="toast-box hidden"></div>
-  <script src="db-config.js?v=2029"></script>
-  <script src="i18n.js?v=2029"></script>
-  <script src="i18n-extra.js?v=2029"></script>
-  <script src="i18n-extra2.js?v=2029"></script>
-  <script src="quantum-fx.js?v=2029"></script>
-  <script src="mining-ads.js?v=2029"></script>
-  <script src="wallet-profile.js?v=2029"></script>
+  <script src="db-config.js?v=2030"></script>
+  <script src="i18n.js?v=2030"></script>
+  <script src="i18n-extra.js?v=2030"></script>
+  <script src="i18n-extra2.js?v=2030"></script>
+  <script src="quantum-fx.js?v=2030"></script>
+  <script src="mining-ads.js?v=2030"></script>
+  <script src="wallet-profile.js?v=2030"></script>
 </body>
 </html>
