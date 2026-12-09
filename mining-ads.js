@@ -8,6 +8,7 @@ window.ORX_STATE = {
   baseBalance: 0,
   miningEnd: 0,
   lastTick: 0,
+  notifiedEnd: false,
   boostCount: 0,
   boostResetDate: "",
   isVerified: false,
@@ -20,7 +21,7 @@ function showToast(msg) {
   box.textContent = msg;
   box.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3200);
+  window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3600);
 }
 
 function getTodayKey() {
@@ -58,6 +59,20 @@ function getEffectiveRate() {
   return BASE_RATE * (1 + window.ORX_STATE.boostCount * 0.05);
 }
 
+function triggerSessionCompleteAlert() {
+  if (window.ORX_STATE.notifiedEnd) return;
+  window.ORX_STATE.notifiedEnd = true;
+  if (window.ORX_FX) window.ORX_FX.playReward();
+  if (window.addActivityLog) window.addActivityLog("8h Session Completed", "Ready to Restart");
+  showToast("⚡ Mining Session Complete! Tap START MINING for next 8h.");
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.showAlert) {
+      tg.showAlert("Your 8-hour ORXcoin ($ORX) mining session has finished! Start your next session now.");
+    }
+  } catch (e) {}
+}
+
 function processBackgroundAccrual() {
   const now = Math.floor(Date.now() / 1000);
   const end = window.ORX_STATE.miningEnd;
@@ -73,6 +88,7 @@ function processBackgroundAccrual() {
   if (now >= end) {
     window.ORX_STATE.miningEnd = 0;
     window.ORX_STATE.lastTick = 0;
+    triggerSessionCompleteAlert();
   }
   saveLocalState();
 }
@@ -196,6 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       window.ORX_STATE.miningEnd = now + SESSION_SECONDS;
       window.ORX_STATE.lastTick = now;
+      window.ORX_STATE.notifiedEnd = false;
       saveLocalState();
       syncCloudState(true);
       updateMiningVisuals();
