@@ -49,8 +49,9 @@ try {
     }
   }
 } catch (e) {}
+
 (function loadLangExtensions() {
-  var files = ["i18n-langs-1.js?v=2029", "i18n-langs-2.js?v=2029", "i18n-langs-3.js?v=2029"];
+  var files = ["i18n-langs-1.js?v=2030", "i18n-langs-2.js?v=2030", "i18n-langs-3.js?v=2030"];
   files.forEach(function (src) {
     var s = document.createElement("script");
     s.src = src;
@@ -61,7 +62,6 @@ try {
     document.head.appendChild(s);
   });
 })();
-
 document.addEventListener("DOMContentLoaded", function () {
   var gate = document.getElementById("ottomanGate");
   var gateOpened = false;
@@ -94,6 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   }
+
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       window.ORX_AUDIO.stopBgm();
@@ -102,20 +103,31 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
+  function switchTabTo(targetId) {
+    var allNavBtns = document.querySelectorAll(".dock-mine-btn, .nav-item");
+    var tabViews = document.querySelectorAll(".tab-view");
+    allNavBtns.forEach(function (n) {
+      n.classList.toggle("active", n.getAttribute("data-target") === targetId);
+    });
+    tabViews.forEach(function (v) {
+      v.classList.toggle("active", v.id === targetId);
+    });
+    window.hapticPulse("light");
+  }
+
   var allNavBtns = document.querySelectorAll(".dock-mine-btn, .nav-item");
-  var tabViews = document.querySelectorAll(".tab-view");
   allNavBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var target = btn.getAttribute("data-target");
-      allNavBtns.forEach(function (n) { n.classList.remove("active"); });
-      tabViews.forEach(function (v) { v.classList.remove("active"); });
-      btn.classList.add("active");
-      var activeTab = document.getElementById(target);
-      if (activeTab) activeTab.classList.add("active");
-      window.hapticPulse("light");
+      switchTabTo(btn.getAttribute("data-target"));
     });
   });
 
+  var hudUserBtn = document.getElementById("hudUserBtn");
+  if (hudUserBtn) {
+    hudUserBtn.addEventListener("click", function () {
+      switchTabTo("tab-profile");
+    });
+  }
   var docPills = document.querySelectorAll(".doc-pill");
   var docPanels = document.querySelectorAll(".doc-panel");
   docPills.forEach(function (pill) {
@@ -145,6 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
       else document.body.classList.remove("light-mode");
     });
   });
+
   var langs = [
     { code: "en", label: "English" },
     { code: "ar", label: "العربية" },
@@ -160,7 +173,21 @@ document.addEventListener("DOMContentLoaded", function () {
     { code: "de", label: "Deutsch" }
   ];
   var langGrid = document.getElementById("langGrid");
+  var topDrop = document.getElementById("topLangDropdown");
+  var btnTopLang = document.getElementById("btnTopLang");
   var savedLang = localStorage.getItem("orx_lang") || "en";
+
+  if (btnTopLang && topDrop) {
+    btnTopLang.addEventListener("click", function (e) {
+      e.stopPropagation();
+      topDrop.classList.toggle("hidden");
+    });
+    document.addEventListener("click", function (e) {
+      if (!topDrop.contains(e.target) && e.target !== btnTopLang) {
+        topDrop.classList.add("hidden");
+      }
+    });
+  }
   if (langGrid) {
     langGrid.innerHTML = "";
     langs.forEach(function (item) {
@@ -173,9 +200,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".lang-btn").forEach(function (x) { x.classList.remove("active"); });
         b.classList.add("active");
         applyLanguage(item.code);
-        langGrid.classList.add("hidden");
-        var arr = document.getElementById("langArrow");
-        if (arr) arr.textContent = "▼";
+        if (topDrop) topDrop.classList.add("hidden");
         window.showToast("Language: " + item.label);
       });
       langGrid.appendChild(b);
@@ -183,23 +208,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   applyLanguage(savedLang);
 
-  function syncMiningVisuals() {
-    var st = document.getElementById("statusText");
-    var dot = document.getElementById("statusDot");
-    var core = document.getElementById("gyroCore");
-    if (!st) return;
-    var txt = (st.textContent || "").trim().toUpperCase();
-    var isMining = txt !== "IDLE" && txt !== "" && !txt.includes("IDLE");
-    if (dot) {
-      dot.classList.toggle("active", isMining);
-      dot.classList.toggle("idle", !isMining);
-    }
-    if (core) {
-      core.classList.toggle("mining-active", isMining);
-    }
-  }
-  syncMiningVisuals();
-  setInterval(syncMiningVisuals, 600);
   var btnInviteShare = document.getElementById("btnInviteShare");
   var btnCopyInvite = document.getElementById("btnCopyInvite");
   function getOrxInviteUrl() {
@@ -218,13 +226,9 @@ document.addEventListener("DOMContentLoaded", function () {
       var text = "Join ORXcoin ($ORX) Quantum Mining on TON! Fixed 99M Supply. Mine & Earn 10% + 5% Crew Rewards:";
       var shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
       window.hapticPulse("medium");
-      try {
-        if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
-          Telegram.WebApp.openTelegramLink(shareUrl);
-        } else {
-          window.open(shareUrl, "_blank");
-        }
-      } catch (e) {
+      if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
+        Telegram.WebApp.openTelegramLink(shareUrl);
+      } else {
         window.open(shareUrl, "_blank");
       }
     });
@@ -259,7 +263,6 @@ function applyLanguage(code) {
       el.style.direction = isRtl ? "rtl" : "ltr";
     }
   });
-  var lbl = document.getElementById("currentLangLabel");
-  var activeBtn = document.querySelector('#langGrid .lang-btn[data-lang="' + code + '"]');
-  if (lbl && activeBtn) lbl.textContent = "🌐 " + activeBtn.textContent;
+  var topBtn = document.getElementById("btnTopLang");
+  if (topBtn) topBtn.textContent = "🌐 " + code.toUpperCase() + " ▾";
 }
