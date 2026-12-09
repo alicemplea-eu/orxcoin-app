@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://" + "ijsempvvoalvngmutjzf" + ".supabase.co";
 const SUPABASE_KEY = "sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ";
-const TREASURY_WALLET = "UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ";
+const TREASURY_WALLET = "UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx";
 
 async function dbRequest(endpoint, method = "GET", body = null) {
     const headers = {
