@@ -1,134 +1,189 @@
-window.I18N_EXTRA = {
-  ru: {
-    total_balance: "ОБЩИЙ БАЛАНС",
-    session_timer: "Таймер сессии:",
-    start_mining: "НАЧАТЬ МАЙНИНГ",
-    boost_btn: "Квантовый ускоритель +5% (Реклама 15с)",
-    boosts_left: "Заряжено ячеек:",
-    tasks_title: "Ежедневные задания и протокол",
-    daily_checkin: "7-дневный квантовый цикл",
-    claim_today: "Получить сигнал дня",
-    daily_ad_reward: "Ежедневная награда за рекламу",
-    daily_ad_desc: "Посмотрите короткий ролик за +0.10 $ORX",
-    watch_btn: "Смотреть",
-    team_title: "Квантовая сеть и рефералы",
-    tier1_label: "Уровень 1 (10%)",
-    tier2_label: "Уровень 2 (5%)",
-    ref_rule: "Верифицированные рефералы дают 10% + 5% мгновенной комиссии.",
-    copy_invite: "Копировать ссылку",
-    profile_title: "Личный профиль и кошелек",
-    account_status: "Статус аккаунта:",
-    unverified: "Не верифицирован",
-    verify_btn: "Верифицировать (0.05 TON)",
-    burn_warning: "Неверифицированные балансы будут сожжены до TGE.",
-    withdraw_title: "Вывод $ORX (Мин: 50.00)",
-    withdraw_desc: "Требуется верификация. Доступно после листинга (TGE).",
-    request_withdraw: "Запросить вывод",
-    activity_logs: "Журнал активности и выводов",
-    nav_mine: "Майнинг",
-    nav_tasks: "Задания",
-    nav_team: "Команда",
-    nav_profile: "Профиль",
-    settings_title: "Настройки протокола",
-    legal_notice: "ORXcoin ($ORX) — децентрализованный Web3-протокол в сети TON. Верификация 0.05 TON защищает сеть от ботов."
+window.ORX_LANGS = [
+  { code: "en", name: "English", dir: "ltr" },
+  { code: "ar", name: "العربية", dir: "rtl" },
+  { code: "fr", name: "Français", dir: "ltr" },
+  { code: "es", name: "Español", dir: "ltr" },
+  { code: "ru", name: "Русский", dir: "ltr" },
+  { code: "zh", name: "中文", dir: "ltr" },
+  { code: "hi", name: "हिन्दी", dir: "ltr" },
+  { code: "pt", name: "Português", dir: "ltr" },
+  { code: "tr", name: "Türkçe", dir: "ltr" },
+  { code: "fa", name: "فارسی", dir: "rtl" },
+  { code: "id", name: "Bahasa Indonesia", dir: "ltr" },
+  { code: "de", name: "Deutsch", dir: "ltr" }
+];
+
+window.ORX_FULL_DICT = {
+  en: {
+    tap_unlock: "TAP TO UNLOCK WORLD",
+    total_balance: "MINED • TOTAL BALANCE",
+    session_timer: "Session (8h):",
+    start_mining: "START MINING",
+    mining_active: "MINING ACTIVE",
+    stat_epoch: "EPOCH",
+    stat_genesis: "Genesis",
+    stat_crew: "CREW",
+    stat_verified: "Verified",
+    stat_boost: "BOOST",
+    overdrive_title: "Quantum Overdrive +5% (15s Ad)",
+    cells_charged: "Tap to charge quantum cells",
+    protocol_docs_title: "ORXcoin Protocol & Docs",
+    protocol_cap: "99M Cap",
+    doc_wp_tab: "Whitepaper",
+    doc_rm_tab: "Roadmap",
+    doc_tk_tab: "Tokenomics",
+    doc_wp_body: "Fixed supply of 99,000,000 $ORX on TON. Listing depends on exchange deals, market conditions, and community growth without time guarantees.",
+    doc_rm_1: "Phase 1: Genesis Mining & Ottoman Vault",
+    doc_rm_2: "Phase 2: TON Verification (0.05 TON) & Network",
+    doc_rm_3: "Phase 3: Exchange Deals, Burn & Listing",
+    doc_tk_1: "70% (69.3M $ORX): Community Mining",
+    doc_tk_2: "15% (14.85M $ORX): Exchange Liquidity",
+    doc_tk_3: "10% (9.9M $ORX): Referral Rewards",
+    doc_tk_4: "5% (4.95M $ORX): Core Team (Vesting)",
+    quantum_cycle: "DAILY REWARD",
+    claim_signal: "Collect Daily Reward",
+    daily_ad_reward: "WATCH & EARN (1/Day)",
+    watch_clip_desc: "Watch a short sponsor ad for +0.05 $ORX",
+    watch_btn: "Watch",
+    quantum_network: "Invite Friends & Earn 10% + 5%",
+    invite_btn_tg: "👥 Share on Telegram",
+    you_apex: "👑 YOU (APEX)",
+    tier1_label: "Tier 1 Direct (10%)",
+    tier2_label: "Tier 2 Network (5%)",
+    how_ref_title: "How Referral System Works",
+    how_ref_1: "Share Your Link: Friends who open ORXcoin via your link join your network permanently.",
+    how_ref_2: "Wallet & Verification: Earn 10% Tier 1 and 5% Tier 2 rewards when they verify (0.05 TON).",
+    how_ref_3: "Instant Bot Alerts: Get live notifications in @ORXcoin_mine_bot when friends join or verify.",
+    invited_friends_title: "Your Invited Friends",
+    no_friends_yet: "No invited friends yet. Share your link!",
+    real_lb_title: "🏆 Real Miners Leaderboard",
+    loading_miners: "Loading real miners...",
+    vault_balance: "IN-APP & TON VAULT",
+    wallet_not_conn: "TON Wallet Not Connected",
+    withdraw_title: "Withdraw $ORX (Min: 50.00)",
+    withdraw_note: "Requires Verified Account (0.05 TON). Unlocks upon Exchange Listing.",
+    req_withdraw: "Request Withdrawal",
+    tg_id_lbl: "Telegram ID:",
+    status_lbl: "Status:",
+    unverified_lbl: "Unverified",
+    verify_btn_lbl: "Verify (0.05 TON)",
+    burn_note: "Unverified balances will be burned before exchange listing.",
+    activity_logs: "Activity & Coin Logs",
+    appearance_lang: "Appearance & Language",
+    dark_mode: "🌙 Dark",
+    light_mode: "☀️ Light",
+    nav_tasks: "Earn",
+    nav_team: "Friends",
+    nav_wallet: "Wallet",
+    nav_profile: "Profile"
   },
-  zh: {
-    total_balance: "总余额",
-    session_timer: "挖矿计时器：",
-    start_mining: "开始挖矿",
-    boost_btn: "量子加速 +5% (15秒广告)",
-    boosts_left: "已充能单元：",
-    tasks_title: "每日任务与协议",
-    daily_checkin: "7天量子周期",
-    claim_today: "领取今日信号",
-    daily_ad_reward: "每日广告奖励",
-    daily_ad_desc: "观看简短赞助视频获得 +0.10 $ORX",
-    watch_btn: "观看",
-    team_title: "量子网络与推荐",
-    tier1_label: "一级推荐 (10%)",
-    tier2_label: "二级推荐 (5%)",
-    ref_rule: "已验证推荐人可解锁即时 10% + 5% 挖矿佣金。",
-    copy_invite: "复制邀请链接",
-    profile_title: "个人资料与钱包",
-    account_status: "账户状态：",
-    unverified: "未验证",
-    verify_btn: "验证账户 (0.05 TON)",
-    burn_warning: "未验证的余额将在 TGE 前销毁。",
-    withdraw_title: "提取 $ORX (最低: 50.00)",
-    withdraw_desc: "需要验证账户。DEX 上线 (TGE) 后解锁。",
-    request_withdraw: "申请提现",
-    activity_logs: "活动与提现记录",
-    nav_mine: "挖矿",
-    nav_tasks: "任务",
-    nav_team: "团队",
-    nav_profile: "我的",
-    settings_title: "协议设置",
-    legal_notice: "ORXcoin ($ORX) 是 TON 上的去中心化 Web3 协议。可选的 0.05 TON 验证可防止机器人并保障网络流动性。"
-  },
-  hi: {
-    total_balance: "कुल बैलेंस",
-    session_timer: "सत्र टाइमर:",
-    start_mining: "माइनिंग शुरू करें",
-    boost_btn: "क्वांटम ओवरड्राइव +5% (15s विज्ञापन)",
-    boosts_left: "चार्ज किए गए सेल:",
-    tasks_title: "दैनिक कार्य और प्रोटोकॉल",
-    daily_checkin: "7-दिवसीय क्वांटम चक्र",
-    claim_today: "आज का सिग्नल प्राप्त करें",
-    daily_ad_reward: "दैनिक विज्ञापन पुरस्कार",
-    daily_ad_desc: "+0.10 $ORX के लिए एक छोटा प्रायोजक वीडियो देखें",
-    watch_btn: "देखें",
-    team_title: "क्वांटम नेटवर्क और रेफरल",
-    tier1_label: "स्तर 1 (10%)",
-    tier2_label: "स्तर 2 (5%)",
-    ref_rule: "सत्यापित रेफरल 10% + 5% तत्काल माइनिंग कमीशन खोलते हैं।",
-    copy_invite: "आमंत्रण लिंक कॉपी करें",
-    profile_title: "व्यक्तिगत प्रोफ़ाइल और वॉलेट",
-    account_status: "खाता स्थिति:",
-    unverified: "असत्यापित",
-    verify_btn: "खाता सत्यापित करें (0.05 TON)",
-    burn_warning: "असत्यापित बैलेंस TGE से पहले बर्न कर दिया जाएगा।",
-    withdraw_title: "$ORX निकालें (न्यूनतम: 50.00)",
-    withdraw_desc: "सत्यापित खाता आवश्यक है। DEX लिस्टिंग (TGE) पर अनलॉक होगा।",
-    request_withdraw: "निकासी का अनुरोध करें",
-    activity_logs: "गतिविधि और निकासी लॉग",
-    nav_mine: "माइन",
-    nav_tasks: "कार्य",
-    nav_team: "टीम",
-    nav_profile: "प्रोफ़ाइल",
-    settings_title: "प्रोटोकॉल सेटिंग्स",
-    legal_notice: "ORXcoin ($ORX) TON पर एक विकेंद्रीकृत Web3 प्रोटोकॉल है। वैकल्पिक 0.05 TON सत्यापन नेटवर्क की सुरक्षा करता है।"
-  },
-  pt: {
-    total_balance: "SALDO TOTAL",
-    session_timer: "Temporizador de sessão:",
-    start_mining: "INICIAR MINERAÇÃO",
-    boost_btn: "Sobrecarga Quântica +5% (Anúncio 15s)",
-    boosts_left: "Células carregadas:",
-    tasks_title: "Missões diárias e protocolo",
-    daily_checkin: "Ciclo Quântico de 7 Dias",
-    claim_today: "Resgatar sinal de hoje",
-    daily_ad_reward: "Recompensa Diária de Anúncio",
-    daily_ad_desc: "Assista a um pequeno clipe patrocinado por +0.10 $ORX",
-    watch_btn: "Assistir",
-    team_title: "Rede Quântica e Indicações",
-    tier1_label: "Nível 1 (10%)",
-    tier2_label: "Nível 2 (5%)",
-    ref_rule: "Indicações verificadas desbloqueiam comissões instantâneas de 10% + 5%.",
-    copy_invite: "Copiar link de convite",
-    profile_title: "Perfil Pessoal e Carteira",
-    account_status: "Status da conta:",
-    unverified: "Não verificado",
-    verify_btn: "Verificar conta (0.05 TON)",
-    burn_warning: "Saldos não verificados serão queimados antes do TGE.",
-    withdraw_title: "Sacar $ORX (Mín: 50.00)",
-    withdraw_desc: "Requer conta verificada. Desbloqueia na listagem DEX (TGE).",
-    request_withdraw: "Solicitar saque",
-    activity_logs: "Registros de atividade e saques",
-    nav_mine: "Minerar",
-    nav_tasks: "Tarefas",
-    nav_team: "Equipe",
-    nav_profile: "Perfil",
-    settings_title: "Configurações do protocolo",
-    legal_notice: "ORXcoin ($ORX) é um protocolo Web3 descentralizado na TON. A verificação opcional de 0.05 TON protege a rede."
+  ar: {
+    tap_unlock: "انقر لفتح العالم",
+    total_balance: "المُعدَّن • الرصيد الإجمالي",
+    session_timer: "الجلسة (8 ساعات):",
+    start_mining: "ابدأ التعدين",
+    mining_active: "التعدين نشط",
+    stat_epoch: "الحقبة",
+    stat_genesis: "التكوين",
+    stat_crew: "الفريق",
+    stat_verified: "موثّق",
+    stat_boost: "التعزيز",
+    overdrive_title: "تعزيز كمّي +5% (إعلان 15ث)",
+    cells_charged: "انقر لشحن الخلايا الكمّية",
+    protocol_docs_title: "بروتوكول ووثائق ORXcoin",
+    protocol_cap: "الحد 99 مليون",
+    doc_wp_tab: "الورقة البيضاء",
+    doc_rm_tab: "خارطة الطريق",
+    doc_tk_tab: "توزيع العملة",
+    doc_wp_body: "المعروض الإجمالي ثابت عند 99,000,000 $ORX على شبكة TON. الإدراج يعتمد على مفاوضات المنصات وتحسن السوق ونمو المجتمع دون ضمانات زمنية أو مالية.",
+    doc_rm_1: "المرحلة 1: التعدين التأسيسي وإطلاق الخزينة العثمانية",
+    doc_rm_2: "المرحلة 2: توثيق محفظة TON (0.05 TON) وتوسيع الشبكة",
+    doc_rm_3: "المرحلة 3: مفاوضات الإدراج وحرق غير الموثّقين",
+    doc_tk_1: "70% (69.3M $ORX): مخصص التعدين المجتمعي",
+    doc_tk_2: "15% (14.85M $ORX): سيولة منصات التداول",
+    doc_tk_3: "10% (9.9M $ORX): مكافآت شبكة الإحالات",
+    doc_tk_4: "5% (4.95M $ORX): الفريق الأساسي (مقفلة بـ Vesting)",
+    quantum_cycle: "المكافأة اليومية",
+    claim_signal: "اجمع المكافأة اليومية",
+    daily_ad_reward: "شاهد واربح (1/يومياً)",
+    watch_clip_desc: "شاهد إعلاناً قصيراً لربح +0.05 $ORX",
+    watch_btn: "مشاهدة",
+    quantum_network: "ادعُ أصدقاءك واربح 10% + 5%",
+    invite_btn_tg: "👥 مشاركة عبر تليجرام",
+    you_apex: "👑 أنت (القمة)",
+    tier1_label: "المستوى 1 المباشر (10%)",
+    tier2_label: "المستوى 2 الشبكي (5%)",
+    how_ref_title: "كيف يعمل نظام الإحالات",
+    how_ref_1: "شارك رابطك: الأصدقاء الذين يفتحون ORXcoin عبر رابطك يرتبطون بشبكتك دائماً.",
+    how_ref_2: "المحفظة والتوثيق: اربح 10% من المستوى الأول و5% من المستوى الثاني عند التوثيق بـ 0.05 TON.",
+    how_ref_3: "تنبيهات فورية: تصلك إشعارات مباشرة في @ORXcoin_mine_bot عند انضمام أو توثيق صديق.",
+    invited_friends_title: "أصدقاؤك المدعوون",
+    no_friends_yet: "لا يوجد أصدقاء مدعوون بعد. شارك رابطك!",
+    real_lb_title: "🏆 لوحة المتصدرين الحقيقية",
+    loading_miners: "جارٍ تحميل المعدّنين الحقيقيين...",
+    vault_balance: "خزينة التطبيق و TON",
+    wallet_not_conn: "محفظة TON غير متصلة",
+    withdraw_title: "سحب $ORX (الحد الأدنى: 50.00)",
+    withdraw_note: "يتطلب حساباً موثّقاً (0.05 TON). يُفتح عند الإدراج في المنصات.",
+    req_withdraw: "طلب سحب",
+    tg_id_lbl: "معرّف تليجرام:",
+    status_lbl: "الحالة:",
+    unverified_lbl: "غير موثّق",
+    verify_btn_lbl: "توثيق (0.05 TON)",
+    burn_note: "سيتم حرق الأرصدة غير الموثّقة قبل الإدراج في المنصات.",
+    activity_logs: "سجل النشاط والعملات",
+    appearance_lang: "المظهر واللغة",
+    dark_mode: "🌙 داكن",
+    light_mode: "☀️ فاتح",
+    nav_tasks: "المهام",
+    nav_team: "الأصدقاء",
+    nav_wallet: "المحفظة",
+    nav_profile: "حسابي"
   }
 };
+
+window.applyOrxFullLang = function(code) {
+  const dict = window.ORX_FULL_DICT[code] || window.ORX_FULL_DICT.en;
+  const langObj = window.ORX_LANGS.find(l => l.code === code) || window.ORX_LANGS[0];
+  document.documentElement.lang = langObj.code;
+  document.documentElement.dir = langObj.dir;
+  localStorage.setItem("orx_lang", langObj.code);
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.textContent = dict[key];
+  });
+  const lbl = document.getElementById("currentLangLabel");
+  if (lbl) lbl.textContent = "🌐 " + langObj.name;
+  document.querySelectorAll("#langGrid .lang-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.lang === langObj.code);
+  });
+};
+document.addEventListener("DOMContentLoaded", function() {
+  const grid = document.getElementById("langGrid");
+  const toggleBtn = document.getElementById("btnToggleLang");
+  const arrow = document.getElementById("langArrow");
+  if (grid && window.ORX_LANGS) {
+    grid.innerHTML = "";
+    window.ORX_LANGS.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lang-btn";
+      btn.dataset.lang = item.code;
+      btn.textContent = item.name;
+      btn.onclick = function() {
+        window.applyOrxFullLang(item.code);
+        grid.classList.add("hidden");
+        if (arrow) arrow.textContent = "▼";
+      };
+      grid.appendChild(btn);
+    });
+  }
+  if (toggleBtn && grid) {
+    toggleBtn.onclick = function() {
+      const isHidden = grid.classList.toggle("hidden");
+      if (arrow) arrow.textContent = isHidden ? "▼" : "▲";
+    };
+  }
+  const saved = localStorage.getItem("orx_lang") || "en";
+  window.applyOrxFullLang(saved);
+});
