@@ -8,13 +8,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-  <link rel="stylesheet" href="style-2027.css" />
-  <link rel="stylesheet" href="style-2027-ui.css" />
-  <link rel="stylesheet" href="style-2027-extra.css" />
-  <link rel="stylesheet" href="style-2027-modals.css" />
+  <link rel="stylesheet" href="style-2027.css?v=2027" />
+  <link rel="stylesheet" href="style-2027-ui.css?v=2027" />
+  <link rel="stylesheet" href="style-2027-extra.css?v=2027" />
+  <link rel="stylesheet" href="style-2027-modals.css?v=2027" />
 </head>
 <body>
-  <div id="ottomanGate" class="ottoman-gate">
+  <div id="ottomanGate" class="ottoman-gate" dir="ltr">
     <div class="gate-arch-frame"></div>
     <div class="gate-panel gate-left">
       <div class="gate-ornament"></div>
@@ -43,7 +43,7 @@
     <div class="ambient-orb orb-gold"></div>
     <div class="ambient-orb orb-cyan"></div>
   </div>
-  <header class="top-bar">
+  <header class="top-bar" dir="ltr">
     <div class="status-pill" id="statusPill">
       <span class="status-dot" id="statusDot"></span>
       <span id="statusText">ORX • IDLE</span>
@@ -57,16 +57,16 @@
     <section id="tab-mine" class="tab-view active">
       <div class="balance-card">
         <span class="label" data-i18n="total_balance">TOTAL BALANCE</span>
-        <div class="balance-row">
+        <div class="balance-row" dir="ltr">
           <span id="balanceDisplay" class="balance-val">0.0000</span>
           <span class="ticker">$ORX</span>
         </div>
-        <div class="rate-row">
+        <div class="rate-row" dir="ltr">
           <span class="epoch-badge" id="epochBadge">Epoch 1 (Genesis)</span>
           <span class="rate-pill">⚡ <span id="rateDisplay">0.0500</span> $ORX/h</span>
         </div>
       </div>
-      <div class="quantum-stage">
+      <div class="quantum-stage" dir="ltr">
         <div class="gyro-core" id="gyroCore">
           <div class="gyro-ring ring-outer"></div>
           <div class="gyro-ring ring-mid"></div>
@@ -78,7 +78,7 @@
         </div>
       </div>
       <div class="mining-controls">
-        <div class="timer-row">
+        <div class="timer-row" dir="ltr">
           <span data-i18n="session_timer">Session Timer:</span>
           <strong id="timerDisplay">08:00:00</strong>
         </div>
@@ -91,7 +91,7 @@
               <small><span data-i18n="cells_charged">Cells Charged:</span> <b id="boostCount">0/30</b> <span id="boostPct" class="cyan-txt">+0%</span></small>
             </div>
           </div>
-          <div class="cells-bar" id="cellsBar"></div>
+          <div class="cells-bar" id="cellsBar" dir="ltr"></div>
         </div>
       </div>
     </section>
@@ -102,7 +102,7 @@
           <span data-i18n="quantum_cycle">7-Day Quantum Cycle</span>
           <span class="gold-txt" id="streakLabel">Day 1 / 7</span>
         </div>
-        <div class="streak-grid" id="streakGrid"></div>
+        <div class="streak-grid" id="streakGrid" dir="ltr"></div>
         <button id="btnClaimDaily" class="btn-secondary-gold" data-i18n="claim_signal">Claim Today's Signal</button>
       </div>
       <div class="glass-card">
@@ -119,7 +119,7 @@
           <span>ORXcoin Protocol Docs</span>
           <span class="cyan-txt">2027</span>
         </div>
-        <div class="docs-tabs">
+        <div class="docs-tabs" dir="ltr">
           <button class="doc-pill active" data-doc="whitepaper">Whitepaper</button>
           <button class="doc-pill" data-doc="roadmap">Roadmap</button>
           <button class="doc-pill" data-doc="tokenomics">Tokenomics</button>
@@ -146,7 +146,7 @@
     </section>
     <section id="tab-team" class="tab-view">
       <h2 class="section-title" data-i18n="quantum_network">Quantum Network &amp; Referrals</h2>
-      <div class="pyramid-card">
+      <div class="pyramid-card" dir="ltr">
         <div class="pyramid-apex">
           <div class="apex-node">👑 YOU (APEX)</div>
           <small class="gold-txt" id="pyramidBonus">+0% Network Power</small>
@@ -165,12 +165,12 @@
         <button id="btnCopyInvite" class="btn-cyan-full" data-i18n="copy_invite">Copy Invite Link</button>
       </div>
       <div class="glass-card">
-        <div class="card-head">
+        <div class="card-head" dir="ltr">
           <span>🏆 Global Quantum Leaderboard</span>
-          <span class="gold-txt" id="userRankBadge">Rank #--</span>
+          <span class="gold-txt" id="userRankBadge">Live</span>
         </div>
-        <div id="leaderboardList" class="leaderboard-list">
-          <div class="lb-row"><span>Loading top miners...</span></div>
+        <div id="leaderboardList" class="leaderboard-list" dir="ltr">
+          <div class="lb-row"><span>Syncing real miners...</span></div>
         </div>
       </div>
     </section>
@@ -178,11 +178,11 @@
       <h2 class="section-title" data-i18n="ton_wallet_title">TON Web3 Wallet &amp; Vault</h2>
       <div class="glass-card center-txt">
         <span class="label" data-i18n="vault_balance">VAULT $ORX BALANCE</span>
-        <div class="balance-row center-flex">
+        <div class="balance-row center-flex" dir="ltr">
           <span id="walletBalance" class="balance-val">0.0000</span>
           <span class="ticker">$ORX</span>
         </div>
-        <div id="ton-connect-btn" class="ton-btn-wrap"></div>
+        <div id="ton-connect-btn" class="ton-btn-wrap" dir="ltr"></div>
         <p id="walletStatus" class="muted-txt">Not Connected</p>
       </div>
       <div class="glass-card">
@@ -191,11 +191,11 @@
         <button id="btnWithdraw" class="btn-secondary-gold" data-i18n="req_withdraw">Request Withdrawal</button>
       </div>
       <div class="glass-card">
-        <button id="btnToggleLogs" class="accordion-btn">
+        <button id="btnToggleLogs" class="accordion-btn" dir="ltr">
           <span data-i18n="activity_logs">Activity &amp; Withdrawal Logs</span>
           <span id="logsArrow">▼</span>
         </button>
-        <div id="logsContainer" class="logs-box hidden">
+        <div id="logsContainer" class="logs-box hidden" dir="ltr">
           <p class="muted-txt" id="emptyLogsTxt">No transactions recorded yet.</p>
         </div>
       </div>
@@ -203,11 +203,11 @@
     <section id="tab-profile" class="tab-view">
       <h2 class="section-title" data-i18n="profile_title">Personal Profile &amp; Verification</h2>
       <div class="glass-card">
-        <div class="profile-row">
+        <div class="profile-row" dir="ltr">
           <span>Telegram ID:</span>
           <strong id="profileTgId">---</strong>
         </div>
-        <div class="profile-row">
+        <div class="profile-row" dir="ltr">
           <span>Account Status:</span>
           <strong id="profileStatus" class="warn-txt">Unverified</strong>
         </div>
@@ -216,7 +216,7 @@
       </div>
     </section>
   </main>
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" dir="ltr">
     <button class="nav-item active" data-target="tab-mine">
       <span class="nav-ico">◈</span>
       <span data-i18n="nav_mine">Mine</span>
@@ -240,21 +240,21 @@
   </nav>
   <div id="settingsModal" class="modal-overlay hidden">
     <div class="modal-card">
-      <div class="modal-head">
+      <div class="modal-head" dir="ltr">
         <h3>Protocol Settings</h3>
         <button id="btnCloseSettings" class="icon-btn">✕</button>
       </div>
-      <div class="lang-grid" id="langGrid"></div>
+      <div class="lang-grid" id="langGrid" dir="ltr"></div>
       <p class="muted-txt small-txt">ORXcoin ($ORX) is a decentralized Web3 protocol on TON. Optional 0.05 TON verification prevents sybil bots and secures network liquidity.</p>
     </div>
   </div>
   <div id="toastBox" class="toast-box hidden"></div>
-  <script src="db-config.js"></script>
-  <script src="i18n.js"></script>
-  <script src="i18n-extra.js"></script>
-  <script src="i18n-extra2.js"></script>
-  <script src="quantum-fx.js"></script>
-  <script src="mining-ads.js"></script>
-  <script src="wallet-profile.js"></script>
+  <script src="db-config.js?v=2027"></script>
+  <script src="i18n.js?v=2027"></script>
+  <script src="i18n-extra.js?v=2027"></script>
+  <script src="i18n-extra2.js?v=2027"></script>
+  <script src="quantum-fx.js?v=2027"></script>
+  <script src="mining-ads.js?v=2027"></script>
+  <script src="wallet-profile.js?v=2027"></script>
 </body>
 </html>
