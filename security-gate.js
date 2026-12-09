@@ -1,5 +1,5 @@
 /* ================================================================
-   ORXcoin ($ORX) - Sovereign Security Gate & Anti-Sybil Engine
+   ORXcoin ($ORX) - Sovereign Security Gate & Open Mining Freedom
    ================================================================ */
 (function () {
   const ORX_SEC = {
@@ -130,13 +130,6 @@
   };
 
   window.ORX_SECURITY.canStartMining = function () {
-    const wallet = window.connectedWalletAddress || localStorage.getItem("orx_wallet_addr");
-    if (!wallet || wallet.trim().length < 10) {
-      return {
-        ok: false,
-        message: "Connect your TON Wallet first to unlock Genesis Mining."
-      };
-    }
     return { ok: true };
   };
 
