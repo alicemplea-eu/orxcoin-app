@@ -40,6 +40,15 @@ window.hapticPulse = function (type) {
   } catch (e) {}
 };
 
+try {
+  if (window.Telegram && Telegram.WebApp) {
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+    if (Telegram.WebApp.enableClosingConfirmation) {
+      Telegram.WebApp.enableClosingConfirmation();
+    }
+  }
+} catch (e) {}
 document.addEventListener("DOMContentLoaded", function () {
   var gate = document.getElementById("ottomanGate");
   var gateOpened = false;
@@ -55,8 +64,9 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   if (gate) {
     gate.addEventListener("click", unlockOttomanGate);
-    setTimeout(unlockOttomanGate, 2800);
+    setTimeout(unlockOttomanGate, 2200);
   }
+
   var btnAudio = document.getElementById("btnAudio");
   if (btnAudio) {
     btnAudio.textContent = window.ORX_AUDIO.muted ? "🔇" : "🔊";
@@ -80,12 +90,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  var navItems = document.querySelectorAll(".nav-item");
+  var allNavBtns = document.querySelectorAll(".dock-mine-btn, .nav-item");
   var tabViews = document.querySelectorAll(".tab-view");
-  navItems.forEach(function (btn) {
+  allNavBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       var target = btn.getAttribute("data-target");
-      navItems.forEach(function (n) { n.classList.remove("active"); });
+      allNavBtns.forEach(function (n) { n.classList.remove("active"); });
       tabViews.forEach(function (v) { v.classList.remove("active"); });
       btn.classList.add("active");
       var activeTab = document.getElementById(target);
@@ -93,7 +103,6 @@ document.addEventListener("DOMContentLoaded", function () {
       window.hapticPulse("light");
     });
   });
-
   var docPills = document.querySelectorAll(".doc-pill");
   var docPanels = document.querySelectorAll(".doc-panel");
   docPills.forEach(function (pill) {
@@ -107,19 +116,22 @@ document.addEventListener("DOMContentLoaded", function () {
       if (targetPanel) targetPanel.classList.add("active");
     });
   });
-  var btnSettings = document.getElementById("btnSettings");
-  var btnCloseSettings = document.getElementById("btnCloseSettings");
-  var settingsModal = document.getElementById("settingsModal");
-  if (btnSettings && settingsModal) {
-    btnSettings.addEventListener("click", function () {
-      settingsModal.classList.remove("hidden");
+
+  var themeBtns = document.querySelectorAll(".theme-btn");
+  var savedTheme = localStorage.getItem("orx_theme") || "dark";
+  if (savedTheme === "light") document.body.classList.add("light-mode");
+  themeBtns.forEach(function (tb) {
+    if (tb.getAttribute("data-theme") === savedTheme) tb.classList.add("active");
+    else tb.classList.remove("active");
+    tb.addEventListener("click", function () {
+      var th = tb.getAttribute("data-theme");
+      localStorage.setItem("orx_theme", th);
+      themeBtns.forEach(function (x) { x.classList.remove("active"); });
+      tb.classList.add("active");
+      if (th === "light") document.body.classList.add("light-mode");
+      else document.body.classList.remove("light-mode");
     });
-  }
-  if (btnCloseSettings && settingsModal) {
-    btnCloseSettings.addEventListener("click", function () {
-      settingsModal.classList.add("hidden");
-    });
-  }
+  });
 
   var langs = [
     { code: "en", label: "English" },
@@ -135,7 +147,6 @@ document.addEventListener("DOMContentLoaded", function () {
     { code: "id", label: "Indonesia" },
     { code: "de", label: "Deutsch" }
   ];
-
   var langGrid = document.getElementById("langGrid");
   var savedLang = localStorage.getItem("orx_lang") || "en";
   if (langGrid) {
@@ -147,16 +158,17 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".lang-btn").forEach(function (x) { x.classList.remove("active"); });
         b.classList.add("active");
         applyLanguage(item.code);
+        window.showToast("Language: " + item.label);
       });
       langGrid.appendChild(b);
     });
   }
   applyLanguage(savedLang);
 });
+
 function applyLanguage(code) {
   localStorage.setItem("orx_lang", code);
   var isRtl = (code === "ar" || code === "fa");
-  document.documentElement.setAttribute("dir", isRtl ? "rtl" : "ltr");
   document.documentElement.setAttribute("lang", code);
   var dict = {};
   if (window.I18N && window.I18N[code]) Object.assign(dict, window.I18N[code]);
@@ -166,6 +178,7 @@ function applyLanguage(code) {
     var key = el.getAttribute("data-i18n");
     if (dict[key]) {
       el.textContent = dict[key];
+      el.style.direction = isRtl ? "rtl" : "ltr";
     }
   });
 }
