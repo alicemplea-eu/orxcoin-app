@@ -1,20 +1,29 @@
 window.ORX_FX = {
   soundEnabled: true,
   isMining: false,
+  gateOpened: false,
   audioCtx: null,
-  slices: [],
   coinImg: new Image(),
   imgReady: false,
 
   init() {
     this.setupTelegramShell();
-    this.coinImg.onload = () => {
-      this.imgReady = true;
-      this.buildImageSlices();
-    };
+    this.coinImg.onload = () => { this.imgReady = true; };
     this.coinImg.src = "logo.png.jpg";
-    this.setupCanvas();
-    this.bindGateAndSound();
+    this.setupHologramCanvas();
+
+    const toggleBtn = document.getElementById("soundToggleBtn");
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        this.soundEnabled = !this.soundEnabled;
+        toggleBtn.textContent = this.soundEnabled ? "🔊" : "🔇";
+        this.playTone(520, 0.08, "sine");
+      };
+    }
+
+    setTimeout(() => {
+      if (!this.gateOpened) window.openOttomanGate();
+    }, 2600);
   },
 
   setupTelegramShell() {
@@ -35,6 +44,7 @@ window.ORX_FX = {
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style);
     } catch (e) {}
   },
+
   ensureAudio() {
     try {
       if (!this.audioCtx) {
@@ -46,45 +56,26 @@ window.ORX_FX = {
       }
     } catch (e) {}
   },
-
-  bindGateAndSound() {
-    const enterBtn = document.getElementById("enterWorldBtn");
-    const gate = document.getElementById("royalGate");
-    if (enterBtn && gate) {
-      enterBtn.onclick = () => {
-        this.haptic("medium");
-        this.playAmbientWelcome();
-        gate.classList.add("gate-hidden");
-      };
-    }
-    const toggleBtn = document.getElementById("soundToggleBtn");
-    if (toggleBtn) {
-      toggleBtn.onclick = () => {
-        this.soundEnabled = !this.soundEnabled;
-        toggleBtn.textContent = this.soundEnabled ? "🔊" : "🔇";
-        this.playTone(520, 0.08, "sine");
-      };
-    }
-  },
-
-  playAmbientWelcome() {
+  playRoyalWelcome() {
     if (!this.soundEnabled) return;
     this.ensureAudio();
-    this.playPadChord([261.63, 329.63, 392.0, 493.88], 3.2);
+    this.playPadChord([220.0, 277.18, 329.63, 440.0, 554.37], 3.5);
     try {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance("Welcome to the world of ORX. Good luck.");
-        utter.lang = "en-US";
-        utter.rate = 0.92;
-        utter.pitch = 1.1;
-        const voices = window.speechSynthesis.getVoices();
-        const female = voices.find(v => /female|samantha|zira|victoria|google us english/i.test(v.name) && v.lang.includes("en"));
-        if (female) utter.voice = female;
-        window.speechSynthesis.speak(utter);
-      }
+      const voiceUrl = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=Welcome+to+the+world+of+ORX.+Good+luck.";
+      const audio = new Audio(voiceUrl);
+      audio.volume = 1.0;
+      audio.play().catch(() => {
+        if ("speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance("Welcome to the world of ORX. Good luck.");
+          u.lang = "en-US";
+          u.rate = 0.92;
+          u.pitch = 1.1;
+          window.speechSynthesis.speak(u);
+        }
+      });
     } catch (e) {}
   },
+
   playPadChord(freqs, duration) {
     if (!this.audioCtx || !this.soundEnabled) return;
     const now = this.audioCtx.currentTime;
@@ -94,7 +85,7 @@ window.ORX_FX = {
       osc.type = "sine";
       osc.frequency.setValueAtTime(f, now);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.5);
+      gain.gain.exponentialRampToValueAtTime(0.032, now + 0.6);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
       gain.connect(this.audioCtx.destination);
@@ -133,70 +124,85 @@ window.ORX_FX = {
     setTimeout(() => this.playTone(880, 0.25, "sine"), 100);
   },
 
-  buildImageSlices() {
-    this.slices = [];
-    const grid = 14;
-    const radius = 84;
-    const step = (radius * 2) / grid;
-    for (let gx = 0; gx < grid; gx++) {
-      for (let gy = 0; gy < grid; gy++) {
-        const rx = -radius + gx * step;
-        const ry = -radius + gy * step;
-        const dist = Math.hypot(rx + step / 2, ry + step / 2);
-        if (dist <= radius) {
-          const angle = Math.atan2(ry, rx);
-          const force = 18 + Math.random() * 28;
-          this.slices.push({
-            rx, ry, step,
-            sx: (gx / grid) * this.coinImg.naturalWidth,
-            sy: (gy / grid) * this.coinImg.naturalHeight,
-            sw: this.coinImg.naturalWidth / grid,
-            sh: this.coinImg.naturalHeight / grid,
-            vx: Math.cos(angle) * force,
-            vy: Math.sin(angle) * force
-          });
-        }
-      }
-    }
-  },
-
-  setupCanvas() {
+  setupHologramCanvas() {
     const canvas = document.getElementById("quantumCoinCanvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
-    const radius = 84;
-    let phase = 0;
+    const radius = 68;
+    let angle = 0;
+
+    const orbs = Array.from({ length: 18 }, (_, i) => ({
+      a: (i / 18) * Math.PI * 2,
+      r: 82 + (i % 3) * 10,
+      speed: 0.015 + (i % 4) * 0.006,
+      gold: i % 2 === 0
+    }));
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (!this.isMining || !this.imgReady || this.slices.length === 0) {
+      angle += this.isMining ? 0.03 : 0.006;
+
+      if (this.isMining) {
         ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.75)";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([28, 14]);
         ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.clip();
-        if (this.imgReady) {
-          ctx.drawImage(this.coinImg, cx - radius, cy - radius, radius * 2, radius * 2);
-        } else {
-          ctx.fillStyle = "#ffb800";
-          ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-        }
+        ctx.arc(0, 0, radius + 16, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.rotate(-angle * 2.2);
+        ctx.strokeStyle = "rgba(255, 184, 0, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([16, 12]);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius + 28, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
-      } else {
-        phase += 0.025;
-        const wave = Math.pow(Math.max(0, Math.sin(phase)), 1.6);
-        for (let i = 0; i < this.slices.length; i++) {
-          const s = this.slices[i];
-          const dx = cx + s.rx + s.vx * wave;
-          const dy = cy + s.ry + s.vy * wave;
-          ctx.drawImage(this.coinImg, s.sx, s.sy, s.sw, s.sh, dx, dy, s.step - 0.5, s.step - 0.5);
-        }
+
+        orbs.forEach(o => {
+          o.a += o.speed;
+          const ox = cx + Math.cos(o.a) * o.r;
+          const oy = cy + Math.sin(o.a) * o.r;
+          ctx.fillStyle = o.gold ? "#ffb800" : "#00f0ff";
+          ctx.beginPath();
+          ctx.arc(ox, oy, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
       }
+
+      const pulse = this.isMining ? 1 + Math.sin(angle * 3) * 0.04 : 1;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(pulse, pulse);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.clip();
+      if (this.imgReady) {
+        ctx.drawImage(this.coinImg, -radius, -radius, radius * 2, radius * 2);
+      } else {
+        ctx.fillStyle = "#ffb800";
+        ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+      }
+      ctx.restore();
+
       requestAnimationFrame(render);
     };
     render();
   }
+};
+
+window.openOttomanGate = function() {
+  if (window.ORX_FX.gateOpened) return;
+  window.ORX_FX.gateOpened = true;
+  const gate = document.getElementById("ottomanGate");
+  if (gate) gate.classList.add("opened");
+  window.ORX_FX.haptic("heavy");
+  window.ORX_FX.playRoyalWelcome();
 };
 
 document.addEventListener("DOMContentLoaded", () => window.ORX_FX.init());
