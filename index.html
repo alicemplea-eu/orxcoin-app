@@ -1,227 +1,263 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ORXcoin ($ORX)</title>
+  <link rel="stylesheet" href="style-royal.css">
+  <link rel="stylesheet" href="style-royal-ext.css">
+  <link rel="stylesheet" href="style-2027.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-  <link rel="stylesheet" href="style-2027.css">
-  <link rel="stylesheet" href="style-royal.css">
 </head>
-<body class="royal-theme">
-  <div id="royal-gate-overlay" class="royal-gate-overlay">
-    <div class="gate-door gate-left" style="background-image: url('royal-gate.png');"></div>
-    <div class="gate-door gate-right" style="background-image: url('royal-gate.png');"></div>
-    <button id="enter-gate-btn" class="enter-gate-btn" data-i18n="enter_realm">دخول المملكة</button>
+<body>
+  <div id="orxToast" class="orx-toast"></div>
+
+  <div id="royalGateOverlay" class="royal-gate-overlay">
+    <div class="gate-door left"></div>
+    <div class="gate-door right"></div>
+    <button class="gate-enter-btn" onclick="enterKingdom()" data-i18n="enter_kingdom">Enter Kingdom</button>
   </div>
-  <audio id="audio-welcome" src="welcome.mp3" preload="auto"></audio>
-  <audio id="audio-bgm" src="bgm.mp3" loop preload="auto"></audio>
-  <audio id="audio-reward" src="reward.mp3" preload="auto"></audio>
-  <div id="app-container" class="app-container">
-    <header class="royal-header">
-      <div class="profile-capsule" onclick="switchTab('profile')">
-        <div class="avatar-crown-wrap">
-          <span class="crown-icon">👑</span>
-          <img id="header-avatar" src="logo.png.jpg" alt="ORX">
-        </div>
-        <div class="profile-meta">
-          <div class="name-row">
-            <span id="header-username">Miner</span>
-            <span id="header-verified-badge" class="star-badge hidden">⭐</span>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="profile-pill" onclick="switchTab('profile')">
+        <img id="topAvatarImg" src="logo.png.jpg" alt="Avatar" class="top-avatar">
+        <div class="top-user-meta">
+          <div class="top-name-row">
+            <span id="topProfileName">Miner</span>
+            <span id="topVerifiedBadge" class="verified-star" style="display:none;">★</span>
           </div>
-          <div class="level-row">
-            <span data-i18n="level_label">مستوى</span> <span id="header-level">1</span>
-            <span id="header-xp-text" class="xp-counter">0 / 1,000</span>
-          </div>
-          <div class="mini-progress"><div id="header-xp-bar" class="mini-progress-fill"></div></div>
         </div>
       </div>
-      <div class="header-controls">
-        <button id="btn-leaderboard" class="icon-circle-btn" onclick="openModal('modal-leaderboard')">🏆</button>
-        <button id="btn-sound" class="icon-circle-btn" onclick="toggleAudio()">🔊</button>
-        <div class="custom-lang-dropdown" id="lang-dropdown">
-          <button id="lang-current-btn" class="lang-btn" onclick="toggleLangMenu()">AR ▾</button>
-          <div id="lang-menu-list" class="lang-menu-list hidden">
-            <div class="lang-option" onclick="setAppLanguage('ar')">العربية (AR)</div>
-            <div class="lang-option" onclick="setAppLanguage('en')">English (EN)</div>
-            <div class="lang-option" onclick="setAppLanguage('ru')">Русский (RU)</div>
-            <div class="lang-option" onclick="setAppLanguage('fa')">فارسی (FA)</div>
-            <div class="lang-option" onclick="setAppLanguage('tr')">Türkçe (TR)</div>
-            <div class="lang-option" onclick="setAppLanguage('fr')">Français (FR)</div>
-            <div class="lang-option" onclick="setAppLanguage('es')">Español (ES)</div>
-            <div class="lang-option" onclick="setAppLanguage('de')">Deutsch (DE)</div>
-            <div class="lang-option" onclick="setAppLanguage('hi')">हिन्दी (HI)</div>
-            <div class="lang-option" onclick="setAppLanguage('zh')">中文 (ZH)</div>
-            <div class="lang-option" onclick="setAppLanguage('pt')">Português (PT)</div>
+
+      <div class="header-actions">
+        <button class="icon-chip" onclick="openLeaderboard()" aria-label="Leaderboard">🏆</button>
+        <button id="soundToggleBtn" class="icon-chip" onclick="toggleSound()" aria-label="Sound">🔊</button>
+        <div class="lang-wrapper">
+          <button id="currentLangLabel" class="lang-btn" onclick="toggleLangMenu()">EN</button>
+          <div id="langDropdown" class="lang-dropdown">
+            <button class="lang-option" onclick="selectLang('ar')">العربية (AR)</button>
+            <button class="lang-option" onclick="selectLang('en')">English (EN)</button>
+            <button class="lang-option" onclick="selectLang('ru')">Русский (RU)</button>
+            <button class="lang-option" onclick="selectLang('fa')">فارسی (FA)</button>
+            <button class="lang-option" onclick="selectLang('tr')">Türkçe (TR)</button>
+            <button class="lang-option" onclick="selectLang('fr')">Français (FR)</button>
+            <button class="lang-option" onclick="selectLang('es')">Español (ES)</button>
+            <button class="lang-option" onclick="selectLang('de')">Deutsch (DE)</button>
+            <button class="lang-option" onclick="selectLang('hi')">हिन्दी (HI)</button>
+            <button class="lang-option" onclick="selectLang('zh')">中文 (ZH)</button>
+            <button class="lang-option" onclick="selectLang('pt')">Português (PT)</button>
           </div>
         </div>
       </div>
     </header>
-    <div class="level-banner-capsule" onclick="switchTab('earn')">
-      <div class="shield-badge">
-        <span class="shield-crown">👑</span>
-        <span class="shield-lv">LV</span>
-        <span id="banner-level-num" class="shield-num">1</span>
+
+    <section id="view-home" class="view-section active">
+      <div class="glass-card level-card">
+        <div class="level-badge">LV 1</div>
+        <div class="level-progress-wrap">
+          <div class="level-progress-top">
+            <span data-i18n="current_level">Your Current Level</span>
+            <span>1 / 10</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+        </div>
       </div>
-      <div class="banner-info">
-        <div class="banner-title" data-i18n="current_level">مستواك الحالي</div>
-        <div class="banner-progress"><div id="banner-xp-bar" class="banner-progress-fill"></div></div>
+
+      <div class="balance-hero">
+        <div id="mainBalance" class="balance-amount">0.000000</div>
+        <div id="mainRate" class="rate-pill">0.0100 $ORX/h</div>
       </div>
-      <div class="banner-right">
-        <span id="banner-xp-text" class="banner-xp">0 / 1,000</span>
-        <span class="upgrade-arrows">⏫</span>
+
+      <div id="miningStageBox" class="mining-stage">
+        <img src="mining-stage.png" alt="Mining Stage" class="mining-stage-bg">
+        <div id="coin3dOverlay" class="coin-3d-overlay"></div>
       </div>
-    </div>
-    <main class="main-views">
-      <section id="tab-home" class="tab-view active">
-        <div class="balance-display">
-          <span id="main-balance">0.000000</span> <span class="currency-tag">$ORX</span>
-          <div class="mining-rate-pill">⚡ <span id="mining-rate-val">0.0100</span> $ORX/h</div>
+
+      <div id="miningTimer" class="timer-readout">08:00:00</div>
+      <button id="mainMiningBtn" class="primary-btn" onclick="handleMiningAction()" data-i18n="start_mining">START MINING</button>
+      <button class="boost-btn" onclick="triggerSpeedBoost()">
+        <span data-i18n="speed_boost">Speed Boost (+1.5%)</span>
+        <span id="boostCountLabel">[0/30]</span>
+      </button>
+    </section>
+    <section id="view-earn" class="view-section">
+      <div class="glass-card">
+        <div class="section-title" data-i18n="daily_reward">Daily Check-In Reward</div>
+        <div id="dailyStreakText" class="section-sub">0 Day Streak</div>
+        <div id="dailyDaysGrid" class="days-grid"></div>
+        <button id="dailyClaimBtn" class="primary-btn" onclick="claimDailyReward()" data-i18n="claim_btn">Claim Reward</button>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title" data-i18n="watch_earn">Watch & Earn</div>
+        <div class="section-sub" data-i18n="watch_desc">Earn +0.010 $ORX every 6 hours</div>
+        <button id="watchEarnBtn" class="secondary-btn" onclick="triggerWatchEarn()" data-i18n="watch_btn">Watch Ad</button>
+      </div>
+    </section>
+
+    <section id="view-friends" class="view-section">
+      <div class="glass-card">
+        <div class="section-title" data-i18n="invite_title">Ambassador & Referral Network</div>
+        <div class="section-sub" data-i18n="invite_sub">Invite friends and expand your ORXcoin network</div>
+        <div class="invite-actions-stack">
+          <button class="primary-btn" onclick="shareInviteLink()" data-i18n="share_link">Share Invite Link</button>
+          <button class="secondary-btn" onclick="copyInviteLink()" data-i18n="copy_link">Copy Invite Link</button>
         </div>
-        <div id="mining-stage-box" class="mining-stage-box" style="background-image: url('mining-stage.png');">
-          <canvas id="energy-canvas"></canvas>
-          <div id="coin-3d-overlay" class="coin-3d-overlay" onclick="pulseCoin()"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title" data-i18n="ambassador_prog">AMBASSADOR PROGRAM</div>
+        <div class="section-sub"><span data-i18n="up_to">up to</span> 15% — <span data-i18n="next_tier">Next tier</span>: <span data-i18n="tier_bronze">Bronze</span> (100 <span data-i18n="friends_req">verified friends</span>)</div>
+        <div class="ref-pyramid">
+          <div class="pyr-node apex" data-i18n="you_top">YOU (APEX)</div>
+          <div class="pyr-node lvl1" data-i18n="lvl1_direct">Level 1 (Direct 10%)</div>
+          <div class="pyr-node" data-i18n="lvl2_indirect">Level 2 (Indirect 5%)</div>
         </div>
-        <div class="mining-action-area">
-          <div id="mining-timer" class="mining-timer">08:00:00</div>
-          <button id="btn-mine-action" class="btn-mine-sovereign stopped" onclick="handleMiningClick()" data-i18n="start_mining">START MINING</button>
-          <button id="btn-ad-boost" class="btn-ad-boost" onclick="watchBoostAd()">🚀 <span data-i18n="ad_boost">تعزيز السرعة</span> (+1.5%) [<span id="ads-count">0</span>/30]</button>
+        <div class="section-sub" data-i18n="ref_note">Referral rewards accrue as pending balance and unlock immediately once your invited friend completes Sovereign Verification (0.05 TON).</div>
+      </div>
+    </section>
+
+    <section id="view-wallet" class="view-section">
+      <div class="glass-card">
+        <div class="section-title" data-i18n="wallet_title">TON Wallet & Verification</div>
+        <button id="connectWalletBtn" class="primary-btn" onclick="connectTonWallet()" data-i18n="connect_wallet">Connect TON Wallet</button>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title" data-i18n="verify_title">Sovereign Verification & Anti-Bot</div>
+        <div class="section-sub" data-i18n="verify_desc">One Wallet = One Account. The 0.05 TON verification prevents Sybil bots and protects token value. Unverified balances are permanently burned before listing.</div>
+        <button id="verifyAccountBtn" class="secondary-btn" onclick="verifyAccountTON()" data-i18n="verify_btn">Verify Account (0.05 TON)</button>
+      </div>
+
+      <div class="glass-card">
+        <div class="docs-grid">
+          <button class="secondary-btn" onclick="openProtocolDoc('whitepaper')" data-i18n="doc_whitepaper">Whitepaper</button>
+          <button class="secondary-btn" onclick="openProtocolDoc('roadmap')" data-i18n="doc_roadmap">Roadmap</button>
+          <button class="secondary-btn" onclick="openProtocolDoc('tokenomics')" data-i18n="doc_tokenomics">Protocol & Tokenomics</button>
+          <button class="secondary-btn" onclick="openProtocolDoc('fairplay')" data-i18n="doc_fairplay">Fair Play Charter</button>
         </div>
-      </section>
-      <section id="tab-earn" class="tab-view">
-        <h2 class="section-heading" data-i18n="earn_title">المهام والمكافآت</h2>
-        <div class="royal-card daily-reward-card">
-          <div class="dr-header">
-            <h3 data-i18n="daily_reward">المكافأة اليومية</h3>
-            <span class="orx-emblem-mini">ORX</span>
-          </div>
-          <div class="dr-stats">
-            <span>🔥 <b id="streak-days">0</b> <span data-i18n="day_streak">يوم متتالي</span></span>
-            <span>⏳ <b id="daily-countdown">24h 00m</b> <span data-i18n="left_today">متبقي اليوم</span></span>
-          </div>
-          <div id="daily-days-grid" class="daily-days-grid"></div>
-          <button id="btn-collect-daily" class="btn-royal-gold full-w" onclick="claimDailyReward()" data-i18n="collect_reward">جمع المكافأة</button>
-        </div>
-        <div class="royal-card watch-earn-card">
-          <div class="we-left">
-            <div class="play-box">▶</div>
-            <div>
-              <h4 data-i18n="watch_short_ad">شاهد إعلاناً قصيراً</h4>
-              <span class="we-sub">+0.010 $ORX • <span data-i18n="every_6h">كل 6 ساعات</span></span>
-            </div>
-          </div>
-          <button id="btn-watch-earn" class="btn-royal-gold sm" onclick="claimWatchEarn()" data-i18n="watch_btn">مشاهدة</button>
-        </div>
-      </section>
-      <section id="tab-friends" class="tab-view">
-        <h2 class="section-heading" data-i18n="invite_headline">ادعُ أصدقاءك واربح حتى 15% من تعدينهم</h2>
-        <div class="friends-avatars-row">
-          <div class="avatar-stack"><span>A</span><span>M</span><span>N</span><span>E</span></div>
-          <span class="friends-count-text"><b id="ref-total-count">0</b> <span data-i18n="friends_word">أصدقاء</span> • <b id="ref-verified-count">0</b> <span data-i18n="verified_word">موثق</span></span>
-        </div>
-        <div class="invite-actions-row">
-          <button class="btn-royal-gold flex-1" onclick="shareInviteLink()" data-i18n="invite_friend_btn">دعوة صديق</button>
-          <button class="btn-copy-circle" onclick="copyInviteLink()">📋</button>
-        </div>
-        <div class="royal-card ambassador-card">
-          <div class="amb-top">
-            <div class="amb-crown-box">👑</div>
-            <div class="amb-title-col">
-              <span class="amb-tag">AMBASSADOR PROGRAM</span>
-              <h4 data-i18n="amb_sub">اربح أكثر مع شبكتك</h4>
-            </div>
-            <div class="amb-pct"><span>up to</span><b>15%</b></div>
-          </div>
-          <div class="amb-inner-box">
-            <div class="amb-tier-row">
-              <span>Next tier: Bronze • 12%</span>
-              <span id="amb-progress-text">0 / 100</span>
-            </div>
-            <div class="amb-bar"><div id="amb-bar-fill" class="amb-bar-fill"></div></div>
-            <small data-i18n="friends_with_wallet">أصدقاء بمحفظة موثقة</small>
-          </div>
-          <div class="amb-bottom">
-            <span id="amb-status-badge" class="status-pill" data-i18n="not_joined">قيد التقدم</span>
-            <button class="btn-view-tiers" onclick="openDocModal('tiers')">View &gt;</button>
-          </div>
-        </div>
-        <div class="royal-card pyramid-card">
-          <h3 data-i18n="pyramid_title">خريطة الإحالات بالتسلسل المثلثي الهرمي</h3>
-          <div class="pyramid-diagram">
-            <div class="pyr-node top-node" data-i18n="pyr_you">أنت (القمة)</div>
-            <div class="pyr-connector">╱ &nbsp;&nbsp;&nbsp; ╲</div>
-            <div class="pyr-row">
-              <div class="pyr-node lvl1-node"><span data-i18n="pyr_lvl1">المستوى 1 (مباشر)</span><b>10%</b></div>
-              <div class="pyr-node lvl2-node"><span data-i18n="pyr_lvl2">المستوى 2 (غير مباشر)</span><b>5%</b></div>
-            </div>
-          </div>
-          <p class="pyramid-desc" data-i18n="pyramid_explanation">تُحتسب لك 10% من تعدين أصدقائك المباشرين و5% من أصدقاء أصدقائك في رصيدك المعلق، وتُحرر تلقائياً لرصيدك القابل للسحب فور توثيق حسابك.</p>
-          <div class="pending-ref-box"><span data-i18n="pending_rewards">المكافآت المعلقة:</span> <b id="pending-ref-bal">0.0000</b> $ORX</div>
-        </div>
-      </section>
-      <section id="tab-wallet" class="tab-view">
-        <h2 class="section-heading" data-i18n="wallet_title">المحفظة والبروتوكول</h2>
-        <div id="ton-connect-btn" class="ton-connect-wrap"></div>
-        <div class="royal-card verify-card">
-          <h3 data-i18n="verify_account_title">توثيق الحساب السيادي</h3>
-          <p data-i18n="verify_desc">التوثيق لمرة واحدة (0.05 TON) يحمي رصيدك من الحرق قبل الإدراج ويُحرر مكافآت الإحالة.</p>
-          <button id="btn-verify-ton" class="btn-royal-gold full-w" onclick="verifyAccountTon()" data-i18n="verify_now_btn">توثيق الآن (0.05 TON)</button>
-        </div>
-        <div class="protocol-grid">
-          <button class="proto-btn" onclick="openDocModal('whitepaper')">📜 <span data-i18n="whitepaper_btn">الورقة البيضاء</span></button>
-          <button class="proto-btn" onclick="openDocModal('roadmap')">🗺️ <span data-i18n="roadmap_btn">خارطة الطريق</span></button>
-          <button class="proto-btn" onclick="openDocModal('tokenomics')">📊 <span data-i18n="tokenomics_btn">البروتوكول والاقتصاد</span></button>
-        </div>
-        <button class="btn-ad-boost" style="margin-bottom:12px;" onclick="openDocModal('fairplay')">🛡️ <span data-i18n="fairplay_btn">ميثاق اللعب العادل</span></button>
-        <div class="royal-card legal-card">
-          <h4 data-i18n="legal_title">⚖️ إخلاء المسؤولية والحماية القانونية</h4>
-          <p data-i18n="legal_text">عملة ORXcoin ($ORX) هي رمز رقمي مجتمعي مبني على شبكة TON. لا يمثل التطبيق استثماراً مالياً أو وعداً بعائد ثابت، وتُحدد قيمة العملة حصرياً عبر العرض والطلب في السوق الحر. الأرصدة غير الموثقة تخضع للحرق التلقائي قبل الإدراج.</p>
-        </div>
-      </section>
-      <section id="tab-profile" class="tab-view">
-        <div class="royal-card id-card-3d">
-          <div class="id-header"><span>ORX SOVEREIGN ID</span><span id="id-verified-status">UNVERIFIED</span></div>
-          <div class="id-body">
-            <img id="id-avatar" src="logo.png.jpg" alt="ID">
-            <div>
-              <h3 id="id-username">Miner</h3>
-              <p>ID: <span id="id-tg-num">000000</span></p>
-              <p>Wallet: <span id="id-wallet-short">Not Connected</span></p>
-            </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title" data-i18n="disclaimer_title">Legal Disclaimer & Compliance</div>
+        <div class="section-sub" data-i18n="disclaimer_text">ORXcoin ($ORX) is a community utility token on TON.</div>
+      </div>
+    </section>
+
+    <section id="view-profile" class="view-section">
+      <div class="glass-card">
+        <div class="section-title" data-i18n="profile_title">Sovereign Miner Identity</div>
+        <div class="profile-hero-box">
+          <img id="profileAvatarPreview" src="logo.png.jpg" alt="Profile" class="profile-avatar-lg">
+          <div>
+            <div id="profileDisplayName" style="font-size:16px;font-weight:800;">Miner</div>
+            <div id="profileTgId" style="font-size:12px;color:var(--text-muted);">ID: 0</div>
+            <span id="profileVerifyBadge" class="status-pill is-unverified" data-i18n="unverified_badge">UNVERIFIED</span>
           </div>
         </div>
-        <button class="btn-ad-boost" onclick="openDocModal('fairplay')">🛡️ <span data-i18n="fairplay_btn">ميثاق اللعب العادل</span></button>
-      </section>
-    </main>
-    <nav class="royal-bottom-nav">
-      <button class="nav-pill active" data-tab="home" onclick="switchTab('home')"><span class="nav-ico">🏠</span><span data-i18n="nav_home">الرئيسية</span></button>
-      <button class="nav-pill" data-tab="friends" onclick="switchTab('friends')"><span class="nav-ico">👥</span><span data-i18n="nav_friends">الأصدقاء</span></button>
-      <button class="nav-pill" data-tab="wallet" onclick="switchTab('wallet')"><span class="nav-ico">💼</span><span data-i18n="nav_wallet">المحفظة</span></button>
-      <button class="nav-pill" data-tab="earn" onclick="switchTab('earn')"><span class="nav-ico">📋</span><span data-i18n="nav_earn">المهام</span></button>
-      <button class="nav-pill" data-tab="profile" onclick="switchTab('profile')"><span class="nav-ico">👤</span><span data-i18n="nav_profile">الملف الشخصي</span></button>
-    </nav>
+
+        <div class="stats-mini-grid">
+          <div class="stat-box">
+            <span class="stat-label" data-i18n="stat_balance">Total Balance</span>
+            <span id="profileStatBalance" class="stat-val">0.0000 $ORX</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" data-i18n="wallet_status">Wallet</span>
+            <span id="profileWalletStatus" class="stat-val" data-i18n="not_connected">Not Connected</span>
+          </div>
+        </div>
+
+        <label class="stat-label" data-i18n="nickname_label">Custom Nickname</label>
+        <input id="nicknameInput" type="text" class="input-field" data-i18n-placeholder="nickname_placeholder" placeholder="Enter your nickname...">
+
+        <label class="stat-label" data-i18n="avatar_label">Profile Picture or Royal Avatar</label>
+        <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(this)">
+        <div class="invite-actions-stack">
+          <button class="secondary-btn" onclick="document.getElementById('avatarFileInput').click()" data-i18n="upload_avatar">Upload Photo</button>
+          <button class="primary-btn" onclick="saveCustomProfile()" data-i18n="save_profile">Save Profile</button>
+          <button class="secondary-btn" onclick="openProtocolDoc('fairplay')" data-i18n="doc_fairplay">Fair Play Charter</button>
+        </div>
+      </div>
+    </section>
   </div>
-  <div id="modal-doc" class="royal-modal hidden">
-    <div class="royal-modal-box">
-      <div class="modal-head"><h3 id="doc-modal-title">Document</h3><button onclick="closeModal('modal-doc')">✕</button></div>
-      <div id="doc-modal-body" class="modal-scroll-body"></div>
-    </div>
-  </div>
-  <div id="modal-leaderboard" class="royal-modal hidden">
-    <div class="royal-modal-box">
-      <div class="modal-head"><h3 data-i18n="leaderboard_title">🏆 لوحة التصنيف الملكية</h3><button onclick="closeModal('modal-leaderboard')">✕</button></div>
-      <div id="leaderboard-list" class="modal-scroll-body"></div>
+  <nav class="royal-dock">
+    <button class="dock-item active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span data-i18n="nav_home">Home</span>
+    </button>
+    <button class="dock-item" data-tab="earn" onclick="switchTab('earn')">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span data-i18n="nav_earn">Earn</span>
+    </button>
+    <button class="dock-item" data-tab="friends" onclick="switchTab('friends')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="nav_friends">Friends</span>
+    </button>
+    <button class="dock-item" data-tab="wallet" onclick="switchTab('wallet')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/></svg>
+      <span data-i18n="nav_wallet">Wallet</span>
+    </button>
+    <button class="dock-item" data-tab="profile" onclick="switchTab('profile')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="nav_profile">Profile</span>
+    </button>
+  </nav>
+
+  <div id="orxDocModal" class="modal-backdrop" onclick="if(event.target===this)closeProtocolDoc()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="orxDocTitle" class="section-title" style="margin:0;">Document</h3>
+        <button class="icon-chip" onclick="closeProtocolDoc()">✕</button>
+      </div>
+      <div id="orxDocBody"></div>
     </div>
   </div>
+
+  <div id="leaderboardModal" class="modal-backdrop" onclick="if(event.target===this)closeLeaderboard()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="section-title" style="margin:0;" data-i18n="leaderboard_title">Royal Leaderboard</h3>
+        <button class="icon-chip" onclick="closeLeaderboard()">✕</button>
+      </div>
+      <div id="leaderboardList"></div>
+    </div>
+  </div>
+
   <script src="db-config.js"></script>
   <script src="i18n.js"></script>
   <script src="i18n-langs-2.js"></script>
+  <script src="protocol-docs.js"></script>
   <script src="security-gate.js"></script>
   <script src="mining-ads.js"></script>
   <script src="wallet-profile.js"></script>
-  <script src="protocol-docs.js"></script>
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.dock-item').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('view-' + tab);
+      const btn = document.querySelector('.dock-item[data-tab="' + tab + '"]');
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+    function toggleLangMenu() {
+      const dd = document.getElementById('langDropdown');
+      if (dd) dd.classList.toggle('open');
+    }
+    function selectLang(code) {
+      window.setLanguage(code);
+      const dd = document.getElementById('langDropdown');
+      if (dd) dd.classList.remove('open');
+    }
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.lang-wrapper')) {
+        const dd = document.getElementById('langDropdown');
+        if (dd) dd.classList.remove('open');
+      }
+    });
+  </script>
 </body>
 </html>
