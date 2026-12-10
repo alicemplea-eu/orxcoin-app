@@ -47,8 +47,26 @@ const ORX_DB = {
     return { tg_id: 'guest_preview', username: '@MinerPreview' };
   },
 
-  async fetchOrCreateUser(refId) {
+  async sendPushNotify(targetTgId, eventType, extraData) {
+    if (!targetTgId || targetTgId === 'guest_preview') return;
+    try {
+      await fetch(ORX_CONFIG.EDGE_NOTIFY_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: ORX_CONFIG.SUPABASE_KEY,
+          Authorization: 'Bearer ' + ORX_CONFIG.SUPABASE_KEY
+        },
+        body: JSON.stringify(Object.assign({
+          tg_id: String(targetTgId),
+          event: eventType
+        }, extraData || {}))
+      });
+    } catch (e) {}
+  }
+  ,async fetchOrCreateUser(refId) {
     const tgUser = this.getTgUser();
+    const validRef = refId && refId !== tgUser.tg_id ? String(refId) : null;
     const fallbackUser = {
       tg_id: tgUser.tg_id,
       username: tgUser.username,
@@ -56,9 +74,10 @@ const ORX_DB = {
       avatar_url: null,
       balance: 0,
       mining_end: 0,
+      notified: false,
       is_verified: false,
       wallet_address: null,
-      referred_by: refId && refId !== tgUser.tg_id ? String(refId) : null,
+      referred_by: validRef,
       boost_count: 0,
       boost_reset: 0,
       daily_streak: 0,
@@ -80,6 +99,13 @@ const ORX_DB = {
       .upsert([fallbackUser], { onConflict: 'tg_id' })
       .select()
       .maybeSingle();
+
+    if (validRef) {
+      this.sendPushNotify(validRef, 'new_referral', {
+        referral_id: tgUser.tg_id,
+        referral_name: tgUser.username
+      });
+    }
 
     return (inserted && inserted.data) ? inserted.data : fallbackUser;
   },
