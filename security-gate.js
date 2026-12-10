@@ -11,10 +11,10 @@ const ORX_AUDIO = {
       this.reward = new Audio('reward.mp3');
       if (this.bgm) {
         this.bgm.loop = true;
-        this.bgm.volume = 0.25;
+        this.bgm.volume = 0.28;
       }
-      if (this.welcome) this.welcome.volume = 0.6;
-      if (this.reward) this.reward.volume = 0.6;
+      if (this.welcome) this.welcome.volume = 0.65;
+      if (this.reward) this.reward.volume = 0.65;
     } catch (e) {}
   },
 
@@ -31,6 +31,8 @@ const ORX_AUDIO = {
       }).catch(() => {
         if (this.bgm) this.bgm.play().catch(() => {});
       });
+    } else if (this.bgm) {
+      this.bgm.play().catch(() => {});
     }
   },
 
@@ -43,12 +45,18 @@ const ORX_AUDIO = {
   toggleMute() {
     this.muted = !this.muted;
     const btn = document.getElementById('soundToggleBtn');
-    if (btn) btn.classList.toggle('is-muted', this.muted);
+    if (btn) {
+      btn.classList.toggle('is-muted', this.muted);
+      btn.textContent = this.muted ? '🔇' : '🔊';
+    }
     if (this.muted) {
       if (this.welcome) this.welcome.pause();
       if (this.bgm) this.bgm.pause();
-    } else if (this.bgm) {
-      this.bgm.play().catch(() => {});
+    } else {
+      if (this.bgm) {
+        this.bgm.muted = false;
+        this.bgm.play().catch(() => {});
+      }
     }
   }
 };
