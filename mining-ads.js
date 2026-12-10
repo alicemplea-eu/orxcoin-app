@@ -74,15 +74,15 @@ function updateHomeUI() {
   if (boostLabel) boostLabel.textContent = `[${u.boost_count || 0}/${window.ORX_CONFIG.MAX_DAILY_BOOSTS}]`;
 
   if (btnEl) {
-    btnEl.classList.remove('btn-mining-active', 'btn-mining-claim');
+    btnEl.classList.remove('btn-mining-active', 'btn-mining-stopped');
     if (status === 'mining') {
-      btnEl.textContent = window.t('mining_active');
+      btnEl.innerHTML = `<span class="live-dot"></span><span>LIVE • ${window.t('mining_active')}</span>`;
       btnEl.classList.add('btn-mining-active');
     } else if (status === 'claim') {
       btnEl.textContent = window.t('claim_mining');
-      btnEl.classList.add('btn-mining-claim');
     } else {
       btnEl.textContent = window.t('start_mining');
+      btnEl.classList.add('btn-mining-stopped');
     }
   }
 }
