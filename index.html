@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ORXcoin ($ORX)</title>
-  <link rel="stylesheet" href="style-royal.css">
-  <link rel="stylesheet" href="style-royal-ext.css">
-  <link rel="stylesheet" href="style-2027.css">
+  <link rel="stylesheet" href="style-royal.css?v=4.0">
+  <link rel="stylesheet" href="style-royal-ext.css?v=4.0">
+  <link rel="stylesheet" href="style-2027.css?v=4.0">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
@@ -32,7 +32,6 @@
           </div>
         </div>
       </div>
-
       <div class="header-actions">
         <button class="icon-chip" onclick="openLeaderboard()" aria-label="Leaderboard">🏆</button>
         <button id="soundToggleBtn" class="icon-chip" onclick="toggleSound()" aria-label="Sound">🔊</button>
@@ -71,7 +70,6 @@
         <div id="mainBalance" class="balance-amount">0.000000</div>
         <div id="mainRate" class="rate-pill">0.0100 $ORX/h</div>
       </div>
-
       <div id="miningStageBox" class="mining-stage">
         <img src="mining-stage.png" alt="Mining Stage" class="mining-stage-bg">
         <div id="coin3dOverlay" class="coin-3d-overlay"></div>
@@ -108,7 +106,6 @@
           <button class="secondary-btn" onclick="copyInviteLink()" data-i18n="copy_link">Copy Invite Link</button>
         </div>
       </div>
-
       <div class="glass-card">
         <div class="section-title" data-i18n="ambassador_prog">AMBASSADOR PROGRAM</div>
         <div class="section-sub"><span data-i18n="up_to">up to</span> 15% — <span data-i18n="next_tier">Next tier</span>: <span data-i18n="tier_bronze">Bronze</span> (100 <span data-i18n="friends_req">verified friends</span>)</div>
@@ -147,7 +144,6 @@
         <div class="section-sub" data-i18n="disclaimer_text">ORXcoin ($ORX) is a community utility token on TON.</div>
       </div>
     </section>
-
     <section id="view-profile" class="view-section">
       <div class="glass-card">
         <div class="section-title" data-i18n="profile_title">Sovereign Miner Identity</div>
@@ -181,6 +177,8 @@
           <button class="primary-btn" onclick="saveCustomProfile()" data-i18n="save_profile">Save Profile</button>
           <button class="secondary-btn" onclick="openProtocolDoc('fairplay')" data-i18n="doc_fairplay">Fair Play Charter</button>
         </div>
+
+        <div id="appVersionBadge" style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:14px;opacity:0.7;">ORX Protocol v4.0</div>
       </div>
     </section>
   </div>
@@ -227,13 +225,13 @@
     </div>
   </div>
 
-  <script src="db-config.js"></script>
-  <script src="i18n.js"></script>
-  <script src="i18n-langs-2.js"></script>
-  <script src="protocol-docs.js"></script>
-  <script src="security-gate.js"></script>
-  <script src="mining-ads.js"></script>
-  <script src="wallet-profile.js"></script>
+  <script src="db-config.js?v=4.0"></script>
+  <script src="i18n.js?v=4.0"></script>
+  <script src="i18n-langs-2.js?v=4.0"></script>
+  <script src="protocol-docs.js?v=4.0"></script>
+  <script src="security-gate.js?v=4.0"></script>
+  <script src="mining-ads.js?v=4.0"></script>
+  <script src="wallet-profile.js?v=4.0"></script>
   <script>
     function switchTab(tab) {
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
@@ -258,6 +256,12 @@
         if (dd) dd.classList.remove('open');
       }
     });
+    (function () {
+      const badge = document.getElementById('appVersionBadge');
+      if (badge && window.ORX_CONFIG && window.ORX_CONFIG.APP_VERSION) {
+        badge.textContent = 'ORX Protocol ' + window.ORX_CONFIG.APP_VERSION;
+      }
+    })();
   </script>
 </body>
 </html>
