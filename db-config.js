@@ -1,4 +1,5 @@
 const ORX_CONFIG = {
+  APP_VERSION: 'v4.0',
   SUPABASE_URL: 'https://ijsempvvoalvngmutjzf.supabase.co',
   SUPABASE_KEY: 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ',
   EDGE_NOTIFY_URL: 'https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker',
@@ -85,7 +86,6 @@ const ORX_DB = {
       ad_reward_reset: 0
     };
     if (!supabaseClient) return fallbackUser;
-
     const { data, error } = await supabaseClient
       .from('users')
       .select('*')
@@ -151,6 +151,7 @@ const ORX_DB = {
 
   getBaseRateByMiners(totalMiners) {
     if (totalMiners >= 1000000) return 0.0005;
+    if (totalMiners >= 500000) return 0.0010;
     if (totalMiners >= 500000) return 0.0010;
     if (totalMiners >= 100000) return 0.0025;
     return 0.0100;
