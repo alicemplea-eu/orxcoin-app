@@ -1,5 +1,5 @@
 const ORX_CONFIG = {
-  APP_VERSION: 'v4.0',
+  APP_VERSION: 'v4.1',
   SUPABASE_URL: 'https://ijsempvvoalvngmutjzf.supabase.co',
   SUPABASE_KEY: 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ',
   EDGE_NOTIFY_URL: 'https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker',
@@ -64,8 +64,9 @@ const ORX_DB = {
         }, extraData || {}))
       });
     } catch (e) {}
-  }
-  ,async fetchOrCreateUser(refId) {
+  },
+
+  async fetchOrCreateUser(refId) {
     const tgUser = this.getTgUser();
     const validRef = refId && refId !== tgUser.tg_id ? String(refId) : null;
     const fallbackUser = {
@@ -113,26 +114,42 @@ const ORX_DB = {
   async updateUser(tgId, fields) {
     const current = window.ORX_STATE && window.ORX_STATE.user ? window.ORX_STATE.user : {};
     const merged = Object.assign({}, current, fields, { tg_id: String(tgId) });
-    if (!supabaseClient || !tgId) return merged;
+    if (!supabaseClient || !tgId) return { ok: false, data: merged };
 
     const { data, error } = await supabaseClient
       .from('users')
-      .upsert([merged], { onConflict: 'tg_id' })
+      .update(fields)
+      .eq('tg_id', String(tgId))
       .select()
       .maybeSingle();
 
-    return (!error && data) ? data : merged;
+    if (error || !data) {
+      const retry = await supabaseClient
+        .from('users')
+        .upsert([merged], { onConflict: 'tg_id' })
+        .select()
+        .maybeSingle();
+      if (retry.error || !retry.data) {
+        return { ok: false, data: current };
+      }
+      return { ok: true, data: retry.data };
+    }
+
+    return { ok: true, data: data };
   },
 
   async logAction(tgId, actionType, amount) {
-    if (!supabaseClient || !tgId) return;
+    if (!supabaseClient || !tgId) return false;
     try {
-      await supabaseClient.from('user_logs').insert([{
+      const { error } = await supabaseClient.from('user_logs').insert([{
         tg_id: String(tgId),
         action_type: actionType,
         amount: Number(amount || 0)
       }]);
-    } catch (e) {}
+      return !error;
+    } catch (e) {
+      return false;
+    }
   },
 
   async getNetworkStats() {
@@ -151,7 +168,6 @@ const ORX_DB = {
 
   getBaseRateByMiners(totalMiners) {
     if (totalMiners >= 1000000) return 0.0005;
-    if (totalMiners >= 500000) return 0.0010;
     if (totalMiners >= 500000) return 0.0010;
     if (totalMiners >= 100000) return 0.0025;
     return 0.0100;
