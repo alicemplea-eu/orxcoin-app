@@ -1,211 +1,251 @@
-const ADSGRAM_BLOCK_ID = "64453";
-let userState = {
-  balance: 0,
-  miningEnd: 0,
-  adsWatchedToday: 0,
-  adsResetTime: 0,
-  dailyStreak: 0,
-  lastDailyClaim: 0,
-  lastWatchEarn: 0,
-  activeMiners: 1200
+window.ORX_STATE = {
+  user: null,
+  baseRate: 0.0100,
+  totalMiners: 1,
+  networkMined: 0,
+  sessionStartBal: 0,
+  timerId: null
 };
 
-function getSovereignBaseRate(miners) {
-  if (miners <= 10000) return 0.0100;
-  if (miners <= 100000) return 0.0025;
-  if (miners <= 500000) return 0.0010;
-  return 0.0005;
+function showToast(msg) {
+  let el = document.getElementById('orxToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3000);
 }
 
 function getEffectiveRate() {
-  const base = getSovereignBaseRate(userState.activeMiners);
-  const boost = 1 + (userState.adsWatchedToday * 0.015);
-  return base * boost;
+  const u = window.ORX_STATE.user;
+  const boosts = u ? Number(u.boost_count || 0) : 0;
+  return window.ORX_STATE.baseRate * (1 + boosts * window.ORX_CONFIG.BOOST_PER_AD);
 }
 
-function pulseCoin() {
-  const coin = document.getElementById("coin-3d-overlay");
-  if (!coin) return;
-  coin.style.transform = "scale(1.18) rotateY(25deg)";
-  setTimeout(() => { coin.style.transform = ""; }, 280);
-  if (typeof playRewardSound === "function") playRewardSound();
+function updateCoinMotion(isMining) {
+  const stage = document.getElementById('miningStageBox');
+  const coin = document.getElementById('coin3dOverlay');
+  if (stage) stage.classList.toggle('is-mining', Boolean(isMining));
+  if (coin) coin.classList.toggle('is-spinning', Boolean(isMining));
 }
 
-function initEnergyCanvas() {
-  const canvas = document.getElementById("energy-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  canvas.width = canvas.offsetWidth || 360;
-  canvas.height = canvas.offsetHeight || 290;
-  const sparks = Array.from({ length: 18 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    r: Math.random() * 2 + 1,
-    vx: (Math.random() - 0.5) * 0.8,
-    vy: -Math.random() * 0.9 - 0.2
-  }));
-  function animateSparks() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const isMining = Date.now() < userState.miningEnd;
-    sparks.forEach(s => {
-      s.x += s.vx * (isMining ? 2 : 0.5);
-      s.y += s.vy * (isMining ? 2 : 0.5);
-      if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; }
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = isMining ? "rgba(255, 215, 0, 0.85)" : "rgba(0, 168, 255, 0.45)";
-      ctx.fill();
-    });
-    requestAnimationFrame(animateSparks);
-  }
-  animateSparks();
+function formatHMS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const h = String(Math.floor(s / 3600)).padStart(2, '0');
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const r = String(s % 60).padStart(2, '0');
+  return `${h}:${m}:${r}`;
 }
 
-async function handleMiningClick() {
-  const now = Date.now();
-  if (now < userState.miningEnd) return;
-  userState.miningEnd = now + (8 * 3600 * 1000);
-  updateMiningUI();
-  pulseCoin();
-  if (typeof syncUserToSupabase === "function") {
-    await syncUserToSupabase(true);
-  }
-  const u = typeof getTgUser === "function" ? getTgUser() : null;
-  if (u && typeof logUserAction === "function") {
-    logUserAction(u.id, "START_MINING", 0);
-  }
-}
-
-function showAdsGram(onReward) {
-  if (window.Adsgram) {
-    const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
-    AdController.show().then(() => {
-      onReward();
-    }).catch(() => {
-      alert("Ad not ready right now, try again.");
-    });
-  } else {
-    onReward();
-  }
-}
-
-function watchBoostAd() {
-  const now = Date.now();
-  if (now > userState.adsResetTime) {
-    userState.adsWatchedToday = 0;
-    userState.adsResetTime = now + (24 * 3600 * 1000);
-  }
-  if (userState.adsWatchedToday >= 30) return;
-  showAdsGram(() => {
-    userState.adsWatchedToday += 1;
-    updateMiningUI();
-    if (typeof playRewardSound === "function") playRewardSound();
-    const u = typeof getTgUser === "function" ? getTgUser() : null;
-    if (u && typeof logUserAction === "function") {
-      logUserAction(u.id, "AD_BOOST", 1.5);
-    }
-  });
-}
-
-const DAILY_REWARDS = [0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.050];
-
-function renderDailyGrid() {
-  const grid = document.getElementById("daily-days-grid");
-  if (!grid) return;
-  grid.innerHTML = "";
-  const currentDay = (userState.dailyStreak % 7) + 1;
-  DAILY_REWARDS.forEach((amt, idx) => {
-    const dayNum = idx + 1;
-    const cell = document.createElement("div");
-    cell.className = "day-cell" + (dayNum === currentDay ? " active" : (dayNum < currentDay ? " claimed" : ""));
-    cell.innerHTML = "<div>D" + dayNum + "</div><b>" + (dayNum === 7 ? "🎁" : amt.toFixed(3)) + "</b>";
-    grid.appendChild(cell);
-  });
-  const streakEl = document.getElementById("streak-days");
-  if (streakEl) streakEl.textContent = userState.dailyStreak;
-}
-
-async function claimDailyReward() {
-  const now = Date.now();
-  if (now - userState.lastDailyClaim < 24 * 3600 * 1000) return;
-  const idx = userState.dailyStreak % 7;
-  const rewardAmt = DAILY_REWARDS[idx];
-  userState.balance += rewardAmt;
-  userState.dailyStreak += 1;
-  userState.lastDailyClaim = now;
-  renderDailyGrid();
-  updateMiningUI();
-  if (typeof playRewardSound === "function") playRewardSound();
-  if (typeof syncUserToSupabase === "function") await syncUserToSupabase(false);
-  const u = typeof getTgUser === "function" ? getTgUser() : null;
-  if (u && typeof logUserAction === "function") {
-    logUserAction(u.id, "DAILY_REWARD", rewardAmt);
-  }
-}
-
-function claimWatchEarn() {
-  const now = Date.now();
-  if (now - userState.lastWatchEarn < 6 * 3600 * 1000) return;
-  showAdsGram(async () => {
-    userState.balance += 0.010;
-    userState.lastWatchEarn = Date.now();
-    updateMiningUI();
-    if (typeof playRewardSound === "function") playRewardSound();
-    if (typeof syncUserToSupabase === "function") await syncUserToSupabase(false);
-    const u = typeof getTgUser === "function" ? getTgUser() : null;
-    if (u && typeof logUserAction === "function") {
-      logUserAction(u.id, "WATCH_EARN", 0.010);
-    }
-  });
-}
-
-function updateMiningUI() {
-  const now = Date.now();
-  const isMining = now < userState.miningEnd;
+function updateHomeUI() {
+  const u = window.ORX_STATE.user;
+  if (!u) return;
+  const now = Math.floor(Date.now() / 1000);
+  const end = Number(u.mining_end || 0);
   const rate = getEffectiveRate();
-  const rateEl = document.getElementById("mining-rate-val");
-  const balEl = document.getElementById("main-balance");
-  const timerEl = document.getElementById("mining-timer");
-  const btnEl = document.getElementById("btn-mine-action");
-  const coinEl = document.getElementById("coin-3d-overlay");
-  const adsEl = document.getElementById("ads-count");
-  if (rateEl) rateEl.textContent = rate.toFixed(4);
-  if (balEl) balEl.textContent = userState.balance.toFixed(6);
-  if (adsEl) adsEl.textContent = userState.adsWatchedToday;
-  if (coinEl) coinEl.classList.toggle("mining-active", isMining);
-  if (btnEl) {
-    btnEl.className = "btn-mine-sovereign " + (isMining ? "active" : "stopped");
-    const lang = localStorage.getItem("orx_lang") || "ar";
-    const dict = (typeof I18N_DATA !== "undefined" && I18N_DATA[lang]) ? I18N_DATA[lang] : {};
-    btnEl.textContent = isMining ? (dict.mining_active || "MINING ACTIVE") : (dict.start_mining || "START MINING");
+  const baseBal = Number(u.balance || 0);
+
+  let liveBalance = baseBal;
+  let remaining = 0;
+  let status = 'idle';
+
+  if (end > now) {
+    remaining = end - now;
+    const elapsed = Math.max(0, window.ORX_CONFIG.SESSION_SECONDS - remaining);
+    liveBalance = baseBal + (elapsed / 3600) * rate;
+    status = 'mining';
+  } else if (end > 0 && end <= now) {
+    remaining = 0;
+    liveBalance = baseBal + (window.ORX_CONFIG.SESSION_SECONDS / 3600) * rate;
+    status = 'claim';
   }
-  if (timerEl) {
-    if (isMining) {
-      const diff = Math.max(0, Math.floor((userState.miningEnd - now) / 1000));
-      const h = String(Math.floor(diff / 3600)).padStart(2, "0");
-      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
-      const s = String(diff % 60).padStart(2, "0");
-      timerEl.textContent = h + ":" + m + ":" + s;
+
+  updateCoinMotion(status === 'mining');
+
+  const balEl = document.getElementById('mainBalance');
+  const rateEl = document.getElementById('mainRate');
+  const timerEl = document.getElementById('miningTimer');
+  const btnEl = document.getElementById('mainMiningBtn');
+  const boostLabel = document.getElementById('boostCountLabel');
+
+  if (balEl) balEl.textContent = liveBalance.toFixed(6);
+  if (rateEl) rateEl.textContent = `${rate.toFixed(4)} $ORX/h`;
+  if (timerEl) timerEl.textContent = status === 'mining' ? formatHMS(remaining) : '08:00:00';
+  if (boostLabel) boostLabel.textContent = `[${u.boost_count || 0}/${window.ORX_CONFIG.MAX_DAILY_BOOSTS}]`;
+
+  if (btnEl) {
+    btnEl.classList.remove('btn-mining-active', 'btn-mining-claim');
+    if (status === 'mining') {
+      btnEl.textContent = window.t('mining_active');
+      btnEl.classList.add('btn-mining-active');
+    } else if (status === 'claim') {
+      btnEl.textContent = window.t('claim_mining');
+      btnEl.classList.add('btn-mining-claim');
     } else {
-      timerEl.textContent = "08:00:00";
+      btnEl.textContent = window.t('start_mining');
     }
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  renderDailyGrid();
-  initEnergyCanvas();
-  updateMiningUI();
-  let syncCounter = 0;
-  setInterval(() => {
-    if (Date.now() < userState.miningEnd) {
-      userState.balance += getEffectiveRate() / 3600;
-      syncCounter += 1;
-      if (syncCounter >= 15) {
-        syncCounter = 0;
-        if (typeof syncUserToSupabase === "function") syncUserToSupabase(false);
-      }
-    }
-    updateMiningUI();
-  }, 1000);
-});
+window.handleMiningAction = async function () {
+  const u = window.ORX_STATE.user;
+  if (!u) return;
+  if (window.ORX_STATE.networkMined >= window.ORX_CONFIG.MINING_POOL_CAP) {
+    showToast('Network Mining Cap (69.3M $ORX) Reached');
+    return;
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const end = Number(u.mining_end || 0);
+
+  if (end > now) return;
+
+  if (end > 0 && end <= now) {
+    const earned = (window.ORX_CONFIG.SESSION_SECONDS / 3600) * getEffectiveRate();
+    const newBal = Number(u.balance || 0) + earned;
+    const updated = await window.ORX_DB.updateUser(u.tg_id, {
+      balance: newBal,
+      mining_end: 0,
+      notified: false
+    });
+    if (updated) window.ORX_STATE.user = updated;
+    await window.ORX_DB.logAction(u.tg_id, 'mining_claim', earned);
+    if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
+    showToast(`+${earned.toFixed(6)} $ORX`);
+  } else {
+    const nextEnd = now + window.ORX_CONFIG.SESSION_SECONDS;
+    const updated = await window.ORX_DB.updateUser(u.tg_id, {
+      mining_end: nextEnd,
+      notified: false
+    });
+    if (updated) window.ORX_STATE.user = updated;
+    await window.ORX_DB.logAction(u.tg_id, 'mining_start', 0);
+  }
+  updateHomeUI();
+  if (typeof window.renderDynamicViews === 'function') window.renderDynamicViews();
+};
+const DAILY_REWARDS = [0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.060];
+
+function runAdsGram(onReward) {
+  if (window.Adsgram && typeof window.Adsgram.init === 'function') {
+    try {
+      const AdController = window.Adsgram.init({ blockId: window.ORX_CONFIG.ADSGRAM_BLOCK_ID });
+      AdController.show().then(() => onReward()).catch(() => onReward());
+      return;
+    } catch (e) {}
+  }
+  onReward();
+}
+
+window.triggerSpeedBoost = function () {
+  const u = window.ORX_STATE.user;
+  if (!u) return;
+  const now = Math.floor(Date.now() / 1000);
+  let count = Number(u.boost_count || 0);
+  let reset = Number(u.boost_reset || 0);
+
+  if (now > reset) {
+    count = 0;
+    reset = now + 86400;
+  }
+  if (count >= window.ORX_CONFIG.MAX_DAILY_BOOSTS) {
+    showToast(window.t('boost_maxed'));
+    return;
+  }
+
+  runAdsGram(async () => {
+    const nextCount = count + 1;
+    const updated = await window.ORX_DB.updateUser(u.tg_id, {
+      boost_count: nextCount,
+      boost_reset: reset
+    });
+    if (updated) window.ORX_STATE.user = updated;
+    await window.ORX_DB.logAction(u.tg_id, 'speed_boost', nextCount);
+    if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
+    showToast(window.t('boost_applied'));
+    updateHomeUI();
+  });
+};
+
+window.claimDailyReward = async function () {
+  const u = window.ORX_STATE.user;
+  if (!u) return;
+  const now = Math.floor(Date.now() / 1000);
+  const last = Number(u.last_claim || 0);
+  if (now - last < 86400) return;
+
+  const streak = (Number(u.daily_streak || 0) % 7) + 1;
+  const reward = DAILY_REWARDS[streak - 1] || 0.005;
+  const newBal = Number(u.balance || 0) + reward;
+
+  const updated = await window.ORX_DB.updateUser(u.tg_id, {
+    balance: newBal,
+    daily_streak: streak,
+    last_claim: now
+  });
+  if (updated) window.ORX_STATE.user = updated;
+  await window.ORX_DB.logAction(u.tg_id, 'daily_claim_d' + streak, reward);
+  if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
+  showToast(`+${reward.toFixed(3)} $ORX`);
+  updateHomeUI();
+  window.renderEarnView();
+};
+
+window.triggerWatchEarn = function () {
+  const u = window.ORX_STATE.user;
+  if (!u) return;
+  const now = Math.floor(Date.now() / 1000);
+  if (now < Number(u.ad_reward_reset || 0)) return;
+
+  runAdsGram(async () => {
+    const reward = window.ORX_CONFIG.WATCH_AD_REWARD;
+    const newBal = Number(u.balance || 0) + reward;
+    const nextReset = now + window.ORX_CONFIG.WATCH_AD_COOLDOWN;
+    const updated = await window.ORX_DB.updateUser(u.tg_id, {
+      balance: newBal,
+      ad_reward_reset: nextReset
+    });
+    if (updated) window.ORX_STATE.user = updated;
+    await window.ORX_DB.logAction(u.tg_id, 'watch_earn_ad', reward);
+    if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
+    showToast(`+${reward.toFixed(3)} $ORX`);
+    updateHomeUI();
+    window.renderEarnView();
+  });
+};
+
+window.renderEarnView = function () {
+  const u = window.ORX_STATE.user || {};
+  const grid = document.getElementById('dailyDaysGrid');
+  const claimBtn = document.getElementById('dailyClaimBtn');
+  const streakEl = document.getElementById('dailyStreakText');
+  const watchBtn = document.getElementById('watchEarnBtn');
+  const now = Math.floor(Date.now() / 1000);
+  const canClaim = (now - Number(u.last_claim || 0)) >= 86400;
+  const currentDay = (Number(u.daily_streak || 0) % 7) + 1;
+
+  if (streakEl) {
+    streakEl.textContent = `${u.daily_streak || 0} ${window.t('streak_days')}`;
+  }
+  if (grid) {
+    grid.innerHTML = DAILY_REWARDS.map((val, idx) => {
+      const d = idx + 1;
+      const active = d === currentDay && canClaim ? 'is-active' : '';
+      const done = d < currentDay || (!canClaim && d <= currentDay) ? 'is-done' : '';
+      const badge = d === 7 ? '🎁 ' + val.toFixed(3) : val.toFixed(3);
+      return `<div class="day-cell ${active} ${done}">
+        <span class="day-num">${window.t('day_short')}${d}</span>
+        <img src="logo.png.jpg" alt="ORX" class="day-orx-icon">
+        <span class="day-val">${badge}</span>
+      </div>`;
+    }).join('');
+  }
+  if (claimBtn) {
+    claimBtn.disabled = !canClaim;
+    claimBtn.textContent = canClaim ? window.t('claim_btn') : window.t('claimed_btn');
+  }
+  if (watchBtn) {
+    const wait = Number(u.ad_reward_reset || 0) - now;
+    watchBtn.disabled = wait > 0;
+    watchBtn.textContent = wait > 0 ? formatHMS(wait) : window.t('watch_btn');
+  }
+};
