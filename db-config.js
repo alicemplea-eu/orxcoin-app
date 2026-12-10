@@ -1,14 +1,16 @@
 const SUPABASE_URL = "https://" + "ijsempvvoalvngmutjzf" + ".supabase.co";
 const SUPABASE_KEY = "sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ";
+const COMMUNITY_MINING_CAP = 69300000;
 const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let globalSupplyExhausted = false;
 
-async function dbRequest(endpoint, method = "GET", body = null) {
-  const headers = {
+async function dbRequest(endpoint, method = "GET", body = null, extraHeaders = {}) {
+  const headers = Object.assign({
     "apikey": SUPABASE_KEY,
     "Authorization": "Bearer " + SUPABASE_KEY,
     "Content-Type": "application/json",
     "Prefer": "return=representation"
-  };
+  }, extraHeaders);
   const options = { method, headers };
   if (body) options.body = JSON.stringify(body);
   try {
@@ -32,7 +34,30 @@ function getTgUser() {
     ? window.Telegram.WebApp.initDataUnsafe.user : null;
 }
 
+async function checkGlobalSupplyAndMiners() {
+  const allRows = await dbRequest("users?select=balance");
+  if (!Array.isArray(allRows)) return;
+  const totalUsers = allRows.length;
+  let totalDistributed = 0;
+  for (let i = 0; i < allRows.length; i++) {
+    totalDistributed += Number(allRows[i].balance || 0);
+  }
+  if (typeof userState !== "undefined") {
+    userState.activeMiners = Math.max(1, totalUsers);
+  }
+  if (totalDistributed >= COMMUNITY_MINING_CAP) {
+    globalSupplyExhausted = true;
+    const btnEl = document.getElementById("btn-mine-action");
+    if (btnEl) {
+      btnEl.textContent = "SUPPLY COMPLETED (69.3M)";
+      btnEl.disabled = true;
+    }
+  }
+  if (typeof updateMiningUI === "function") updateMiningUI();
+}
+
 async function loadServerUserState() {
+  await checkGlobalSupplyAndMiners();
   const user = getTgUser();
   if (!user) return;
   const tgId = Number(user.id);
@@ -41,7 +66,7 @@ async function loadServerUserState() {
     const u = rows[0];
     if (typeof userState !== "undefined") {
       userState.balance = Number(u.balance || 0);
-      userState.miningEnd = u.mining_end ? new Date(u.mining_end).getTime() : 0;
+      userState.miningEnd = globalSupplyExhausted ? 0 : (u.mining_end ? new Date(u.mining_end).getTime() : 0);
       if (typeof updateMiningUI === "function") updateMiningUI();
     }
     if (typeof isAccountVerified !== "undefined") {
@@ -62,6 +87,7 @@ async function loadServerUserState() {
 }
 
 async function syncUserToSupabase(resetNotify = false) {
+  if (globalSupplyExhausted) return;
   const user = getTgUser();
   if (!user || typeof userState === "undefined") return;
   const tgId = Number(user.id);
