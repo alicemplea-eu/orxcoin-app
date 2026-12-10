@@ -1,5 +1,5 @@
 const ORX_CONFIG = {
-  APP_VERSION: 'v4.1',
+  APP_VERSION: 'v4.2',
   SUPABASE_URL: 'https://ijsempvvoalvngmutjzf.supabase.co',
   SUPABASE_KEY: 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ',
   EDGE_NOTIFY_URL: 'https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker',
