@@ -58,6 +58,12 @@ window.verifyAccountTON = async function () {
     const updated = await window.ORX_DB.updateUser(u.tg_id, { is_verified: true });
     if (updated) window.ORX_STATE.user = updated;
     await window.ORX_DB.logAction(u.tg_id, 'sovereign_verify', 0.05);
+    if (u.referred_by) {
+      window.ORX_DB.sendPushNotify(u.referred_by, 'referral_verified', {
+        referral_id: u.tg_id,
+        referral_name: u.nickname || u.username
+      });
+    }
     if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
     window.renderDynamicViews();
   } catch (e) {}
@@ -65,10 +71,12 @@ window.verifyAccountTON = async function () {
 
 window.selectPresetAvatar = function (url) {
   const preview = document.getElementById('profileAvatarPreview');
+  const topAvatar = document.getElementById('topAvatarImg');
   if (preview) {
     preview.src = url;
     preview.dataset.selectedUrl = url;
   }
+  if (topAvatar) topAvatar.src = url;
 };
 
 window.handleAvatarUpload = function (input) {
@@ -98,9 +106,13 @@ window.saveCustomProfile = async function () {
   const preview = document.getElementById('profileAvatarPreview');
   const nickname = nickInput ? nickInput.value.trim().slice(0, 24) : '';
   const avatarUrl = preview && preview.dataset.selectedUrl ? preview.dataset.selectedUrl : u.avatar_url;
+  const finalNick = nickname || u.nickname || u.username;
+
+  window.ORX_STATE.user = Object.assign({}, u, { nickname: finalNick, avatar_url: avatarUrl || null });
+  window.renderDynamicViews();
 
   const updated = await window.ORX_DB.updateUser(u.tg_id, {
-    nickname: nickname || u.nickname || u.username,
+    nickname: finalNick,
     avatar_url: avatarUrl || null
   });
   if (updated) window.ORX_STATE.user = updated;
