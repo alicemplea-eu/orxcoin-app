@@ -23,9 +23,13 @@ function initTonConnect() {
             return;
           }
         }
-        const updated = await window.ORX_DB.updateUser(u.tg_id, { wallet_address: addr });
-        if (updated) window.ORX_STATE.user = updated;
-        window.renderDynamicViews();
+        const res = await window.ORX_DB.updateUser(u.tg_id, { wallet_address: addr });
+        if (res && res.ok) {
+          window.ORX_STATE.user = res.data;
+          window.renderDynamicViews();
+        } else {
+          showToast('Server sync failed. Wallet not saved.');
+        }
       });
     } catch (e) {}
   }
@@ -55,8 +59,12 @@ window.verifyAccountTON = async function () {
       }]
     };
     await tonConnectUI.sendTransaction(tx);
-    const updated = await window.ORX_DB.updateUser(u.tg_id, { is_verified: true });
-    if (updated) window.ORX_STATE.user = updated;
+    const res = await window.ORX_DB.updateUser(u.tg_id, { is_verified: true });
+    if (!res || !res.ok) {
+      showToast('Server sync failed. Please contact support.');
+      return;
+    }
+    window.ORX_STATE.user = res.data;
     await window.ORX_DB.logAction(u.tg_id, 'sovereign_verify', 0.05);
     if (u.referred_by) {
       window.ORX_DB.sendPushNotify(u.referred_by, 'referral_verified', {
@@ -98,7 +106,6 @@ window.handleAvatarUpload = function (input) {
   };
   reader.readAsDataURL(file);
 };
-
 window.saveCustomProfile = async function () {
   const u = window.ORX_STATE.user;
   if (!u) return;
@@ -108,18 +115,21 @@ window.saveCustomProfile = async function () {
   const avatarUrl = preview && preview.dataset.selectedUrl ? preview.dataset.selectedUrl : u.avatar_url;
   const finalNick = nickname || u.nickname || u.username;
 
-  window.ORX_STATE.user = Object.assign({}, u, { nickname: finalNick, avatar_url: avatarUrl || null });
-  window.renderDynamicViews();
-
-  const updated = await window.ORX_DB.updateUser(u.tg_id, {
+  const res = await window.ORX_DB.updateUser(u.tg_id, {
     nickname: finalNick,
     avatar_url: avatarUrl || null
   });
-  if (updated) window.ORX_STATE.user = updated;
+  if (!res || !res.ok) {
+    showToast('Server sync failed. Profile not saved.');
+    return;
+  }
+  window.ORX_STATE.user = res.data;
+  if (preview) delete preview.dataset.selectedUrl;
   if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
   showToast(window.t('profile_saved'));
   window.renderDynamicViews();
 };
+
 window.getInviteUrl = function () {
   const u = window.ORX_STATE.user;
   const id = u && u.tg_id ? u.tg_id : '0';
@@ -237,6 +247,17 @@ window.renderDynamicViews = function () {
   if (typeof window.renderEarnView === 'function') window.renderEarnView();
 };
 
+window.chooseFirstLanguage = function (code) {
+  if (typeof window.setLanguage === 'function') {
+    window.setLanguage(code);
+  }
+  try {
+    localStorage.setItem('orx_lang_chosen', '1');
+  } catch (e) {}
+  const modal = document.getElementById('firstLangModal');
+  if (modal) modal.classList.remove('open');
+};
+
 (async function bootstrapORX() {
   const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || null;
   const stats = await window.ORX_DB.getNetworkStats();
@@ -249,4 +270,11 @@ window.renderDynamicViews = function () {
   window.renderDynamicViews();
   updateHomeUI();
   setInterval(updateHomeUI, 1000);
+
+  try {
+    if (!localStorage.getItem('orx_lang_chosen')) {
+      const flModal = document.getElementById('firstLangModal');
+      if (flModal) flModal.classList.add('open');
+    }
+  } catch (e) {}
 })();
