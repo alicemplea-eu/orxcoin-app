@@ -38,7 +38,7 @@ body {
   inset: 0;
   z-index: 9999;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   overflow: hidden;
   background: #05070C;
@@ -76,15 +76,16 @@ body {
 .gate-enter-btn {
   position: relative;
   z-index: 2;
-  padding: 16px 40px;
+  margin-bottom: 42px;
+  padding: 13px 32px;
   border-radius: 999px;
   border: 1px solid var(--gold-light);
   background: linear-gradient(135deg, #B8860B 0%, #E6C252 50%, #996515 100%);
   color: #07090F;
   font-weight: 800;
-  font-size: 16px;
-  letter-spacing: 0.6px;
-  box-shadow: 0 0 32px rgba(212, 175, 55, 0.6);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 28px rgba(212, 175, 55, 0.65);
   cursor: pointer;
   transition: transform 0.2s ease, opacity 0.3s ease;
 }
