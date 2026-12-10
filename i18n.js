@@ -1,166 +1,191 @@
-const I18N_DATA = {
+const ORX_I18N = {
   ar: {
-    enter_realm: "دخول المملكة",
-    level_label: "مستوى",
-    current_level: "مستواك الحالي",
-    start_mining: "ابدأ التعدين",
-    mining_active: "التعدين نشط",
-    ad_boost: "تعزيز السرعة",
-    earn_title: "المهام والمكافآت",
-    daily_reward: "المكافأة اليومية",
-    day_streak: "يوم متتالي",
-    left_today: "متبقي اليوم",
-    collect_reward: "جمع المكافأة",
-    watch_short_ad: "شاهد إعلاناً قصيراً",
-    every_6h: "كل 6 ساعات",
-    watch_btn: "مشاهدة",
-    invite_headline: "ادعُ أصدقاءك واربح حتى 15% من تعدينهم",
-    friends_word: "أصدقاء",
-    verified_word: "موثق",
-    invite_friend_btn: "دعوة صديق",
-    amb_sub: "اربح أكثر مع شبكتك",
-    friends_with_wallet: "أصدقاء بمحفظة موثقة",
-    not_joined: "قيد التقدم",
-    pyramid_title: "خريطة الإحالات بالتسلسل المثلثي الهرمي",
-    pyr_you: "أنت (القمة)",
-    pyr_lvl1: "المستوى 1 (مباشر)",
-    pyr_lvl2: "المستوى 2 (غير مباشر)",
-    pyramid_explanation: "تُحتسب لك 10% من تعدين أصدقائك المباشرين و5% من أصدقاء أصدقائك في رصيدك المعلق، وتُحرر تلقائياً لرصيدك القابل للسحب فور توثيق حسابك.",
-    pending_rewards: "المكافآت المعلقة:",
-    wallet_title: "المحفظة والبروتوكول",
-    verify_account_title: "توثيق الحساب السيادي",
-    verify_desc: "التوثيق لمرة واحدة (0.05 TON) يحمي رصيدك من الحرق قبل الإدراج ويُحرر مكافآت الإحالة.",
-    verify_now_btn: "توثيق الآن (0.05 TON)",
-    whitepaper_btn: "الورقة البيضاء",
-    roadmap_btn: "خارطة الطريق",
-    tokenomics_btn: "البروتوكول والاقتصاد",
-    legal_title: "⚖️ إخلاء المسؤولية والحماية القانونية",
-    legal_text: "عملة ORXcoin ($ORX) هي رمز رقمي مجتمعي مبني على شبكة TON. لا يمثل التطبيق استثماراً مالياً أو وعداً بعائد ثابت، وتُحدد قيمة العملة حصرياً عبر العرض والطلب في السوق الحر. الأرصدة غير الموثقة تخضع للحرق التلقائي قبل الإدراج.",
-    nav_home: "الرئيسية",
-    nav_friends: "الأصدقاء",
-    nav_wallet: "المحفظة",
-    nav_earn: "المهام",
-    nav_profile: "الملف الشخصي",
-    leaderboard_title: "🏆 لوحة التصنيف الملكية"
+    dir: 'rtl', name: 'العربية',
+    enter_kingdom: 'دخول المملكة',
+    nav_home: 'الرئيسية', nav_earn: 'المهام', nav_friends: 'الأصدقاء', nav_wallet: 'المحفظة', nav_profile: 'حسابي',
+    current_level: 'المستوى الحالي', level_label: 'المستوى',
+    start_mining: 'ابدأ التعدين', mining_active: 'التعدين نشط الآن', claim_mining: 'اجمع الرصيد المُعدّن',
+    speed_boost: 'تعزيز السرعة (+1.5%)', boost_maxed: 'تم استهلاك التعزيز اليومي',
+    boost_applied: 'تمت زيادة سرعة التعدين بنسبة +1.5%',
+    daily_reward: 'المكافأة اليومية', day_short: 'يوم', streak_days: 'أيام متتالية',
+    claim_btn: 'جمع المكافأة', claimed_btn: 'تم الجمع اليوم',
+    watch_earn: 'شاهد إعلاناً واربح', watch_desc: 'احصل على +0.010 $ORX كل 6 ساعات', watch_btn: 'مشاهدة الآن',
+    invite_title: 'شبكة السفراء والإحالات', invite_sub: 'ادعُ أصدقاءك وابنِ إمبراطوريتك في ORXcoin',
+    share_link: 'مشاركة رابط الدعوة', copy_link: 'نسخ رابط الدعوة', link_copied: 'تم نسخ رابط الدعوة بنجاح',
+    ambassador_prog: 'برنامج السفراء الملكي', up_to: 'حتى', next_tier: 'المستوى التالي', view_tiers: 'عرض المستويات',
+    tier_base: 'الأساسي', tier_bronze: 'برونزي', tier_silver: 'فضي', tier_gold: 'ذهبي',
+    friends_req: 'صديق موثق',
+    ref_map_title: 'هيكلية الإحالات الهرمية', you_top: 'أنت (القمة)',
+    lvl1_direct: 'المستوى الأول (مباشر 10%)', lvl2_indirect: 'المستوى الثاني (غير مباشر 5%)',
+    ref_note: 'تُضاف مكافآت الإحالة كرصيد معلق وتُحرر فوراً إلى رصيدك القابل للسحب عند إتمام الصديق للتوثيق السيادي (0.05 TON).',
+    wallet_title: 'محفظة TON والتوثيق السيادي', connect_wallet: 'ربط محفظة TON', wallet_connected: 'المحفظة مرتبطة',
+    verify_title: 'التوثيق السيادي وحماية الشبكة',
+    verify_desc: 'محفظة واحدة = حساب واحد. رسوم التوثيق الرمزية (0.05 TON) تمنع الحسابات الوهمية وتحفظ قيمة العملة؛ جميع الأرصدة غير الموثقة تُحرق تلقائياً قبل الإدراج.',
+    verify_btn: 'توثيق الحساب (0.05 TON)', verified_badge: 'حساب موثق سيادياً', unverified_badge: 'غير موثق',
+    doc_whitepaper: 'الورقة البيضاء', doc_roadmap: 'خارطة الطريق', doc_tokenomics: 'البروتوكول والاقتصاد', doc_fairplay: 'ميثاق اللعب العادل',
+    disclaimer_title: 'إخلاء المسؤولية والامتثال القانوني',
+    disclaimer_text: 'ORXcoin ($ORX) هي عملة منفعة مجتمعية على شبكة TON. هذا التطبيق لا يمثل استثماراً مالياً ولا يضمن أي عوائد مالية ثابتة؛ تتحدد القيمة السوقية بناءً على العرض والطلب ونجاح مفاوضات الإدراج.',
+    profile_title: 'الهوية السيادية للمعدّن', nickname_label: 'الاسم المستعار', nickname_placeholder: 'أدخل اسمك المستعار...',
+    avatar_label: 'الصورة الشخصية أو الأفاتار الملكي', upload_avatar: 'رفع صورة', save_profile: 'حفظ التعديلات',
+    profile_saved: 'تم حفظ بيانات الملف الشخصي بنجاح',
+    stat_balance: 'الرصيد الكلي', stat_referrals: 'الإحالات', stat_status: 'حالة الحساب',
+    wallet_status: 'حالة المحفظة', not_connected: 'غير مرتبطة', leaderboard_title: 'لوحة التصنيف الملكية', loading: 'جارٍ التحميل...'
   },
   en: {
-    enter_realm: "Enter Realm",
-    level_label: "Level",
-    current_level: "Your Current Level",
-    start_mining: "START MINING",
-    mining_active: "MINING ACTIVE",
-    ad_boost: "Speed Boost",
-    earn_title: "Tasks & Rewards",
-    daily_reward: "DAILY REWARD",
-    day_streak: "day streak",
-    left_today: "left today",
-    collect_reward: "Collect Reward",
-    watch_short_ad: "WATCH A SHORT AD",
-    every_6h: "every 6h",
-    watch_btn: "Watch",
-    invite_headline: "Invite friends, earn up to 15% of their mining",
-    friends_word: "friends",
-    verified_word: "verified",
-    invite_friend_btn: "Invite a friend",
-    amb_sub: "Earn more with your network",
-    friends_with_wallet: "Friends with verified wallet",
-    not_joined: "In Progress",
-    pyramid_title: "Triangular Pyramidal Referral Map",
-    pyr_you: "You (Apex)",
-    pyr_lvl1: "Level 1 (Direct)",
-    pyr_lvl2: "Level 2 (Indirect)",
-    pyramid_explanation: "You earn 10% from direct friends and 5% from their friends into your Pending balance, released automatically once you verify your account.",
-    pending_rewards: "Pending Rewards:",
-    wallet_title: "Wallet & Protocol",
-    verify_account_title: "Sovereign Account Verification",
-    verify_desc: "One-time verification (0.05 TON) protects your balance from pre-listing burn and unlocks referral rewards.",
-    verify_now_btn: "Verify Now (0.05 TON)",
-    whitepaper_btn: "Whitepaper",
-    roadmap_btn: "Roadmap",
-    tokenomics_btn: "Protocol & Tokenomics",
-    legal_title: "⚖️ Legal Disclaimer & Compliance",
-    legal_text: "ORXcoin ($ORX) is a community utility token on TON. This app does not represent a financial investment or guaranteed return; value is determined solely by open market supply and demand. Unverified balances are subject to pre-listing burn.",
-    nav_home: "Home",
-    nav_friends: "Friends",
-    nav_wallet: "Wallet",
-    nav_earn: "Earn",
-    nav_profile: "Profile",
-    leaderboard_title: "🏆 Royal Leaderboard"
+    dir: 'ltr', name: 'English',
+    enter_kingdom: 'Enter Kingdom',
+    nav_home: 'Home', nav_earn: 'Earn', nav_friends: 'Friends', nav_wallet: 'Wallet', nav_profile: 'Profile',
+    current_level: 'Your Current Level', level_label: 'Level',
+    start_mining: 'START MINING', mining_active: 'MINING ACTIVE', claim_mining: 'CLAIM MINED $ORX',
+    speed_boost: 'Speed Boost (+1.5%)', boost_maxed: 'Daily Boost Limit Reached',
+    boost_applied: 'Mining speed boosted by +1.5%',
+    daily_reward: 'Daily Check-In Reward', day_short: 'D', streak_days: 'Day Streak',
+    claim_btn: 'Claim Reward', claimed_btn: 'Claimed Today',
+    watch_earn: 'Watch & Earn', watch_desc: 'Earn +0.010 $ORX every 6 hours', watch_btn: 'Watch Ad',
+    invite_title: 'Ambassador & Referral Network', invite_sub: 'Invite friends and expand your ORXcoin network',
+    share_link: 'Share Invite Link', copy_link: 'Copy Invite Link', link_copied: 'Invite link copied to clipboard',
+    ambassador_prog: 'AMBASSADOR PROGRAM', up_to: 'up to', next_tier: 'Next tier', view_tiers: 'View Tiers',
+    tier_base: 'Standard', tier_bronze: 'Bronze', tier_silver: 'Silver', tier_gold: 'Gold',
+    friends_req: 'verified friends',
+    ref_map_title: 'Two-Tier Referral Structure', you_top: 'YOU (APEX)',
+    lvl1_direct: 'Level 1 (Direct 10%)', lvl2_indirect: 'Level 2 (Indirect 5%)',
+    ref_note: 'Referral rewards accrue as pending balance and unlock immediately once your invited friend completes Sovereign Verification (0.05 TON).',
+    wallet_title: 'TON Wallet & Verification', connect_wallet: 'Connect TON Wallet', wallet_connected: 'Wallet Connected',
+    verify_title: 'Sovereign Verification & Anti-Bot',
+    verify_desc: 'One Wallet = One Account. The 0.05 TON verification prevents Sybil bots and protects token value. Unverified balances are permanently burned before listing.',
+    verify_btn: 'Verify Account (0.05 TON)', verified_badge: 'SOVEREIGN VERIFIED', unverified_badge: 'UNVERIFIED',
+    doc_whitepaper: 'Whitepaper', doc_roadmap: 'Roadmap', doc_tokenomics: 'Protocol & Tokenomics', doc_fairplay: 'Fair Play Charter',
+    disclaimer_title: 'Legal Disclaimer & Compliance',
+    disclaimer_text: 'ORXcoin ($ORX) is a community utility token on TON. This app does not constitute financial advice or guaranteed returns; market value depends on supply, demand, and exchange listing negotiations.',
+    profile_title: 'Sovereign Miner Identity', nickname_label: 'Custom Nickname', nickname_placeholder: 'Enter your nickname...',
+    avatar_label: 'Profile Picture or Royal Avatar', upload_avatar: 'Upload Photo', save_profile: 'Save Profile',
+    profile_saved: 'Profile updated successfully',
+    stat_balance: 'Total Balance', stat_referrals: 'Referrals', stat_status: 'Account Status',
+    wallet_status: 'Wallet', not_connected: 'Not Connected', leaderboard_title: 'Royal Leaderboard', loading: 'Loading...'
   }
 };
-I18N_DATA.ru = {
-  enter_realm: "Войти в Королевство", level_label: "Уровень", current_level: "Ваш текущий уровень",
-  start_mining: "НАЧАТЬ МАЙНИНГ", mining_active: "МАЙНИНГ АКТИВЕН", ad_boost: "Ускорение",
-  earn_title: "Задания и награды", daily_reward: "ЕЖЕДНЕВНАЯ НАГРАДА", day_streak: "дней подряд",
-  left_today: "осталось сегодня", collect_reward: "Забрать награду", watch_short_ad: "СМОТРЕТЬ РЕКЛАМУ",
-  every_6h: "каждые 6ч", watch_btn: "Смотреть", invite_headline: "Приглашайте друзей, получайте до 15%",
-  friends_word: "друзей", verified_word: "подтв.", invite_friend_btn: "Пригласить друга",
-  amb_sub: "Зарабатывайте больше с сетью", friends_with_wallet: "Друзья с кошельком",
-  not_joined: "В процессе", pyramid_title: "Треугольная пирамидальная карта рефералов",
-  pyr_you: "Вы (Вершина)", pyr_lvl1: "Уровень 1 (Прямые)", pyr_lvl2: "Уровень 2 (Непрямые)",
-  pyramid_explanation: "Вы получаете 10% от прямых друзей и 5% от их друзей на баланс ожидания. Средства разблокируются после верификации.",
-  pending_rewards: "Ожидающие награды:", wallet_title: "Кошелек и Протокол",
-  verify_account_title: "Верификация аккаунта", verify_desc: "Разовая верификация (0.05 TON) защищает баланс от сжигания перед листингом.",
-  verify_now_btn: "Подтвердить (0.05 TON)", whitepaper_btn: "Белая книга", roadmap_btn: "Дорожная карта",
-  tokenomics_btn: "Протокол и Токеномика", legal_title: "⚖️ Отказ от ответственности",
-  legal_text: "ORXcoin ($ORX) — токен сообщества в сети TON. Приложение не является инвестицией; цена определяется рынком. Неподтвержденные балансы сжигаются.",
-  nav_home: "Главная", nav_friends: "Друзья", nav_wallet: "Кошелек", nav_earn: "Задания",
-  nav_profile: "Профиль", leaderboard_title: "🏆 Таблица лидеров"
+Object.assign(ORX_I18N, {
+  ru: {
+    dir: 'ltr', name: 'Русский',
+    enter_kingdom: 'Войти в Королевство',
+    nav_home: 'Главная', nav_earn: 'Задания', nav_friends: 'Друзья', nav_wallet: 'Кошелёк', nav_profile: 'Профиль',
+    current_level: 'Текущий уровень', level_label: 'Уровень',
+    start_mining: 'НАЧАТЬ МАЙНИНГ', mining_active: 'МАЙНИНГ АКТИВЕН', claim_mining: 'ЗАБРАТЬ $ORX',
+    speed_boost: 'Ускорение (+1.5%)', boost_maxed: 'Лимит ускорений исчерпан',
+    boost_applied: 'Скорость увеличена на +1.5%',
+    daily_reward: 'Ежедневная награда', day_short: 'Д', streak_days: 'Дней подряд',
+    claim_btn: 'Забрать', claimed_btn: 'Получено',
+    watch_earn: 'Смотри и зарабатывай', watch_desc: '+0.010 $ORX каждые 6 часов', watch_btn: 'Смотреть',
+    invite_title: 'Партнёрская сеть', invite_sub: 'Приглашайте друзей в ORXcoin',
+    share_link: 'Поделиться ссылкой', copy_link: 'Скопировать ссылку', link_copied: 'Ссылка скопирована',
+    ambassador_prog: 'ПРОГРАММА АМБАССАДОРОВ', up_to: 'до', next_tier: 'Следующий уровень', view_tiers: 'Уровни',
+    tier_base: 'Базовый', tier_bronze: 'Бронза', tier_silver: 'Серебро', tier_gold: 'Золото',
+    friends_req: 'друзей',
+    ref_map_title: 'Структура рефералов', you_top: 'ВЫ (ВЕРШИНА)',
+    lvl1_direct: 'Уровень 1 (Прямой 10%)', lvl2_indirect: 'Уровень 2 (Непрямой 5%)',
+    ref_note: 'Награды разблокируются после прохождения другом верификации (0.05 TON).',
+    wallet_title: 'Кошелёк TON и верификация', connect_wallet: 'Подключить кошелёк', wallet_connected: 'Кошелёк подключён',
+    verify_title: 'Суверенная верификация',
+    verify_desc: 'Один кошелёк = один аккаунт. Верификация 0.05 TON защищает от ботов. Неверифицированные балансы сжигаются перед листингом.',
+    verify_btn: 'Верифицировать (0.05 TON)', verified_badge: 'ВЕРИФИЦИРОВАН', unverified_badge: 'НЕ ВЕРИФИЦИРОВАН',
+    doc_whitepaper: 'Whitepaper', doc_roadmap: 'Дорожная карта', doc_tokenomics: 'Токеномика', doc_fairplay: 'Хартия честной игры',
+    disclaimer_title: 'Юридическое уведомление',
+    disclaimer_text: 'ORXcoin ($ORX) — токен сообщества в сети TON. Не является финансовой рекомендацией.',
+    profile_title: 'Профиль майнера', nickname_label: 'Псевдоним', nickname_placeholder: 'Введите псевдоним...',
+    avatar_label: 'Аватар профиля', upload_avatar: 'Загрузить фото', save_profile: 'Сохранить',
+    profile_saved: 'Профиль сохранён',
+    stat_balance: 'Баланс', stat_referrals: 'Рефералы', stat_status: 'Статус',
+    wallet_status: 'Кошелёк', not_connected: 'Не подключён', leaderboard_title: 'Таблица лидеров', loading: 'Загрузка...'
+  },
+  fa: {
+    dir: 'rtl', name: 'فارسی',
+    enter_kingdom: 'ورود به پادشاهی',
+    nav_home: 'خانه', nav_earn: 'مأموریت‌ها', nav_friends: 'دوستان', nav_wallet: 'کیف پول', nav_profile: 'پروفایل',
+    current_level: 'سطح فعلی شما', level_label: 'سطح',
+    start_mining: 'شروع استخراج', mining_active: 'استخراج فعال است', claim_mining: 'برداشت $ORX',
+    speed_boost: 'افزایش سرعت (+1.5%)', boost_maxed: 'سقف روزانه تکمیل شد',
+    boost_applied: 'سرعت استخراج +1.5% افزایش یافت',
+    daily_reward: 'پاداش روزانه', day_short: 'روز', streak_days: 'روز متوالی',
+    claim_btn: 'دریافت پاداش', claimed_btn: 'دریافت شد',
+    watch_earn: 'تماشا و کسب درآمد', watch_desc: '+0.010 $ORX هر ۶ ساعت', watch_btn: 'تماشای تبلیغ',
+    invite_title: 'شبکه سفیران و دعوت', invite_sub: 'دوستان خود را دعوت کنید و پاداش بگیرید',
+    share_link: 'اشتراک‌گذاری لینک دعوت', copy_link: 'کپی کردن لینک دعوت', link_copied: 'لینک دعوت کپی شد',
+    ambassador_prog: 'برنامه سفیران سلطنتی', up_to: 'تا', next_tier: 'سطح بعدی', view_tiers: 'مشاهده سطوح',
+    tier_base: 'پایه', tier_bronze: 'برنزی', tier_silver: 'نقره‌ای', tier_gold: 'طلایی',
+    friends_req: 'دوست تایید شده',
+    ref_map_title: 'ساختار هرمی زیرمجموعه', you_top: 'شما (رأس)',
+    lvl1_direct: 'سطح اول (مستقیم 10%)', lvl2_indirect: 'سطح دوم (غیرمستقیم 5%)',
+    ref_note: 'پاداش‌ها پس از تکمیل تایید هویت دوست شما (0.05 TON) آزاد می‌شوند.',
+    wallet_title: 'کیف پول TON و تایید هویت', connect_wallet: 'اتصال کیف پول TON', wallet_connected: 'کیف پول متصل است',
+    verify_title: 'تایید حاکمیتی و ضد ربات',
+    verify_desc: 'یک کیف پول = یک حساب. هزینه 0.05 TON از ربات‌ها جلوگیری می‌کند. موجودی‌های تایید نشده پیش از لیست شدن سوزانده می‌شوند.',
+    verify_btn: 'تایید حساب (0.05 TON)', verified_badge: 'تایید شده', unverified_badge: 'تایید نشده',
+    doc_whitepaper: 'وایت‌پیپر', doc_roadmap: 'نقشه راه', doc_tokenomics: 'پروتکل و توکنومیک', doc_fairplay: 'منشور بازی جوانمردانه',
+    disclaimer_title: 'سلب مسئولیت قانونی',
+    disclaimer_text: 'ORXcoin ($ORX) یک توکن کاربردی در شبکه TON است و توصیه سرمایه‌گذاری مالی محسوب نمی‌شود.',
+    profile_title: 'هویت استخراج‌کننده', nickname_label: 'نام مستعار', nickname_placeholder: 'نام مستعار خود را وارد کنید...',
+    avatar_label: 'تصویر پروفایل یا آواتار', upload_avatar: 'آپلود تصویر', save_profile: 'ذخیره تغییرات',
+    profile_saved: 'پروفایل با موفقیت ذخیره شد',
+    stat_balance: 'موجودی کل', stat_referrals: 'دعوت‌ها', stat_status: 'وضعیت حساب',
+    wallet_status: 'کیف پول', not_connected: 'متصل نیست', leaderboard_title: 'جدول برترین‌ها', loading: 'در حال بارگذاری...'
+  },
+  tr: {
+    dir: 'ltr', name: 'Türkçe',
+    enter_kingdom: 'Krallığa Gir',
+    nav_home: 'Ana Sayfa', nav_earn: 'Görevler', nav_friends: 'Arkadaşlar', nav_wallet: 'Cüzdan', nav_profile: 'Profil',
+    current_level: 'Mevcut Seviyeniz', level_label: 'Seviye',
+    start_mining: 'MADENCİLİĞİ BAŞLAT', mining_active: 'MADENCİLİK AKTİF', claim_mining: '$ORX TOPLA',
+    speed_boost: 'Hız Artışı (+1.5%)', boost_maxed: 'Günlük Limit Doldu',
+    boost_applied: 'Madencilik hızı +1.5% artırıldı',
+    daily_reward: 'Günlük Ödül', day_short: 'G', streak_days: 'Gün Seri',
+    claim_btn: 'Ödülü Al', claimed_btn: 'Alındı',
+    watch_earn: 'İzle ve Kazan', watch_desc: 'Her 6 saatte +0.010 $ORX', watch_btn: 'Reklam İzle',
+    invite_title: 'Elçi ve Davet Ağı', invite_sub: 'Arkadaşlarını davet et ve kazan',
+    share_link: 'Davet Bağlantısını Paylaş', copy_link: 'Davet Bağlantısını Kopyala', link_copied: 'Bağlantı kopyalandı',
+    ambassador_prog: 'ELÇİ PROGRAMI', up_to: 'kadar', next_tier: 'Sonraki seviye', view_tiers: 'Seviyeler',
+    tier_base: 'Standart', tier_bronze: 'Bronz', tier_silver: 'Gümüş', tier_gold: 'Altın',
+    friends_req: 'doğrulanmış arkadaş',
+    ref_map_title: 'İki Kademeli Davet Yapısı', you_top: 'SİZ (ZİRVE)',
+    lvl1_direct: '1. Seviye (Doğrudan 10%)', lvl2_indirect: '2. Seviye (Dolaylı 5%)',
+    ref_note: 'Davet ödülleri arkadaşınız 0.05 TON doğrulamasını tamamladığında açılır.',
+    wallet_title: 'TON Cüzdan ve Doğrulama', connect_wallet: 'TON Cüzdan Bağla', wallet_connected: 'Cüzdan Bağlandı',
+    verify_title: 'Egemen Doğrulama',
+    verify_desc: 'Tek Cüzdan = Tek Hesap. 0.05 TON doğrulaması botları engeller. Doğrulanmamış bakiyeler listeleme öncesi yakılır.',
+    verify_btn: 'Hesabı Doğrula (0.05 TON)', verified_badge: 'DOĞRULANMIŞ', unverified_badge: 'DOĞRULANMAMIŞ',
+    doc_whitepaper: 'Whitepaper', doc_roadmap: 'Yol Haritası', doc_tokenomics: 'Protokol ve Tokenomi', doc_fairplay: 'Adil Oyun Tüzüğü',
+    disclaimer_title: 'Yasal Uyarı',
+    disclaimer_text: 'ORXcoin ($ORX) TON ağında topluluk odaklı bir tokendir. Yatırım tavsiyesi değildir.',
+    profile_title: 'Madenci Kimliği', nickname_label: 'Takma Ad', nickname_placeholder: 'Takma adınızı girin...',
+    avatar_label: 'Profil Fotoğrafı veya Avatar', upload_avatar: 'Fotoğraf Yükle', save_profile: 'Kaydet',
+    profile_saved: 'Profil güncellendi',
+    stat_balance: 'Toplam Bakiye', stat_referrals: 'Davetler', stat_status: 'Durum',
+    wallet_status: 'Cüzdan', not_connected: 'Bağlı Değil', leaderboard_title: 'Liderlik Tablosu', loading: 'Yükleniyor...'
+  }
+});
+
+window.ORX_I18N = ORX_I18N;
+window.ORX_LANG = 'en';
+
+window.t = function (key) {
+  const dict = window.ORX_I18N[window.ORX_LANG] || window.ORX_I18N.en;
+  return dict[key] || window.ORX_I18N.en[key] || key;
 };
-I18N_DATA.fr = {
-  enter_realm: "Entrer dans le Royaume", level_label: "Niveau", current_level: "Votre niveau actuel",
-  start_mining: "DÉMARRER LE MINAGE", mining_active: "MINAGE ACTIF", ad_boost: "Boost Vitesse",
-  earn_title: "Tâches et Récompenses", daily_reward: "RÉCOMPENSE QUOTIDIENNE", day_streak: "jours consécutifs",
-  left_today: "restant aujourd'hui", collect_reward: "Récupérer", watch_short_ad: "REGARDER UNE PUB",
-  every_6h: "toutes les 6h", watch_btn: "Voir", invite_headline: "Invitez des amis, gagnez jusqu'à 15%",
-  friends_word: "amis", verified_word: "vérifiés", invite_friend_btn: "Inviter un ami",
-  amb_sub: "Gagnez plus avec votre réseau", friends_with_wallet: "Amis avec portefeuille",
-  not_joined: "En cours", pyramid_title: "Carte de parrainage pyramidale triangulaire",
-  pyr_you: "Vous (Sommet)", pyr_lvl1: "Niveau 1 (Direct)", pyr_lvl2: "Niveau 2 (Indirect)",
-  pyramid_explanation: "Gagnez 10% sur vos amis directs et 5% sur leurs amis en solde en attente, débloqué dès la vérification.",
-  pending_rewards: "Récompenses en attente :", wallet_title: "Portefeuille et Protocole",
-  verify_account_title: "Vérification Souveraine", verify_desc: "La vérification unique (0.05 TON) protège votre solde contre la destruction avant le listing.",
-  verify_now_btn: "Vérifier (0.05 TON)", whitepaper_btn: "Livre Blanc", roadmap_btn: "Feuille de Route",
-  tokenomics_btn: "Protocole & Tokenomics", legal_title: "⚖️ Mentions Légales",
-  legal_text: "ORXcoin ($ORX) est un jeton communautaire sur TON. Ce n'est pas un investissement financier ; la valeur dépend du marché libre.",
-  nav_home: "Accueil", nav_friends: "Amis", nav_wallet: "Portefeuille", nav_earn: "Gagner",
-  nav_profile: "Profil", leaderboard_title: "🏆 Classement Royal"
-};
-I18N_DATA.es = {
-  enter_realm: "Entrar al Reino", level_label: "Nivel", current_level: "Tu nivel actual",
-  start_mining: "INICIAR MINERÍA", mining_active: "MINERÍA ACTIVA", ad_boost: "Impulso",
-  earn_title: "Tareas y Recompensas", daily_reward: "RECOMPENSA DIARIA", day_streak: "días seguidos",
-  left_today: "restante hoy", collect_reward: "Reclamar", watch_short_ad: "VER ANUNCIO CORTO",
-  every_6h: "cada 6h", watch_btn: "Ver", invite_headline: "Invita amigos, gana hasta 15% de su minería",
-  friends_word: "amigos", verified_word: "verificados", invite_friend_btn: "Invitar amigo",
-  amb_sub: "Gana más con tu red", friends_with_wallet: "Amigos con billetera",
-  not_joined: "En progreso", pyramid_title: "Mapa de referidos piramidal triangular",
-  pyr_you: "Tú (Cima)", pyr_lvl1: "Nivel 1 (Directo)", pyr_lvl2: "Nivel 2 (Indirecto)",
-  pyramid_explanation: "Ganas 10% de amigos directos y 5% de sus amigos en saldo pendiente, liberado al verificar tu cuenta.",
-  pending_rewards: "Recompensas pendientes:", wallet_title: "Billetera y Protocolo",
-  verify_account_title: "Verificación Soberana", verify_desc: "La verificación única (0.05 TON) protege tu saldo de la quema antes del listado.",
-  verify_now_btn: "Verificar (0.05 TON)", whitepaper_btn: "Libro Blanco", roadmap_btn: "Hoja de Ruta",
-  tokenomics_btn: "Protocolo y Tokenomics", legal_title: "⚖️ Aviso Legal",
-  legal_text: "ORXcoin ($ORX) es un token comunitario en TON. No representa una inversión financiera; el valor lo determina el mercado libre.",
-  nav_home: "Inicio", nav_friends: "Amigos", nav_wallet: "Billetera", nav_earn: "Ganar",
-  nav_profile: "Perfil", leaderboard_title: "🏆 Tabla de Clasificación"
-};
-let currentLang = localStorage.getItem("orx_lang") || "ar";
-function toggleLangMenu() {
-  document.getElementById("lang-menu-list").classList.toggle("hidden");
-}
-function setAppLanguage(lang) {
-  currentLang = I18N_DATA[lang] ? lang : "ar";
-  localStorage.setItem("orx_lang", currentLang);
-  document.documentElement.lang = currentLang;
-  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
-  const btn = document.getElementById("lang-current-btn");
-  if (btn) btn.textContent = currentLang.toUpperCase() + " ▾";
-  const menu = document.getElementById("lang-menu-list");
-  if (menu) menu.classList.add("hidden");
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.getAttribute("data-i18n");
-    if (I18N_DATA[currentLang][key]) el.textContent = I18N_DATA[currentLang][key];
+
+window.setLanguage = function (langCode) {
+  if (!window.ORX_I18N[langCode]) langCode = 'en';
+  window.ORX_LANG = langCode;
+  const dict = window.ORX_I18N[langCode];
+  document.documentElement.lang = langCode;
+  document.documentElement.dir = dict.dir || 'ltr';
+  const labelEl = document.getElementById('currentLangLabel');
+  if (labelEl) labelEl.textContent = langCode.toUpperCase();
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (k) el.textContent = window.t(k);
   });
-}
-document.addEventListener("DOMContentLoaded", () => setAppLanguage(currentLang));
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const k = el.getAttribute('data-i18n-placeholder');
+    if (k) el.placeholder = window.t(k);
+  });
+  if (typeof window.renderDynamicViews === 'function') window.renderDynamicViews();
+};
