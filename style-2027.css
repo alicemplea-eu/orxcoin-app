@@ -265,3 +265,58 @@
 
 .view-section { display: none; }
 .view-section.active { display: block; }
+
+.gate-version-tag {
+  position: relative;
+  z-index: 25;
+  margin-top: -28px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--gold-light);
+  background: rgba(7, 9, 15, 0.78);
+  border: 1px solid var(--border-gold);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.first-lang-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.first-lang-btn {
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border-gold);
+  background: rgba(212, 175, 55, 0.08);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.first-lang-btn:active {
+  background: rgba(212, 175, 55, 0.25);
+  transform: scale(0.97);
+}
+
+@media (max-height: 640px) {
+  .app-shell { padding-bottom: 82px; }
+  .level-card { padding: 7px 12px; margin-bottom: 6px; }
+  .balance-hero { margin: 4px 0 6px; }
+  .balance-amount { font-size: 26px; }
+  .rate-pill { margin-top: 3px; padding: 3px 10px; font-size: 11px; }
+  .mining-stage { height: 142px; border-radius: 16px; }
+  .coin-3d-overlay { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
+  .timer-readout { font-size: 18px; margin: 5px 0 5px; }
+  .primary-btn { padding: 10px 14px; font-size: 14px; }
+  .boost-btn { margin-top: 6px; padding: 9px 12px; font-size: 12px; }
+  .royal-dock { height: 58px; bottom: 8px; }
+  .dock-item { height: 50px; font-size: 10px; }
+}
