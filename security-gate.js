@@ -1,149 +1,108 @@
-/* ================================================================
-   ORXcoin ($ORX) - Sovereign Security Gate & Open Mining Freedom
-   ================================================================ */
-(function () {
-  const ORX_SEC = {
-    siteKey: "0x4AAAAAAA_ORX_TURNSTILE_KEY",
-    termsKey: "orx_sovereign_terms_v1",
-    fpKey: "orx_device_fp_hash"
-  };
+const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+let audioEnabled = true;
 
-  function generateDeviceFingerprint() {
-    try {
-      const existing = localStorage.getItem(ORX_SEC.fpKey);
-      if (existing && existing.length > 16) return existing;
-      const raw = [
-        navigator.userAgent || "ua",
-        navigator.language || "lang",
-        screen.width + "x" + screen.height,
-        screen.colorDepth || 24,
-        new Date().getTimezoneOffset(),
-        navigator.hardwareConcurrency || 4,
-        navigator.platform || "plat"
-      ].join("|");
-      let hash = 0;
-      for (let i = 0; i < raw.length; i++) {
-        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-        hash |= 0;
-      }
-      const fp = "ORXFP-" + Math.abs(hash).toString(16).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
-      localStorage.setItem(ORX_SEC.fpKey, fp);
-      return fp;
-    } catch (e) {
-      return "ORXFP-FALLBACK-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+function initTelegramSecurity() {
+  if (!tgApp) return;
+  tgApp.ready();
+  tgApp.expand();
+  if (typeof tgApp.enableClosingConfirmation === "function") {
+    tgApp.enableClosingConfirmation();
+  }
+  const user = tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+  if (user) {
+    const uName = user.username ? "@" + user.username : (user.first_name || "Miner");
+    const hName = document.getElementById("header-username");
+    const iName = document.getElementById("id-username");
+    const iNum = document.getElementById("id-tg-num");
+    if (hName) hName.textContent = uName;
+    if (iName) iName.textContent = uName;
+    if (iNum) iNum.textContent = user.id;
+    if (user.photo_url) {
+      const hAv = document.getElementById("header-avatar");
+      const iAv = document.getElementById("id-avatar");
+      if (hAv) hAv.src = user.photo_url;
+      if (iAv) iAv.src = user.photo_url;
     }
   }
+}
 
-  window.ORX_SECURITY = {
-    fingerprint: generateDeviceFingerprint(),
-    turnstilePassed: false,
-    termsAccepted: localStorage.getItem(ORX_SEC.termsKey) === "true",
+function getDeviceFingerprint() {
+  let fp = localStorage.getItem("orx_device_fp");
+  if (!fp) {
+    const raw = [navigator.userAgent, screen.width, screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone].join("|");
+    fp = btoa(unescape(encodeURIComponent(raw))).slice(0, 32);
+    localStorage.setItem("orx_device_fp", fp);
+  }
+  return fp;
+}
 
-    initGate: function () {
-      const gate = document.getElementById("orx-security-gate");
-      const statusText = document.getElementById("orx-gate-status");
-      if (!gate) return;
-
-      if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
+function openRoyalGate() {
+  const gate = document.getElementById("royal-gate-overlay");
+  if (!gate) return;
+  gate.classList.add("opened");
+  if (audioEnabled) {
+    const wAudio = document.getElementById("audio-welcome");
+    const bgmAudio = document.getElementById("audio-bgm");
+    if (wAudio) wAudio.play().catch(() => {});
+    setTimeout(() => {
+      if (bgmAudio && audioEnabled) {
+        bgmAudio.volume = 0.25;
+        bgmAudio.play().catch(() => {});
       }
+    }, 1800);
+  }
+  setTimeout(() => gate.classList.add("hidden"), 1300);
+}
 
-      if (statusText) {
-        statusText.textContent = "Verifying Quantum Connection...";
-      }
-
-      setTimeout(() => {
-        this.turnstilePassed = true;
-        if (statusText) {
-          statusText.textContent = "Connection Verified • Protected by Cloudflare";
-        }
-        setTimeout(() => {
-          if (this.termsAccepted) {
-            this.unlockApp();
-          } else {
-            this.showTermsPanel();
-          }
-        }, 650);
-      }, 1100);
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  const btn = document.getElementById("btn-sound");
+  const bgmAudio = document.getElementById("audio-bgm");
+  if (btn) btn.textContent = audioEnabled ? "🔊" : "🔇";
+  if (bgmAudio) {
+    if (audioEnabled) {
+      bgmAudio.volume = 0.25;
+      bgmAudio.play().catch(() => {});
+    } else {
+      bgmAudio.pause();
     }
-  };
-  window.ORX_SECURITY.showTermsPanel = function () {
-    const loaderBox = document.getElementById("orx-gate-loader");
-    const termsBox = document.getElementById("orx-gate-terms");
-    if (loaderBox) loaderBox.style.display = "none";
-    if (termsBox) termsBox.style.display = "flex";
-  };
+  }
+}
 
-  window.ORX_SECURITY.acceptTerms = async function () {
-    localStorage.setItem(ORX_SEC.termsKey, "true");
-    this.termsAccepted = true;
-    this.unlockApp();
-    await this.syncDeviceIntegrity();
-  };
+function playRewardSound() {
+  if (!audioEnabled) return;
+  const rAudio = document.getElementById("audio-reward");
+  if (rAudio) {
+    rAudio.currentTime = 0;
+    rAudio.play().catch(() => {});
+  }
+}
 
-  window.ORX_SECURITY.unlockApp = function () {
-    const gate = document.getElementById("orx-security-gate");
-    if (gate) {
-      gate.style.opacity = "0";
-      gate.style.pointerEvents = "none";
-      setTimeout(() => {
-        gate.style.display = "none";
-      }, 400);
-    }
-  };
+function switchTab(tabName) {
+  document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
+  const target = document.getElementById("tab-" + tabName);
+  const pill = document.querySelector('.nav-pill[data-tab="' + tabName + '"]');
+  if (target) target.classList.add("active");
+  if (pill) pill.classList.add("active");
+}
 
-  window.ORX_SECURITY.syncDeviceIntegrity = async function () {
-    try {
-      if (!window.supabaseClient || !window.currentUserId) return;
-      await window.supabaseClient
-        .from("users")
-        .update({
-          updated_at: new Date().toISOString()
-        })
-        .eq("telegram_id", window.currentUserId);
-    } catch (err) {
-      console.warn("Integrity sync skipped:", err);
-    }
-  };
-  window.ORX_SECURITY.validateUniqueWallet = async function (walletAddress, telegramId) {
-    if (!walletAddress || !window.supabaseClient) return { allowed: true };
-    try {
-      const { data, error } = await window.supabaseClient
-        .from("users")
-        .select("telegram_id")
-        .eq("wallet_address", walletAddress)
-        .neq("telegram_id", telegramId)
-        .limit(1);
+function openModal(modalId) {
+  const m = document.getElementById(modalId);
+  if (m) m.classList.remove("hidden");
+  if (modalId === "modal-leaderboard" && typeof loadLeaderboard === "function") {
+    loadLeaderboard();
+  }
+}
 
-      if (error) return { allowed: true };
-      if (data && data.length > 0) {
-        return {
-          allowed: false,
-          reason: "This TON wallet is already linked to another ORX citizen account."
-        };
-      }
-      return { allowed: true };
-    } catch (e) {
-      return { allowed: true };
-    }
-  };
+function closeModal(modalId) {
+  const m = document.getElementById(modalId);
+  if (m) m.classList.add("hidden");
+}
 
-  window.ORX_SECURITY.canStartMining = function () {
-    return { ok: true };
-  };
-
-  window.ORX_SECURITY.canWithdraw = function (isVerified) {
-    if (!isVerified) {
-      return {
-        ok: false,
-        message: "Account verification (0.05 TON) is required to unlock withdrawals and prevent balance burn."
-      };
-    }
-    return { ok: true };
-  };
-
-  document.addEventListener("DOMContentLoaded", function () {
-    window.ORX_SECURITY.initGate();
-  });
-})();
+document.addEventListener("DOMContentLoaded", () => {
+  initTelegramSecurity();
+  getDeviceFingerprint();
+  const enterBtn = document.getElementById("enter-gate-btn");
+  if (enterBtn) enterBtn.addEventListener("click", openRoyalGate);
+});
