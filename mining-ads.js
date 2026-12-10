@@ -61,14 +61,19 @@ function initEnergyCanvas() {
   animateSparks();
 }
 
-function handleMiningClick() {
+async function handleMiningClick() {
   const now = Date.now();
   if (now < userState.miningEnd) return;
   userState.miningEnd = now + (8 * 3600 * 1000);
-  saveLocalMiningState();
   updateMiningUI();
   pulseCoin();
-  if (typeof syncUserToSupabase === "function") syncUserToSupabase();
+  if (typeof syncUserToSupabase === "function") {
+    await syncUserToSupabase(true);
+  }
+  const u = typeof getTgUser === "function" ? getTgUser() : null;
+  if (u && typeof logUserAction === "function") {
+    logUserAction(u.id, "START_MINING", 0);
+  }
 }
 
 function showAdsGram(onReward) {
@@ -93,9 +98,12 @@ function watchBoostAd() {
   if (userState.adsWatchedToday >= 30) return;
   showAdsGram(() => {
     userState.adsWatchedToday += 1;
-    saveLocalMiningState();
     updateMiningUI();
     if (typeof playRewardSound === "function") playRewardSound();
+    const u = typeof getTgUser === "function" ? getTgUser() : null;
+    if (u && typeof logUserAction === "function") {
+      logUserAction(u.id, "AD_BOOST", 1.5);
+    }
   });
 }
 
@@ -117,30 +125,37 @@ function renderDailyGrid() {
   if (streakEl) streakEl.textContent = userState.dailyStreak;
 }
 
-function claimDailyReward() {
+async function claimDailyReward() {
   const now = Date.now();
   if (now - userState.lastDailyClaim < 24 * 3600 * 1000) return;
   const idx = userState.dailyStreak % 7;
-  userState.balance += DAILY_REWARDS[idx];
+  const rewardAmt = DAILY_REWARDS[idx];
+  userState.balance += rewardAmt;
   userState.dailyStreak += 1;
   userState.lastDailyClaim = now;
-  saveLocalMiningState();
   renderDailyGrid();
   updateMiningUI();
   if (typeof playRewardSound === "function") playRewardSound();
-  if (typeof syncUserToSupabase === "function") syncUserToSupabase();
+  if (typeof syncUserToSupabase === "function") await syncUserToSupabase(false);
+  const u = typeof getTgUser === "function" ? getTgUser() : null;
+  if (u && typeof logUserAction === "function") {
+    logUserAction(u.id, "DAILY_REWARD", rewardAmt);
+  }
 }
 
 function claimWatchEarn() {
   const now = Date.now();
   if (now - userState.lastWatchEarn < 6 * 3600 * 1000) return;
-  showAdsGram(() => {
+  showAdsGram(async () => {
     userState.balance += 0.010;
     userState.lastWatchEarn = Date.now();
-    saveLocalMiningState();
     updateMiningUI();
     if (typeof playRewardSound === "function") playRewardSound();
-    if (typeof syncUserToSupabase === "function") syncUserToSupabase();
+    if (typeof syncUserToSupabase === "function") await syncUserToSupabase(false);
+    const u = typeof getTgUser === "function" ? getTgUser() : null;
+    if (u && typeof logUserAction === "function") {
+      logUserAction(u.id, "WATCH_EARN", 0.010);
+    }
   });
 }
 
@@ -177,24 +192,19 @@ function updateMiningUI() {
   }
 }
 
-function saveLocalMiningState() {
-  localStorage.setItem("orx_mining_state", JSON.stringify(userState));
-}
-
-function loadLocalMiningState() {
-  const raw = localStorage.getItem("orx_mining_state");
-  if (raw) Object.assign(userState, JSON.parse(raw));
-}
-
 document.addEventListener("DOMContentLoaded", () => {
-  loadLocalMiningState();
   renderDailyGrid();
   initEnergyCanvas();
   updateMiningUI();
+  let syncCounter = 0;
   setInterval(() => {
     if (Date.now() < userState.miningEnd) {
       userState.balance += getEffectiveRate() / 3600;
-      saveLocalMiningState();
+      syncCounter += 1;
+      if (syncCounter >= 15) {
+        syncCounter = 0;
+        if (typeof syncUserToSupabase === "function") syncUserToSupabase(false);
+      }
     }
     updateMiningUI();
   }, 1000);
