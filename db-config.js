@@ -1,107 +1,138 @@
-const SUPABASE_URL = "https://" + "ijsempvvoalvngmutjzf" + ".supabase.co";
-const SUPABASE_KEY = "sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ";
-const COMMUNITY_MINING_CAP = 69300000;
-const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-let globalSupplyExhausted = false;
+const ORX_CONFIG = {
+  SUPABASE_URL: 'https://ijsempvvoalvngmutjzf.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ',
+  EDGE_NOTIFY_URL: 'https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker',
+  TREASURY_WALLET: 'UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx',
+  MANIFEST_URL: 'https://orxcoin-app.vercel.app/tonconnect-manifest.json',
+  ADSGRAM_BLOCK_ID: '64453',
+  BOT_USERNAME: 'ORXcoin_mine_bot',
+  APP_URL: 'https://t.me/ORXcoin_mine_bot/app',
+  TOTAL_SUPPLY: 99000000,
+  MINING_POOL_CAP: 69300000,
+  SESSION_SECONDS: 28800,
+  MAX_DAILY_BOOSTS: 30,
+  BOOST_PER_AD: 0.015,
+  WATCH_AD_REWARD: 0.01,
+  WATCH_AD_COOLDOWN: 21600,
+  VERIFY_TON_NANO: '50000000'
+};
 
-async function dbRequest(endpoint, method = "GET", body = null, extraHeaders = {}) {
-  const headers = Object.assign({
-    "apikey": SUPABASE_KEY,
-    "Authorization": "Bearer " + SUPABASE_KEY,
-    "Content-Type": "application/json",
-    "Prefer": "return=representation"
-  }, extraHeaders);
-  const options = { method, headers };
-  if (body) options.body = JSON.stringify(body);
-  try {
-    const res = await fetch(SUPABASE_URL + "/rest/v1/" + endpoint, options);
-    return await res.json();
-  } catch (e) {
-    return null;
-  }
-}
-
-async function logUserAction(tgId, actionType, amount) {
-  await dbRequest("user_logs", "POST", {
-    tg_id: String(tgId),
-    action_type: actionType,
-    amount: amount
-  });
-}
-
-function getTgUser() {
-  return (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe)
-    ? window.Telegram.WebApp.initDataUnsafe.user : null;
-}
-
-async function checkGlobalSupplyAndMiners() {
-  const allRows = await dbRequest("users?select=balance");
-  if (!Array.isArray(allRows)) return;
-  const totalUsers = allRows.length;
-  let totalDistributed = 0;
-  for (let i = 0; i < allRows.length; i++) {
-    totalDistributed += Number(allRows[i].balance || 0);
-  }
-  if (typeof userState !== "undefined") {
-    userState.activeMiners = Math.max(1, totalUsers);
-  }
-  if (totalDistributed >= COMMUNITY_MINING_CAP) {
-    globalSupplyExhausted = true;
-    const btnEl = document.getElementById("btn-mine-action");
-    if (btnEl) {
-      btnEl.textContent = "SUPPLY COMPLETED (69.3M)";
-      btnEl.disabled = true;
+let supabaseClient = null;
+if (window.supabase && typeof window.supabase.createClient === 'function') {
+  supabaseClient = window.supabase.createClient(
+    ORX_CONFIG.SUPABASE_URL,
+    ORX_CONFIG.SUPABASE_KEY,
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        headers: {
+          apikey: ORX_CONFIG.SUPABASE_KEY,
+          Authorization: 'Bearer ' + ORX_CONFIG.SUPABASE_KEY
+        }
+      }
     }
-  }
-  if (typeof updateMiningUI === "function") updateMiningUI();
+  );
 }
 
-async function loadServerUserState() {
-  await checkGlobalSupplyAndMiners();
-  const user = getTgUser();
-  if (!user) return;
-  const tgId = Number(user.id);
-  const rows = await dbRequest("users?telegram_id=eq." + tgId + "&select=*");
-  if (rows && rows.length > 0) {
-    const u = rows[0];
-    if (typeof userState !== "undefined") {
-      userState.balance = Number(u.balance || 0);
-      userState.miningEnd = globalSupplyExhausted ? 0 : (u.mining_end ? new Date(u.mining_end).getTime() : 0);
-      if (typeof updateMiningUI === "function") updateMiningUI();
+const ORX_DB = {
+  getTgUser() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.id) {
+      return {
+        tg_id: String(u.id),
+        username: u.username ? '@' + u.username : (u.first_name || 'Miner')
+      };
     }
-    if (typeof isAccountVerified !== "undefined") {
-      isAccountVerified = Boolean(u.is_verified);
-      if (typeof updateVerificationUI === "function") updateVerificationUI();
-    }
-  } else {
-    const startParam = window.Telegram.WebApp.initDataUnsafe.start_param || null;
-    await dbRequest("users", "POST", {
-      telegram_id: tgId,
-      username: user.username ? "@" + user.username : (user.first_name || "Miner"),
+    return { tg_id: 'guest_preview', username: '@MinerPreview' };
+  },
+
+  async fetchOrCreateUser(refId) {
+    if (!supabaseClient) return null;
+    const tgUser = this.getTgUser();
+    const { data, error } = await supabaseClient
+      .from('users')
+      .select('*')
+      .eq('tg_id', tgUser.tg_id)
+      .maybeSingle();
+
+    if (!error && data) return data;
+
+    const newUser = {
+      tg_id: tgUser.tg_id,
+      username: tgUser.username,
+      nickname: tgUser.username.replace('@', ''),
       balance: 0,
-      is_verified: false,
+      mining_end: 0,
       notified: false,
-      referred_by: startParam ? Number(startParam) : null
+      is_verified: false,
+      wallet_address: null,
+      referred_by: refId && refId !== tgUser.tg_id ? String(refId) : null,
+      boost_count: 0,
+      boost_reset: 0,
+      daily_streak: 0,
+      last_claim: 0,
+      ad_reward_reset: 0,
+      updated_at: new Date().toISOString()
+    };
+
+    const inserted = await supabaseClient
+      .from('users')
+      .insert([newUser])
+      .select()
+      .maybeSingle();
+
+    return inserted.data || newUser;
+  },
+
+  async updateUser(tgId, fields) {
+    if (!supabaseClient || !tgId) return null;
+    const payload = Object.assign({}, fields, {
+      updated_at: new Date().toISOString()
     });
+    const { data } = await supabaseClient
+      .from('users')
+      .update(payload)
+      .eq('tg_id', String(tgId))
+      .select()
+      .maybeSingle();
+    return data;
+  },
+
+  async logAction(tgId, actionType, amount) {
+    if (!supabaseClient || !tgId) return;
+    await supabaseClient.from('user_logs').insert([{
+      tg_id: String(tgId),
+      action_type: actionType,
+      amount: Number(amount || 0)
+    }]);
+  },
+
+  async getNetworkStats() {
+    if (!supabaseClient) return { totalMiners: 1, totalMined: 0 };
+    const { count } = await supabaseClient
+      .from('users')
+      .select('tg_id', { count: 'exact', head: true });
+    const { data } = await supabaseClient
+      .from('users')
+      .select('balance');
+    const totalMined = Array.isArray(data)
+      ? data.reduce((sum, r) => sum + Number(r.balance || 0), 0)
+      : 0;
+    return {
+      totalMiners: count || 1,
+      totalMined: totalMined
+    };
+  },
+
+  getBaseRateByMiners(totalMiners) {
+    if (totalMiners >= 1000000) return 0.0005;
+    if (totalMiners >= 500000) return 0.0010;
+    if (totalMiners >= 100000) return 0.0025;
+    return 0.0100;
   }
-}
+};
 
-async function syncUserToSupabase(resetNotify = false) {
-  if (globalSupplyExhausted) return;
-  const user = getTgUser();
-  if (!user || typeof userState === "undefined") return;
-  const tgId = Number(user.id);
-  const payload = {
-    balance: Number(userState.balance.toFixed(6)),
-    mining_end: userState.miningEnd > 0 ? new Date(userState.miningEnd).toISOString() : null,
-    is_verified: typeof isAccountVerified !== "undefined" ? isAccountVerified : false,
-    wallet_address: typeof connectedWallet !== "undefined" && connectedWallet ? connectedWallet : null,
-    updated_at: new Date().toISOString()
-  };
-  if (resetNotify) payload.notified = false;
-  await dbRequest("users?telegram_id=eq." + tgId, "PATCH", payload);
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  loadServerUserState();
-});
+window.ORX_CONFIG = ORX_CONFIG;
+window.supabaseClient = supabaseClient;
+window.ORX_DB = ORX_DB;
