@@ -48,23 +48,14 @@ const ORX_DB = {
   },
 
   async fetchOrCreateUser(refId) {
-    if (!supabaseClient) return null;
     const tgUser = this.getTgUser();
-    const { data, error } = await supabaseClient
-      .from('users')
-      .select('*')
-      .eq('tg_id', tgUser.tg_id)
-      .maybeSingle();
-
-    if (!error && data) return data;
-
-    const newUser = {
+    const fallbackUser = {
       tg_id: tgUser.tg_id,
       username: tgUser.username,
       nickname: tgUser.username.replace('@', ''),
+      avatar_url: null,
       balance: 0,
       mining_end: 0,
-      notified: false,
       is_verified: false,
       wallet_address: null,
       referred_by: refId && refId !== tgUser.tg_id ? String(refId) : null,
@@ -72,40 +63,50 @@ const ORX_DB = {
       boost_reset: 0,
       daily_streak: 0,
       last_claim: 0,
-      ad_reward_reset: 0,
-      updated_at: new Date().toISOString()
+      ad_reward_reset: 0
     };
+    if (!supabaseClient) return fallbackUser;
+
+    const { data, error } = await supabaseClient
+      .from('users')
+      .select('*')
+      .eq('tg_id', tgUser.tg_id)
+      .maybeSingle();
+
+    if (!error && data) return Object.assign({}, fallbackUser, data);
 
     const inserted = await supabaseClient
       .from('users')
-      .insert([newUser])
+      .upsert([fallbackUser], { onConflict: 'tg_id' })
       .select()
       .maybeSingle();
 
-    return inserted.data || newUser;
+    return (inserted && inserted.data) ? inserted.data : fallbackUser;
   },
 
   async updateUser(tgId, fields) {
-    if (!supabaseClient || !tgId) return null;
-    const payload = Object.assign({}, fields, {
-      updated_at: new Date().toISOString()
-    });
-    const { data } = await supabaseClient
+    const current = window.ORX_STATE && window.ORX_STATE.user ? window.ORX_STATE.user : {};
+    const merged = Object.assign({}, current, fields, { tg_id: String(tgId) });
+    if (!supabaseClient || !tgId) return merged;
+
+    const { data, error } = await supabaseClient
       .from('users')
-      .update(payload)
-      .eq('tg_id', String(tgId))
+      .upsert([merged], { onConflict: 'tg_id' })
       .select()
       .maybeSingle();
-    return data;
+
+    return (!error && data) ? data : merged;
   },
 
   async logAction(tgId, actionType, amount) {
     if (!supabaseClient || !tgId) return;
-    await supabaseClient.from('user_logs').insert([{
-      tg_id: String(tgId),
-      action_type: actionType,
-      amount: Number(amount || 0)
-    }]);
+    try {
+      await supabaseClient.from('user_logs').insert([{
+        tg_id: String(tgId),
+        action_type: actionType,
+        amount: Number(amount || 0)
+      }]);
+    } catch (e) {}
   },
 
   async getNetworkStats() {
@@ -119,10 +120,7 @@ const ORX_DB = {
     const totalMined = Array.isArray(data)
       ? data.reduce((sum, r) => sum + Number(r.balance || 0), 0)
       : 0;
-    return {
-      totalMiners: count || 1,
-      totalMined: totalMined
-    };
+    return { totalMiners: count || 1, totalMined: totalMined };
   },
 
   getBaseRateByMiners(totalMiners) {
