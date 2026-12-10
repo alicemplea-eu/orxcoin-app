@@ -102,22 +102,30 @@ window.handleMiningAction = async function () {
   if (end > 0 && end <= now) {
     const earned = (window.ORX_CONFIG.SESSION_SECONDS / 3600) * getEffectiveRate();
     const newBal = Number(u.balance || 0) + earned;
-    const updated = await window.ORX_DB.updateUser(u.tg_id, {
+    const res = await window.ORX_DB.updateUser(u.tg_id, {
       balance: newBal,
       mining_end: 0,
       notified: false
     });
-    if (updated) window.ORX_STATE.user = updated;
+    if (!res || !res.ok) {
+      showToast('Server sync failed. Please try again.');
+      return;
+    }
+    window.ORX_STATE.user = res.data;
     await window.ORX_DB.logAction(u.tg_id, 'mining_claim', earned);
     if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
     showToast(`+${earned.toFixed(6)} $ORX`);
   } else {
     const nextEnd = now + window.ORX_CONFIG.SESSION_SECONDS;
-    const updated = await window.ORX_DB.updateUser(u.tg_id, {
+    const res = await window.ORX_DB.updateUser(u.tg_id, {
       mining_end: nextEnd,
       notified: false
     });
-    if (updated) window.ORX_STATE.user = updated;
+    if (!res || !res.ok) {
+      showToast('Server sync failed. Please try again.');
+      return;
+    }
+    window.ORX_STATE.user = res.data;
     await window.ORX_DB.logAction(u.tg_id, 'mining_start', 0);
   }
   updateHomeUI();
@@ -126,14 +134,24 @@ window.handleMiningAction = async function () {
 const DAILY_REWARDS = [0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.060];
 
 function runAdsGram(onReward) {
-  if (window.Adsgram && typeof window.Adsgram.init === 'function') {
-    try {
-      const AdController = window.Adsgram.init({ blockId: window.ORX_CONFIG.ADSGRAM_BLOCK_ID });
-      AdController.show().then(() => onReward()).catch(() => onReward());
-      return;
-    } catch (e) {}
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const hasTgUser = Boolean(tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id);
+  if (!hasTgUser || !window.Adsgram || typeof window.Adsgram.init !== 'function') {
+    showToast('Ad unavailable outside Telegram Mini App');
+    return;
   }
-  onReward();
+  try {
+    const AdController = window.Adsgram.init({ blockId: window.ORX_CONFIG.ADSGRAM_BLOCK_ID });
+    AdController.show()
+      .then(() => {
+        if (typeof onReward === 'function') onReward();
+      })
+      .catch(() => {
+        showToast('Ad closed before completion');
+      });
+  } catch (e) {
+    showToast('Ad failed to load');
+  }
 }
 
 window.triggerSpeedBoost = function () {
@@ -154,11 +172,15 @@ window.triggerSpeedBoost = function () {
 
   runAdsGram(async () => {
     const nextCount = count + 1;
-    const updated = await window.ORX_DB.updateUser(u.tg_id, {
+    const res = await window.ORX_DB.updateUser(u.tg_id, {
       boost_count: nextCount,
       boost_reset: reset
     });
-    if (updated) window.ORX_STATE.user = updated;
+    if (!res || !res.ok) {
+      showToast('Server sync failed. Boost not saved.');
+      return;
+    }
+    window.ORX_STATE.user = res.data;
     await window.ORX_DB.logAction(u.tg_id, 'speed_boost', nextCount);
     if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
     showToast(window.t('boost_applied'));
@@ -177,12 +199,16 @@ window.claimDailyReward = async function () {
   const reward = DAILY_REWARDS[streak - 1] || 0.005;
   const newBal = Number(u.balance || 0) + reward;
 
-  const updated = await window.ORX_DB.updateUser(u.tg_id, {
+  const res = await window.ORX_DB.updateUser(u.tg_id, {
     balance: newBal,
     daily_streak: streak,
     last_claim: now
   });
-  if (updated) window.ORX_STATE.user = updated;
+  if (!res || !res.ok) {
+    showToast('Server sync failed. Reward not saved.');
+    return;
+  }
+  window.ORX_STATE.user = res.data;
   await window.ORX_DB.logAction(u.tg_id, 'daily_claim_d' + streak, reward);
   if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
   showToast(`+${reward.toFixed(3)} $ORX`);
@@ -200,11 +226,15 @@ window.triggerWatchEarn = function () {
     const reward = window.ORX_CONFIG.WATCH_AD_REWARD;
     const newBal = Number(u.balance || 0) + reward;
     const nextReset = now + window.ORX_CONFIG.WATCH_AD_COOLDOWN;
-    const updated = await window.ORX_DB.updateUser(u.tg_id, {
+    const res = await window.ORX_DB.updateUser(u.tg_id, {
       balance: newBal,
       ad_reward_reset: nextReset
     });
-    if (updated) window.ORX_STATE.user = updated;
+    if (!res || !res.ok) {
+      showToast('Server sync failed. Reward not saved.');
+      return;
+    }
+    window.ORX_STATE.user = res.data;
     await window.ORX_DB.logAction(u.tg_id, 'watch_earn_ad', reward);
     if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
     showToast(`+${reward.toFixed(3)} $ORX`);
