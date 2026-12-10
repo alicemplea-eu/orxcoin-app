@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ORXcoin ($ORX) - Sovereign Mining</title>
+  <title>ORXcoin ($ORX)</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <link rel="stylesheet" href="style-2027.css">
   <link rel="stylesheet" href="style-royal.css">
 </head>
@@ -39,7 +40,7 @@
         </div>
       </div>
       <div class="header-controls">
-        <button id="btn-leaderboard" class="icon-circle-btn" onclick="openModal('modal-leaderboard')" title="Leaderboard">🏆</button>
+        <button id="btn-leaderboard" class="icon-circle-btn" onclick="openModal('modal-leaderboard')">🏆</button>
         <button id="btn-sound" class="icon-circle-btn" onclick="toggleAudio()">🔊</button>
         <div class="custom-lang-dropdown" id="lang-dropdown">
           <button id="lang-current-btn" class="lang-btn" onclick="toggleLangMenu()">AR ▾</button>
@@ -47,8 +48,14 @@
             <div class="lang-option" onclick="setAppLanguage('ar')">العربية (AR)</div>
             <div class="lang-option" onclick="setAppLanguage('en')">English (EN)</div>
             <div class="lang-option" onclick="setAppLanguage('ru')">Русский (RU)</div>
+            <div class="lang-option" onclick="setAppLanguage('fa')">فارسی (FA)</div>
+            <div class="lang-option" onclick="setAppLanguage('tr')">Türkçe (TR)</div>
             <div class="lang-option" onclick="setAppLanguage('fr')">Français (FR)</div>
             <div class="lang-option" onclick="setAppLanguage('es')">Español (ES)</div>
+            <div class="lang-option" onclick="setAppLanguage('de')">Deutsch (DE)</div>
+            <div class="lang-option" onclick="setAppLanguage('hi')">हिन्दी (HI)</div>
+            <div class="lang-option" onclick="setAppLanguage('zh')">中文 (ZH)</div>
+            <div class="lang-option" onclick="setAppLanguage('pt')">Português (PT)</div>
           </div>
         </div>
       </div>
@@ -138,7 +145,7 @@
           </div>
           <div class="amb-bottom">
             <span id="amb-status-badge" class="status-pill" data-i18n="not_joined">قيد التقدم</span>
-            <button class="btn-view-tiers" onclick="openModal('modal-tiers')">View &gt;</button>
+            <button class="btn-view-tiers" onclick="openDocModal('tiers')">View &gt;</button>
           </div>
         </div>
         <div class="royal-card pyramid-card">
@@ -168,9 +175,10 @@
           <button class="proto-btn" onclick="openDocModal('roadmap')">🗺️ <span data-i18n="roadmap_btn">خارطة الطريق</span></button>
           <button class="proto-btn" onclick="openDocModal('tokenomics')">📊 <span data-i18n="tokenomics_btn">البروتوكول والاقتصاد</span></button>
         </div>
+        <button class="btn-ad-boost" style="margin-bottom:12px;" onclick="openDocModal('fairplay')">🛡️ <span data-i18n="fairplay_btn">ميثاق اللعب العادل</span></button>
         <div class="royal-card legal-card">
           <h4 data-i18n="legal_title">⚖️ إخلاء المسؤولية والحماية القانونية</h4>
-          <p data-i18n="legal_text">عملة ORXcoin ($ORX) هي رمز رقمي مجتمعي (Community Utility Token) مبني على شبكة TON. لا يمثل التطبيق استثماراً مالياً أو وعداً بعائد ثابت، وتُحدد قيمة العملة حصرياً عبر العرض والطلب في السوق الحر. الأرصدة الناتجة عن التلاعب أو الحسابات غير الموثقة تخضع للحرق التلقائي وفق البروتوكول.</p>
+          <p data-i18n="legal_text">عملة ORXcoin ($ORX) هي رمز رقمي مجتمعي مبني على شبكة TON. لا يمثل التطبيق استثماراً مالياً أو وعداً بعائد ثابت، وتُحدد قيمة العملة حصرياً عبر العرض والطلب في السوق الحر. الأرصدة غير الموثقة تخضع للحرق التلقائي قبل الإدراج.</p>
         </div>
       </section>
       <section id="tab-profile" class="tab-view">
@@ -185,6 +193,7 @@
             </div>
           </div>
         </div>
+        <button class="btn-ad-boost" onclick="openDocModal('fairplay')">🛡️ <span data-i18n="fairplay_btn">ميثاق اللعب العادل</span></button>
       </section>
     </main>
     <nav class="royal-bottom-nav">
@@ -209,6 +218,7 @@
   </div>
   <script src="db-config.js"></script>
   <script src="i18n.js"></script>
+  <script src="i18n-langs-2.js"></script>
   <script src="security-gate.js"></script>
   <script src="mining-ads.js"></script>
   <script src="wallet-profile.js"></script>
