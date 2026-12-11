@@ -66,12 +66,16 @@ function updateHomeUI() {
   const rateEl = document.getElementById('mainRate');
   const timerEl = document.getElementById('miningTimer');
   const btnEl = document.getElementById('mainMiningBtn');
+  const boostBtn = document.getElementById('speedBoostBtn');
   const boostLabel = document.getElementById('boostCountLabel');
+  const walletBalEl = document.getElementById('walletStackedBalance');
 
   if (balEl) balEl.textContent = liveBalance.toFixed(6);
+  if (walletBalEl) walletBalEl.textContent = `${baseBal.toFixed(6)} $ORX`;
   if (rateEl) rateEl.textContent = `${rate.toFixed(4)} $ORX/h`;
   if (timerEl) timerEl.textContent = status === 'mining' ? formatHMS(remaining) : '08:00:00';
   if (boostLabel) boostLabel.textContent = `[${u.boost_count || 0}/${window.ORX_CONFIG.MAX_DAILY_BOOSTS}]`;
+  if (boostBtn) boostBtn.style.display = status === 'claim' ? 'none' : 'flex';
 
   if (btnEl) {
     btnEl.classList.remove('btn-mining-active', 'btn-mining-stopped');
@@ -98,7 +102,6 @@ window.handleMiningAction = async function () {
   const end = Number(u.mining_end || 0);
 
   if (end > now) return;
-
   if (end > 0 && end <= now) {
     const earned = (window.ORX_CONFIG.SESSION_SECONDS / 3600) * getEffectiveRate();
     const newBal = Number(u.balance || 0) + earned;
@@ -131,6 +134,7 @@ window.handleMiningAction = async function () {
   updateHomeUI();
   if (typeof window.renderDynamicViews === 'function') window.renderDynamicViews();
 };
+
 const DAILY_REWARDS = [0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.060];
 
 function runAdsGram(onReward) {
@@ -198,7 +202,6 @@ window.claimDailyReward = async function () {
   const streak = (Number(u.daily_streak || 0) % 7) + 1;
   const reward = DAILY_REWARDS[streak - 1] || 0.005;
   const newBal = Number(u.balance || 0) + reward;
-
   const res = await window.ORX_DB.updateUser(u.tg_id, {
     balance: newBal,
     daily_streak: streak,
@@ -251,16 +254,17 @@ window.renderEarnView = function () {
   const watchBtn = document.getElementById('watchEarnBtn');
   const now = Math.floor(Date.now() / 1000);
   const canClaim = (now - Number(u.last_claim || 0)) >= 86400;
-  const currentDay = (Number(u.daily_streak || 0) % 7) + 1;
+  const streak = Number(u.daily_streak || 0);
+  const currentDay = (streak % 7) + 1;
 
   if (streakEl) {
-    streakEl.textContent = `${u.daily_streak || 0} ${window.t('streak_days')}`;
+    streakEl.textContent = `${streak} ${window.t('streak_days')}`;
   }
   if (grid) {
     grid.innerHTML = DAILY_REWARDS.map((val, idx) => {
       const d = idx + 1;
       const active = d === currentDay && canClaim ? 'is-active' : '';
-      const done = d < currentDay || (!canClaim && d <= currentDay) ? 'is-done' : '';
+      const done = d <= streak ? 'is-done' : '';
       const badge = d === 7 ? '🎁 ' + val.toFixed(3) : val.toFixed(3);
       return `<div class="day-cell ${active} ${done}">
         <span class="day-num">${window.t('day_short')}${d}</span>
