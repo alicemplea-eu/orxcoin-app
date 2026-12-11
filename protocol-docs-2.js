@@ -114,7 +114,7 @@ Object.assign(ORX_DOCS, {
         { h: 'Pflicht zur 0,05 TON Verifizierung', p: 'Ohne Verifizierung sind Auszahlung und Nutzung der Token untersagt. Empfehlungsprämien bleiben eingefroren und nicht verifizierte Konten riskieren vor dem Listing den dauerhaften Verlust ihrer Token.' }
       ]
     }
-  }
+  },
   hi: {
     whitepaper: {
       title: 'श्वेतपत्र — ORXcoin ($ORX)',
@@ -126,7 +126,7 @@ Object.assign(ORX_DOCS, {
     roadmap: {
       title: 'रोडमैप — ORXcoin ($ORX)',
       sections: [
-        { h: 'चरण 1–2: बुनियादी ढांचा और एंबेसडर नेटवर्क', p: 'टेलीग्राम माइनिंग पोर्टल का शुभारंभ, डायनामिक हॉल्विंग इंजन और सत्यापन आधारित दो-स्तरीय रेफरल प्रणाली (10% + 5%)।' },
+        { h: 'चरण 1–2: बुनियादी ढांचे और एंबेसडर नेटवर्क', p: 'टेलीग्राम माइनिंग पोर्टल का शुभारंभ, डायनामिक हॉल्विंग इंजन और सत्यापन आधारित दो-स्तरीय रेफरल प्रणाली (10% + 5%)।' },
         { h: 'चरण 3–4: टोकन बर्न और त्वरित लिस्टिंग', p: 'लिस्टिंग से पहले असत्यापित शेष राशि का स्थायी बर्न और TON DEX/CEX पर लिस्टिंग (Q1 में तरलता उपलब्ध होने पर पहले संभव)।' }
       ]
     },
@@ -178,7 +178,7 @@ Object.assign(ORX_DOCS, {
       title: 'Whitepaper — ORXcoin ($ORX)',
       sections: [
         { h: '1. Visão e Oferta Fixa (99.000.000 $ORX)', p: 'ORXcoin ($ORX) é um protocolo comunitário de mineração em nuvem na rede TON. A oferta total é estritamente limitada a 99 milhões de tokens, sendo 70% (69.300.000 $ORX) destinados à mineração comunitária, encerrando-se automaticamente ao atingir esse limite.' },
-        { h: '2. Verificação Soberana, Indicações e Queima', p: 'Uma Carteira = Uma Conta com Verificação Soberana de 0,05 TON. Se o indicador não estiver verificado, suas indicações são contabilizadas, mas as recompensas ficam suspensas até que conclua a verificação. Contas não verificadas não podem sacar ou utilizar tokens e enfrentam perda e queima permanente próximo à listagem. Caso a liquidez necessária seja garantida no primeiro trimestre (Q1), a listagem poderá ser antecipada.' }
+        { h: '2. Verificação Soberana, Indicações e Queima', p: 'Uma Carteira = Uma Conta com Verificação Soberana de 0,05 TON. Se o indicador não estiver verificado, suas indicações are contabilizadas, mas as recompensas ficam suspensas até que conclua a verificação. Contas não verificadas não podem sacar ou utilizar tokens e enfrentam perda e queima permanente próximo à listagem. Caso a liquidez necessária seja garantida no primeiro trimestre (Q1), a listagem poderá ser antecipada.' }
       ]
     },
     roadmap: {
