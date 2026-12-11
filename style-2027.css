@@ -58,11 +58,11 @@
 
 .balance-hero {
   text-align: center;
-  margin: 8px 0 12px;
+  margin: 6px 0 10px;
 }
 
 .balance-amount {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.5px;
   background: linear-gradient(180deg, #FFFFFF 20%, var(--gold-light) 100%);
@@ -74,7 +74,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 5px;
   padding: 5px 14px;
   border-radius: 999px;
   background: rgba(212, 175, 55, 0.12);
@@ -83,31 +83,34 @@
   font-size: 12px;
   font-weight: 700;
 }
-
 .mining-stage {
   position: relative;
   width: 100%;
-  height: 245px;
+  height: 230px;
   border-radius: 20px;
   overflow: hidden;
   border: 1px solid var(--border-gold);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-  perspective: 900px;
+  background: radial-gradient(circle at 50% 50%, #0d1628 0%, #050811 100%);
 }
 
 .mining-stage-bg {
+  position: relative;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  z-index: 3;
+  mix-blend-mode: lighten;
 }
+
 .energy-roots-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 2;
+  z-index: 4;
   opacity: 0.25;
   transition: opacity 0.4s ease;
 }
@@ -145,67 +148,75 @@
   0%, 100% { stroke-width: 1.4; opacity: 0.65; }
   50% { stroke-width: 2.6; opacity: 1; }
 }
-
 .coin-3d-overlay {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 82px;
-  height: 82px;
-  margin: -41px 0 0 -41px;
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
   border-radius: 50%;
   background: url('logo.png.jpg') center/cover no-repeat;
   border: 2px solid var(--gold-light);
   box-shadow: 0 0 28px rgba(212, 175, 55, 0.75);
-  transform-style: preserve-3d;
-  z-index: 4;
+  z-index: 6;
 }
 
 .coin-3d-overlay.is-spinning {
-  animation: orbitAroundEarth 6.5s linear infinite;
+  animation: orbitAroundEarth 7s linear infinite;
 }
 
 @keyframes orbitAroundEarth {
   0% {
-    transform: translate3d(0px, 0px, 40px) scale(1.05) rotateY(0deg);
-    z-index: 5;
-    box-shadow: 0 0 36px rgba(243, 229, 171, 0.95);
+    transform: translate(-115px, 14px) scale(0.85) rotateY(0deg);
+    z-index: 6;
+    opacity: 1;
   }
   25% {
-    transform: translate3d(92px, -16px, 0px) scale(0.84) rotateY(180deg);
-    z-index: 3;
-    box-shadow: 0 0 22px rgba(212, 175, 55, 0.65);
+    transform: translate(0px, 24px) scale(1.12) rotateY(180deg);
+    z-index: 6;
+    opacity: 1;
+    box-shadow: 0 0 38px rgba(243, 229, 171, 0.98);
+  }
+  49% {
+    transform: translate(115px, 12px) scale(0.85) rotateY(350deg);
+    z-index: 6;
+    opacity: 1;
   }
   50% {
-    transform: translate3d(0px, -26px, -40px) scale(0.64) rotateY(360deg);
+    transform: translate(115px, 10px) scale(0.82) rotateY(360deg);
     z-index: 1;
-    opacity: 0.78;
-    box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
+    opacity: 0.35;
   }
   75% {
-    transform: translate3d(-92px, -12px, 0px) scale(0.84) rotateY(540deg);
-    z-index: 3;
-    opacity: 1;
-    box-shadow: 0 0 22px rgba(212, 175, 55, 0.65);
+    transform: translate(0px, -22px) scale(0.55) rotateY(540deg);
+    z-index: 1;
+    opacity: 0.12;
+  }
+  99% {
+    transform: translate(-115px, 12px) scale(0.82) rotateY(710deg);
+    z-index: 1;
+    opacity: 0.35;
   }
   100% {
-    transform: translate3d(0px, 0px, 40px) scale(1.05) rotateY(720deg);
-    z-index: 5;
-    box-shadow: 0 0 36px rgba(243, 229, 171, 0.95);
+    transform: translate(-115px, 14px) scale(0.85) rotateY(720deg);
+    z-index: 6;
+    opacity: 1;
   }
 }
 
 .timer-readout {
   text-align: center;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--gold-light);
-  margin: 10px 0 8px;
+  margin: 8px 0 8px;
 }
+
 .primary-btn {
   width: 100%;
-  padding: 14px 16px;
+  padding: 13px 16px;
   border-radius: 14px;
   border: 1px solid var(--gold-primary);
   background: linear-gradient(135deg, #B8860B 0%, #E5C158 50%, #996515 100%);
@@ -242,7 +253,6 @@
   color: #FFFFFF;
   box-shadow: 0 0 24px rgba(16, 185, 129, 0.48);
 }
-
 .live-dot {
   width: 9px;
   height: 9px;
@@ -259,8 +269,8 @@
 
 .boost-btn {
   width: 100%;
-  margin-top: 10px;
-  padding: 12px 14px;
+  margin-top: 8px;
+  padding: 11px 14px;
   border-radius: 14px;
   border: 1px solid var(--border-gold);
   background: rgba(212, 175, 55, 0.12);
@@ -274,15 +284,20 @@
   cursor: pointer;
 }
 
+.app-shell {
+  padding-bottom: 102px;
+  overscroll-behavior-y: contain;
+}
+
 .royal-dock {
   position: fixed;
-  bottom: 12px;
+  bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 24px);
   max-width: 416px;
-  height: 68px;
-  background: rgba(11, 15, 25, 0.94);
+  height: 66px;
+  background: rgba(11, 15, 25, 0.96);
   border: 1px solid rgba(212, 175, 55, 0.35);
   border-radius: 22px;
   backdrop-filter: blur(20px);
@@ -291,7 +306,7 @@
   align-items: center;
   padding: 4px;
   z-index: 120;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
 }
 
 .dock-item {
@@ -303,7 +318,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 58px;
+  height: 56px;
   border-radius: 16px;
   font-size: 11px;
   font-weight: 600;
@@ -366,13 +381,13 @@
   transform: scale(0.97);
 }
 
-@media (max-height: 640px) {
-  .app-shell { padding-bottom: 82px; }
+@media (max-height: 680px) {
+  .app-shell { padding-bottom: 84px; }
   .level-card { padding: 7px 12px; margin-bottom: 6px; }
   .balance-hero { margin: 4px 0 6px; }
   .balance-amount { font-size: 26px; }
   .rate-pill { margin-top: 3px; padding: 3px 10px; font-size: 11px; }
-  .mining-stage { height: 142px; border-radius: 16px; }
+  .mining-stage { height: 155px; border-radius: 16px; }
   .coin-3d-overlay { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
   .timer-readout { font-size: 18px; margin: 5px 0 5px; }
   .primary-btn { padding: 10px 14px; font-size: 14px; }
