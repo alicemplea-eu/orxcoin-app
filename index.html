@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ORXcoin ($ORX)</title>
-  <link rel="stylesheet" href="style-royal.css?v=4.2">
-  <link rel="stylesheet" href="style-royal-ext.css?v=4.2">
-  <link rel="stylesheet" href="style-2027.css?v=4.2">
+  <link rel="icon" type="image/jpeg" href="logo.png.jpg">
+  <link rel="shortcut icon" type="image/jpeg" href="logo.png.jpg">
+  <link rel="stylesheet" href="style-royal.css?v=4.3">
+  <link rel="stylesheet" href="style-royal-ext.css?v=4.3">
+  <link rel="stylesheet" href="style-2027.css?v=4.3">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
@@ -19,7 +21,7 @@
     <div class="gate-door left"></div>
     <div class="gate-door right"></div>
     <button class="gate-enter-btn" onclick="enterKingdom()" data-i18n="enter_kingdom">Enter Kingdom</button>
-    <div id="gateVersionTag" class="gate-version-tag">ORX Protocol v4.2</div>
+    <div id="gateVersionTag" class="gate-version-tag">ORX Protocol v4.3</div>
   </div>
 
   <div class="app-shell">
@@ -33,7 +35,6 @@
           </div>
         </div>
       </div>
-
       <div class="header-actions">
         <button class="icon-chip" onclick="openLeaderboard()" aria-label="Leaderboard">🏆</button>
         <button id="soundToggleBtn" class="icon-chip" onclick="toggleSound()" aria-label="Sound">🔊</button>
@@ -72,7 +73,6 @@
         <div id="mainBalance" class="balance-amount">0.000000</div>
         <div id="mainRate" class="rate-pill">0.0100 $ORX/h</div>
       </div>
-
       <div id="miningStageBox" class="mining-stage">
         <img src="mining-stage.png" alt="Mining Stage" class="mining-stage-bg">
         <svg class="energy-roots-svg" viewBox="0 0 360 245" preserveAspectRatio="none">
@@ -88,11 +88,12 @@
 
       <div id="miningTimer" class="timer-readout">08:00:00</div>
       <button id="mainMiningBtn" class="primary-btn" onclick="handleMiningAction()" data-i18n="start_mining">START MINING</button>
-      <button class="boost-btn" onclick="triggerSpeedBoost()">
+      <button id="speedBoostBtn" class="boost-btn" onclick="triggerSpeedBoost()">
         <span data-i18n="speed_boost">Speed Boost (+1.5%)</span>
         <span id="boostCountLabel">[0/30]</span>
       </button>
     </section>
+
     <section id="view-earn" class="view-section">
       <div class="glass-card">
         <div class="section-title" data-i18n="daily_reward">Daily Check-In Reward</div>
@@ -107,11 +108,14 @@
         <button id="watchEarnBtn" class="secondary-btn" onclick="triggerWatchEarn()" data-i18n="watch_btn">Watch Ad</button>
       </div>
     </section>
-
     <section id="view-friends" class="view-section">
       <div class="glass-card">
         <div class="section-title" data-i18n="invite_title">Ambassador & Referral Network</div>
         <div class="section-sub" data-i18n="invite_sub">Invite friends and expand your ORXcoin network</div>
+        <div id="friendsCountBox" class="stat-box" style="margin-bottom:12px;text-align:center;">
+          <span class="stat-label" data-i18n="invited_friends">Invited Friends</span>
+          <span id="invitedFriendsCount" class="stat-val">0</span>
+        </div>
         <div class="invite-actions-stack">
           <button class="primary-btn" onclick="shareInviteLink()" data-i18n="share_link">Share Invite Link</button>
           <button class="secondary-btn" onclick="copyInviteLink()" data-i18n="copy_link">Copy Invite Link</button>
@@ -126,10 +130,17 @@
           <div class="pyr-node lvl1" data-i18n="lvl1_direct">Level 1 (Direct 10%)</div>
           <div class="pyr-node" data-i18n="lvl2_indirect">Level 2 (Indirect 5%)</div>
         </div>
-        <div class="section-sub" data-i18n="ref_note">Referral rewards accrue as pending balance and unlock immediately once your invited friend completes Sovereign Verification (0.05 TON).</div>
+        <div class="section-sub" data-i18n="ref_note">Referral rewards unlock once your invited friend completes Sovereign Verification.</div>
       </div>
     </section>
+
     <section id="view-wallet" class="view-section">
+      <div class="glass-card">
+        <div class="section-title" data-i18n="wallet_balance_title">Accumulated Wallet Balance</div>
+        <div id="walletStackedBalance" class="balance-amount" style="font-size:28px;margin:6px 0;">0.000000 $ORX</div>
+        <div class="section-sub" data-i18n="wallet_balance_sub">Confirmed balance updated after each mining cycle & reward claim</div>
+      </div>
+
       <div class="glass-card">
         <div class="section-title" data-i18n="wallet_title">TON Wallet & Verification</div>
         <button id="connectWalletBtn" class="primary-btn" onclick="connectTonWallet()" data-i18n="connect_wallet">Connect TON Wallet</button>
@@ -137,10 +148,9 @@
 
       <div class="glass-card">
         <div class="section-title" data-i18n="verify_title">Sovereign Verification & Anti-Bot</div>
-        <div class="section-sub" data-i18n="verify_desc">One Wallet = One Account. The 0.05 TON verification prevents Sybil bots and protects token value. Unverified balances are permanently burned before listing.</div>
-        <button id="verifyAccountBtn" class="secondary-btn" onclick="verifyAccountTON()" data-i18n="verify_btn">Verify Account (0.05 TON)</button>
+        <div class="section-sub" data-i18n="verify_desc">One Wallet = One Account. Sovereign verification protects network value.</div>
+        <button id="verifyAccountBtn" class="secondary-btn" onclick="verifyAccountTON()" data-i18n="verify_btn">Verify Account</button>
       </div>
-
       <div class="glass-card">
         <div class="docs-grid">
           <button class="secondary-btn" onclick="openProtocolDoc('whitepaper')" data-i18n="doc_whitepaper">Whitepaper</button>
@@ -190,10 +200,11 @@
           <button class="secondary-btn" onclick="openProtocolDoc('fairplay')" data-i18n="doc_fairplay">Fair Play Charter</button>
         </div>
 
-        <div id="appVersionBadge" style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:14px;opacity:0.7;">ORX Protocol v4.2</div>
+        <div id="appVersionBadge" style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:14px;opacity:0.7;">ORX Protocol v4.3</div>
       </div>
     </section>
   </div>
+
   <nav class="royal-dock">
     <button class="dock-item active" data-tab="home" onclick="switchTab('home')">
       <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
@@ -216,7 +227,6 @@
       <span data-i18n="nav_profile">Profile</span>
     </button>
   </nav>
-
   <div id="orxDocModal" class="modal-backdrop" onclick="if(event.target===this)closeProtocolDoc()">
     <div class="modal-card">
       <div class="modal-header">
@@ -258,14 +268,14 @@
     </div>
   </div>
 
-  <script src="db-config.js?v=4.2"></script>
-  <script src="i18n.js?v=4.2"></script>
-  <script src="i18n-langs-2.js?v=4.2"></script>
-  <script src="protocol-docs.js?v=4.2"></script>
-  <script src="protocol-docs-2.js?v=4.2"></script>
-  <script src="security-gate.js?v=4.2"></script>
-  <script src="mining-ads.js?v=4.2"></script>
-  <script src="wallet-profile.js?v=4.2"></script>
+  <script src="db-config.js?v=4.3"></script>
+  <script src="i18n.js?v=4.3"></script>
+  <script src="i18n-langs-2.js?v=4.3"></script>
+  <script src="protocol-docs.js?v=4.3"></script>
+  <script src="protocol-docs-2.js?v=4.3"></script>
+  <script src="security-gate.js?v=4.3"></script>
+  <script src="mining-ads.js?v=4.3"></script>
+  <script src="wallet-profile.js?v=4.3"></script>
   <script>
     function switchTab(tab) {
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
@@ -291,7 +301,7 @@
       }
     });
     (function () {
-      const ver = (window.ORX_CONFIG && window.ORX_CONFIG.APP_VERSION) ? ('ORX Protocol ' + window.ORX_CONFIG.APP_VERSION) : 'ORX Protocol v4.2';
+      const ver = (window.ORX_CONFIG && window.ORX_CONFIG.APP_VERSION) ? ('ORX Protocol ' + window.ORX_CONFIG.APP_VERSION) : 'ORX Protocol v4.3';
       const badge = document.getElementById('appVersionBadge');
       const gateTag = document.getElementById('gateVersionTag');
       if (badge) badge.textContent = ver;
