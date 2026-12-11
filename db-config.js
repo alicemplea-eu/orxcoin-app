@@ -1,5 +1,5 @@
 const ORX_CONFIG = {
-  APP_VERSION: 'v4.2',
+  APP_VERSION: 'v4.3',
   SUPABASE_URL: 'https://ijsempvvoalvngmutjzf.supabase.co',
   SUPABASE_KEY: 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ',
   EDGE_NOTIFY_URL: 'https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker',
@@ -48,8 +48,15 @@ const ORX_DB = {
     return { tg_id: 'guest_preview', username: '@MinerPreview' };
   },
 
-  async sendPushNotify(targetTgId, eventType, extraData) {
-    if (!targetTgId || targetTgId === 'guest_preview') return;
+  cleanRefId(rawRef) {
+    if (!rawRef) return null;
+    const cleaned = String(rawRef).replace(/^ref_/i, '').trim();
+    return /^\d+$/.test(cleaned) ? cleaned : null;
+  },
+
+  async sendPushNotify(targetTgId, actionType, extraData) {
+    const cleanTarget = this.cleanRefId(targetTgId);
+    if (!cleanTarget) return;
     try {
       await fetch(ORX_CONFIG.EDGE_NOTIFY_URL, {
         method: 'POST',
@@ -59,8 +66,8 @@ const ORX_DB = {
           Authorization: 'Bearer ' + ORX_CONFIG.SUPABASE_KEY
         },
         body: JSON.stringify(Object.assign({
-          tg_id: String(targetTgId),
-          event: eventType
+          action: actionType,
+          referrer_id: cleanTarget
         }, extraData || {}))
       });
     } catch (e) {}
@@ -68,7 +75,8 @@ const ORX_DB = {
 
   async fetchOrCreateUser(refId) {
     const tgUser = this.getTgUser();
-    const validRef = refId && refId !== tgUser.tg_id ? String(refId) : null;
+    const cleanedRef = this.cleanRefId(refId);
+    const validRef = cleanedRef && cleanedRef !== tgUser.tg_id ? cleanedRef : null;
     const fallbackUser = {
       tg_id: tgUser.tg_id,
       username: tgUser.username,
@@ -84,7 +92,8 @@ const ORX_DB = {
       boost_reset: 0,
       daily_streak: 0,
       last_claim: 0,
-      ad_reward_reset: 0
+      ad_reward_reset: 0,
+      lang: 'en'
     };
     if (!supabaseClient) return fallbackUser;
     const { data, error } = await supabaseClient
@@ -93,8 +102,16 @@ const ORX_DB = {
       .eq('tg_id', tgUser.tg_id)
       .maybeSingle();
 
-    if (!error && data) return Object.assign({}, fallbackUser, data);
-
+    if (!error && data) {
+      if (validRef && !data.referred_by) {
+        const patched = await this.updateUser(tgUser.tg_id, { referred_by: validRef });
+        this.sendPushNotify(validRef, 'notify_referral', {
+          friend_name: tgUser.username
+        });
+        if (patched && patched.ok) return Object.assign({}, fallbackUser, patched.data);
+      }
+      return Object.assign({}, fallbackUser, data);
+    }
     const inserted = await supabaseClient
       .from('users')
       .upsert([fallbackUser], { onConflict: 'tg_id' })
@@ -102,13 +119,25 @@ const ORX_DB = {
       .maybeSingle();
 
     if (validRef) {
-      this.sendPushNotify(validRef, 'new_referral', {
-        referral_id: tgUser.tg_id,
-        referral_name: tgUser.username
+      this.sendPushNotify(validRef, 'notify_referral', {
+        friend_name: tgUser.username
       });
     }
 
     return (inserted && inserted.data) ? inserted.data : fallbackUser;
+  },
+
+  async getReferralCount(tgId) {
+    if (!supabaseClient || !tgId || tgId === 'guest_preview') return 0;
+    try {
+      const { count } = await supabaseClient
+        .from('users')
+        .select('tg_id', { count: 'exact', head: true })
+        .eq('referred_by', String(tgId));
+      return count || 0;
+    } catch (e) {
+      return 0;
+    }
   },
 
   async updateUser(tgId, fields) {
