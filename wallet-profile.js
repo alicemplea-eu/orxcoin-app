@@ -67,9 +67,8 @@ window.verifyAccountTON = async function () {
     window.ORX_STATE.user = res.data;
     await window.ORX_DB.logAction(u.tg_id, 'sovereign_verify', 0.05);
     if (u.referred_by) {
-      window.ORX_DB.sendPushNotify(u.referred_by, 'referral_verified', {
-        referral_id: u.tg_id,
-        referral_name: u.nickname || u.username
+      window.ORX_DB.sendPushNotify(u.referred_by, 'notify_verified', {
+        friend_name: u.nickname || u.username
       });
     }
     if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
@@ -216,6 +215,7 @@ window.renderDynamicViews = function () {
   const pStatus = document.getElementById('profileVerifyBadge');
   const pWallet = document.getElementById('profileWalletStatus');
   const pBal = document.getElementById('profileStatBalance');
+  const walletBalEl = document.getElementById('walletStackedBalance');
   const nickInput = document.getElementById('nicknameInput');
 
   if (pName) pName.textContent = displayName;
@@ -232,6 +232,7 @@ window.renderDynamicViews = function () {
       : window.t('not_connected');
   }
   if (pBal) pBal.textContent = `${Number(u.balance || 0).toFixed(4)} $ORX`;
+  if (walletBalEl) walletBalEl.textContent = `${Number(u.balance || 0).toFixed(6)} $ORX`;
 
   const wBtn = document.getElementById('connectWalletBtn');
   const vBtn = document.getElementById('verifyAccountBtn');
@@ -249,17 +250,32 @@ window.renderDynamicViews = function () {
 
 window.chooseFirstLanguage = function (code) {
   if (typeof window.setLanguage === 'function') {
-    window.setLanguage(code);
+    window.setLanguage(code, false);
   }
-  try {
-    localStorage.setItem('orx_lang_chosen', '1');
-  } catch (e) {}
   const modal = document.getElementById('firstLangModal');
   if (modal) modal.classList.remove('open');
 };
 
+function resolveStartParam() {
+  const tgParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
+  if (tgParam) return tgParam;
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get('tgWebAppStartParam') || urlParams.get('startapp') || urlParams.get('ref') || null;
+}
+
 (async function bootstrapORX() {
-  const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || null;
+  let savedLocalLang = null;
+  try {
+    savedLocalLang = localStorage.getItem('orx_lang_chosen');
+  } catch (e) {}
+
+  if (savedLocalLang && window.ORX_I18N && window.ORX_I18N[savedLocalLang]) {
+    window.setLanguage(savedLocalLang, true);
+  } else {
+    window.setLanguage('en', true);
+  }
+
+  const startParam = resolveStartParam();
   const stats = await window.ORX_DB.getNetworkStats();
   window.ORX_STATE.totalMiners = stats.totalMiners;
   window.ORX_STATE.networkMined = stats.totalMined;
@@ -267,14 +283,23 @@ window.chooseFirstLanguage = function (code) {
 
   const user = await window.ORX_DB.fetchOrCreateUser(startParam);
   window.ORX_STATE.user = user;
+
+  const serverLang = user && user.lang && window.ORX_I18N && window.ORX_I18N[user.lang] ? user.lang : null;
+  const effectiveLang = serverLang || (savedLocalLang && window.ORX_I18N[savedLocalLang] ? savedLocalLang : null);
+
+  if (effectiveLang) {
+    window.setLanguage(effectiveLang, true);
+  } else {
+    window.setLanguage('en', true);
+    const flModal = document.getElementById('firstLangModal');
+    if (flModal) flModal.classList.add('open');
+  }
+
+  const refCount = await window.ORX_DB.getReferralCount(user.tg_id);
+  const refCountEl = document.getElementById('invitedFriendsCount');
+  if (refCountEl) refCountEl.textContent = String(refCount);
+
   window.renderDynamicViews();
   updateHomeUI();
   setInterval(updateHomeUI, 1000);
-
-  try {
-    if (!localStorage.getItem('orx_lang_chosen')) {
-      const flModal = document.getElementById('firstLangModal');
-      if (flModal) flModal.classList.add('open');
-    }
-  } catch (e) {}
 })();
