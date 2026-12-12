@@ -16,7 +16,7 @@
     setTimeout(function () {
       gate.style.display = 'none';
       gate.classList.remove('gate-opening');
-    }, 450);
+    }, 800);
   };
 
   window.initTelegramWebApp = function () {
@@ -45,7 +45,6 @@
     window.ORX_STATE.tgId = 'guest_preview';
     window.ORX_STATE.isGuest = true;
   };
-
   window.ensureCaptchaModal = function () {
     let modal = document.getElementById('royalCaptchaModal');
     if (modal) return modal;
@@ -300,7 +299,7 @@
 
     setTimeout(function () {
       window.openRoyalGate();
-    }, 350);
+    }, 1600);
 
     window.syncUserWithSupabase();
   };
