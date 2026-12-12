@@ -15,30 +15,29 @@
   window.prepareRoyalGateVisuals = function () {
     const gate = window.getRoyalGateElement();
     if (!gate) return;
-    gate.style.display = 'flex';
-    gate.style.background = '#07090F';
-    const oldBtn = gate.querySelector('button, .enter-kingdom-btn, #enterKingdomBtn');
-    if (oldBtn) oldBtn.style.display = 'none';
 
     if (!document.getElementById('orxGateFxStyle')) {
       const st = document.createElement('style');
       st.id = 'orxGateFxStyle';
       st.textContent = [
-        '@keyframes royalGateSoftGlow{0%,100%{filter:brightness(1.03) drop-shadow(0 0 12px rgba(245,197,66,.35))}50%{filter:brightness(1.12) drop-shadow(0 0 22px rgba(245,197,66,.65))}}',
-        '.orx-gate-half{position:absolute;inset:0;background:url("royal-gate.png") center/cover no-repeat;transition:transform 1.15s cubic-bezier(.22,1,.36,1);animation:royalGateSoftGlow 2.4s infinite ease-in-out;will-change:transform}',
-        '.orx-gate-left{clip-path:inset(0 50% 0 0)}',
-        '.orx-gate-right{clip-path:inset(0 0 0 50%)}',
-        '.orx-center-seam{position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,rgba(245,197,66,.85),transparent);box-shadow:0 0 14px 2px rgba(245,197,66,.7);transition:opacity .35s ease}'
+        '#royalGate,#royalGateOverlay,.royal-gate{background:transparent!important;background-image:none!important;overflow:hidden!important}',
+        '#royalGate>*:not(.orx-gate-doors-wrap),#royalGateOverlay>*:not(.orx-gate-doors-wrap),.royal-gate>*:not(.orx-gate-doors-wrap){display:none!important}',
+        '.orx-gate-doors-wrap{position:fixed!important;inset:0!important;z-index:99999!important;pointer-events:none!important;overflow:hidden!important}',
+        '.orx-gate-half{position:absolute!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;background:url("royal-gate.png") center/cover no-repeat!important;transition:transform 1.25s cubic-bezier(.22,1,.36,1)!important;will-change:transform}',
+        '.orx-gate-left{clip-path:inset(0 50% 0 0)!important;transform:translateX(0)!important}',
+        '.orx-gate-right{clip-path:inset(0 0 0 50%)!important;transform:translateX(0)!important}',
+        '.orx-doors-open .orx-gate-left{transform:translateX(-102%)!important}',
+        '.orx-doors-open .orx-gate-right{transform:translateX(102%)!important}',
+        '.orx-center-seam{position:absolute!important;top:0!important;bottom:0!important;left:50%!important;width:2px!important;transform:translateX(-50%)!important;background:linear-gradient(180deg,transparent,rgba(245,197,66,.9),transparent)!important;box-shadow:0 0 14px 2px rgba(245,197,66,.75)!important;transition:opacity .3s ease!important}',
+        '.orx-doors-open .orx-center-seam{opacity:0!important}'
       ].join('');
       document.head.appendChild(st);
     }
 
-    if (!gate.querySelector('.orx-gate-left')) {
-      const origImg = gate.querySelector('img');
-      if (origImg) origImg.style.opacity = '0';
+    gate.style.setProperty('display', 'block', 'important');
+    if (!gate.querySelector('.orx-gate-doors-wrap')) {
       const wrap = document.createElement('div');
       wrap.className = 'orx-gate-doors-wrap';
-      wrap.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;';
       wrap.innerHTML = '<div class="orx-gate-half orx-gate-left"></div><div class="orx-gate-half orx-gate-right"></div><div class="orx-center-seam"></div>';
       gate.appendChild(wrap);
     }
@@ -46,17 +45,14 @@
   window.openRoyalGate = function () {
     const gate = window.getRoyalGateElement();
     if (!gate) return;
-    const left = gate.querySelector('.orx-gate-left');
-    const right = gate.querySelector('.orx-gate-right');
-    const seam = gate.querySelector('.orx-center-seam');
-    if (seam) seam.style.opacity = '0';
-    if (left) left.style.transform = 'translateX(-102%)';
-    if (right) right.style.transform = 'translateX(102%)';
-    gate.style.transition = 'background 1.1s ease';
-    gate.style.background = 'transparent';
+    const wrap = gate.querySelector('.orx-gate-doors-wrap');
+    if (wrap) {
+      void wrap.offsetWidth;
+      wrap.classList.add('orx-doors-open');
+    }
     setTimeout(function () {
-      gate.style.display = 'none';
-    }, 1180);
+      gate.style.setProperty('display', 'none', 'important');
+    }, 1300);
   };
 
   window.initTelegramWebApp = function () {
@@ -210,7 +206,7 @@
     window.prepareRoyalGateVisuals();
     window.initTelegramWebApp();
     if (typeof window.applyTranslations === 'function') window.applyTranslations(window.ORX_STATE.lang || 'en');
-    setTimeout(function () { window.openRoyalGate(); }, 1400);
+    setTimeout(function () { window.openRoyalGate(); }, 1350);
     window.syncUserWithSupabase();
   };
 
