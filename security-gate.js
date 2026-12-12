@@ -12,11 +12,29 @@
   window.openRoyalGate = function () {
     const gate = document.getElementById('royalGateOverlay');
     if (!gate) return;
-    gate.classList.add('gate-opening');
+    const leftDoor = gate.querySelector('.gate-door-left, .royal-gate-left, #gateLeftDoor');
+    const rightDoor = gate.querySelector('.gate-door-right, .royal-gate-right, #gateRightDoor');
+    const centerCrest = gate.querySelector('.gate-center-crest, .royal-gate-crest, .gate-content');
+
+    gate.classList.add('gate-opening', 'gate-opened', 'open');
+    if (leftDoor) {
+      leftDoor.style.transition = 'transform 1.1s cubic-bezier(0.22, 1, 0.36, 1)';
+      leftDoor.style.transform = 'translateX(-105%)';
+    }
+    if (rightDoor) {
+      rightDoor.style.transition = 'transform 1.1s cubic-bezier(0.22, 1, 0.36, 1)';
+      rightDoor.style.transform = 'translateX(105%)';
+    }
+    if (centerCrest) {
+      centerCrest.style.transition = 'opacity 0.6s ease, transform 0.8s ease';
+      centerCrest.style.opacity = '0';
+      centerCrest.style.transform = 'scale(1.08)';
+    }
+
     setTimeout(function () {
       gate.style.display = 'none';
       gate.classList.remove('gate-opening');
-    }, 800);
+    }, 1150);
   };
 
   window.initTelegramWebApp = function () {
@@ -25,6 +43,9 @@
       if (tg) {
         tg.ready();
         tg.expand();
+        if (typeof tg.enableClosingConfirmation === 'function') {
+          tg.enableClosingConfirmation();
+        }
         if (typeof tg.setHeaderColor === 'function') {
           tg.setHeaderColor('#07090F');
         }
@@ -299,7 +320,7 @@
 
     setTimeout(function () {
       window.openRoyalGate();
-    }, 1600);
+    }, 1400);
 
     window.syncUserWithSupabase();
   };
