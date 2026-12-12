@@ -1,4 +1,4 @@
-// =================================================================
+ // =================================================================
 // ORXcoin ($ORX) - Sovereign Security Gate & Anti-Sybil Engine (v4.4)
 // =================================================================
 
@@ -28,8 +28,9 @@
         '.orx-gate-right{clip-path:inset(0 0 0 50%)!important;transform:translateX(0)!important}',
         '.orx-doors-open .orx-gate-left{transform:translateX(-102%)!important}',
         '.orx-doors-open .orx-gate-right{transform:translateX(102%)!important}',
-        '.orx-center-seam{position:absolute!important;top:0!important;bottom:0!important;left:50%!important;width:2px!important;transform:translateX(-50%)!important;background:linear-gradient(180deg,transparent,rgba(245,197,66,.9),transparent)!important;box-shadow:0 0 14px 2px rgba(245,197,66,.75)!important;transition:opacity .3s ease!important}',
-        '.orx-doors-open .orx-center-seam{opacity:0!important}'
+        '.orx-center-seam{position:absolute!important;top:0!important;bottom:0!important;left:50%;width:2px!important;transform:translateX(-50%)!important;background:linear-gradient(180deg,transparent,rgba(245,197,66,.9),transparent)!important;box-shadow:0 0 14px 2px rgba(245,197,66,.75)!important;transition:opacity .3s ease!important}',
+        '.orx-doors-open .orx-center-seam,.orx-doors-open .orx-gate-ver-pill{opacity:0!important}',
+        '.orx-gate-ver-pill{position:absolute!important;right:14px!important;bottom:14px!important;z-index:100001!important;padding:6px 14px!important;border-radius:999px!important;background:rgba(7,9,15,.82)!important;border:1px solid rgba(245,197,66,.55)!important;color:#F8FAFC!important;font-size:12px!important;font-weight:700!important;letter-spacing:.4px!important;backdrop-filter:blur(8px)!important;transition:opacity .3s ease!important}'
       ].join('');
       document.head.appendChild(st);
     }
@@ -38,7 +39,7 @@
     if (!gate.querySelector('.orx-gate-doors-wrap')) {
       const wrap = document.createElement('div');
       wrap.className = 'orx-gate-doors-wrap';
-      wrap.innerHTML = '<div class="orx-gate-half orx-gate-left"></div><div class="orx-gate-half orx-gate-right"></div><div class="orx-center-seam"></div>';
+      wrap.innerHTML = '<div class="orx-gate-half orx-gate-left"></div><div class="orx-gate-half orx-gate-right"></div><div class="orx-center-seam"></div><div class="orx-gate-ver-pill">ORX Protocol ' + window.APP_VERSION + '</div>';
       gate.appendChild(wrap);
     }
   };
