@@ -1,305 +1,234 @@
-let tonConnectUI = null;
+// =================================================================
+// ORXcoin ($ORX) - TON Wallet, Sovereign Verify, Friends & Leaderboard (v4.4)
+// Under 250 lines
+// =================================================================
 
-function initTonConnect() {
-  if (window.TON_CONNECT_UI && !tonConnectUI) {
+(function () {
+  window.tonConnectUI = null;
+
+  window.initOrxTonConnect = function () {
+    if (window.tonConnectUI) return window.tonConnectUI;
     try {
-      tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-        manifestUrl: window.ORX_CONFIG.MANIFEST_URL
-      });
-      tonConnectUI.onStatusChange(async (wallet) => {
-        const u = window.ORX_STATE.user;
-        if (!u || !wallet || !wallet.account) return;
-        const addr = wallet.account.address;
-        if (window.supabaseClient) {
-          const { data: existing } = await window.supabaseClient
-            .from('users')
-            .select('tg_id')
-            .eq('wallet_address', addr)
-            .neq('tg_id', String(u.tg_id))
-            .maybeSingle();
-          if (existing) {
-            showToast('One Wallet = One Account');
-            tonConnectUI.disconnect();
-            return;
+      if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
+        window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: window.ORX_CONFIG.WEB_URL + '/tonconnect-manifest.json',
+          buttonRootId: null
+        });
+        window.tonConnectUI.onStatusChange(async function (wallet) {
+          const addr = wallet && wallet.account && wallet.account.address ? String(wallet.account.address) : '';
+          window.ORX_STATE.walletAddress = addr;
+          if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
+          const sb = window.initOrxSupabase();
+          if (sb && window.ORX_STATE.tgId && !window.ORX_STATE.isGuest && addr) {
+            await sb.from('users').update({
+              wallet_address: addr,
+              updated_at: new Date().toISOString()
+            }).eq('tg_id', window.ORX_STATE.tgId);
           }
-        }
-        const res = await window.ORX_DB.updateUser(u.tg_id, { wallet_address: addr });
-        if (res && res.ok) {
-          window.ORX_STATE.user = res.data;
-          window.renderDynamicViews();
-        } else {
-          showToast('Server sync failed. Wallet not saved.');
-        }
-      });
+        });
+      }
     } catch (e) {}
-  }
-}
+    return window.tonConnectUI;
+  };
 
-window.connectTonWallet = async function () {
-  initTonConnect();
-  if (tonConnectUI) {
-    await tonConnectUI.openModal();
-  }
-};
+  window.handleConnectTonWallet = async function () {
+    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
+    const ui = window.initOrxTonConnect();
+    if (!ui) return;
+    if (window.ORX_STATE.walletAddress) {
+      await ui.disconnect();
+      window.ORX_STATE.walletAddress = '';
+      if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
+    } else {
+      await ui.openModal();
+    }
+  };
 
-window.verifyAccountTON = async function () {
-  const u = window.ORX_STATE.user;
-  if (!u) return;
-  if (!u.wallet_address) {
-    await window.connectTonWallet();
-    return;
-  }
-  if (!tonConnectUI) initTonConnect();
-  try {
-    const tx = {
-      validUntil: Math.floor(Date.now() / 1000) + 600,
-      messages: [{
-        address: window.ORX_CONFIG.TREASURY_WALLET,
-        amount: window.ORX_CONFIG.VERIFY_TON_NANO
-      }]
-    };
-    await tonConnectUI.sendTransaction(tx);
-    const res = await window.ORX_DB.updateUser(u.tg_id, { is_verified: true });
-    if (!res || !res.ok) {
-      showToast('Server sync failed. Please contact support.');
+  window.handleSovereignVerify = async function () {
+    const st = window.ORX_STATE;
+    if (st.isVerified) return;
+    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
+
+    const ui = window.initOrxTonConnect();
+    if (!ui || !st.walletAddress) {
+      if (ui) await ui.openModal();
       return;
     }
-    window.ORX_STATE.user = res.data;
-    await window.ORX_DB.logAction(u.tg_id, 'sovereign_verify', 0.05);
-    if (u.referred_by) {
-      window.ORX_DB.sendPushNotify(u.referred_by, 'notify_verified', {
-        friend_name: u.nickname || u.username
-      });
-    }
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
-    window.renderDynamicViews();
-  } catch (e) {}
-};
 
-window.selectPresetAvatar = function (url) {
-  const preview = document.getElementById('profileAvatarPreview');
-  const topAvatar = document.getElementById('topAvatarImg');
-  if (preview) {
-    preview.src = url;
-    preview.dataset.selectedUrl = url;
-  }
-  if (topAvatar) topAvatar.src = url;
-};
+    try {
+      const tx = {
+        validUntil: Math.floor(Date.now() / 1000) + 600,
+        messages: [
+          {
+            address: window.ORX_CONFIG.TREASURY_WALLET,
+            amount: window.ORX_CONFIG.SOVEREIGN_FEE_NANO
+          }
+        ]
+      };
+      const result = await ui.sendTransaction(tx);
+      if (result && result.boc) {
+        if (window.ORX_AUDIO) window.ORX_AUDIO.playCoinCollect();
+        st.isVerified = true;
+        if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
 
-window.handleAvatarUpload = function (input) {
-  const file = input && input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function (ev) {
-    const img = new Image();
-    img.onload = function () {
-      const canvas = document.createElement('canvas');
-      canvas.width = 160;
-      canvas.height = 160;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, 160, 160);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-      window.selectPresetAvatar(dataUrl);
-    };
-    img.src = ev.target.result;
+        const sb = window.initOrxSupabase();
+        if (sb && st.tgId && !st.isGuest) {
+          await sb.from('users').update({
+            is_verified: true,
+            wallet_address: st.walletAddress,
+            updated_at: new Date().toISOString()
+          }).eq('tg_id', st.tgId);
+
+          await sb.from('user_logs').insert({
+            tg_id: st.tgId,
+            action_type: 'sovereign_verify',
+            amount: 0.05
+          });
+
+          if (st.referredBy) {
+            window.callHyperWorker({
+              action: 'notify_verified',
+              referrer_id: st.referredBy,
+              friend_name: window.getDisplayName(st.user || { tg_id: st.tgId })
+            });
+          }
+        }
+      }
+    } catch (e) {}
   };
-  reader.readAsDataURL(file);
-};
-window.saveCustomProfile = async function () {
-  const u = window.ORX_STATE.user;
-  if (!u) return;
-  const nickInput = document.getElementById('nicknameInput');
-  const preview = document.getElementById('profileAvatarPreview');
-  const nickname = nickInput ? nickInput.value.trim().slice(0, 24) : '';
-  const avatarUrl = preview && preview.dataset.selectedUrl ? preview.dataset.selectedUrl : u.avatar_url;
-  const finalNick = nickname || u.nickname || u.username;
+  window.loadFriendsAndWithdrawals = async function () {
+    const sb = window.initOrxSupabase();
+    const st = window.ORX_STATE;
+    if (!sb || !st.tgId || st.isGuest) {
+      st.invitedFriends = [];
+      st.withdrawals = [];
+      return;
+    }
 
-  const res = await window.ORX_DB.updateUser(u.tg_id, {
-    nickname: finalNick,
-    avatar_url: avatarUrl || null
-  });
-  if (!res || !res.ok) {
-    showToast('Server sync failed. Profile not saved.');
-    return;
-  }
-  window.ORX_STATE.user = res.data;
-  if (preview) delete preview.dataset.selectedUrl;
-  if (window.ORX_AUDIO) window.ORX_AUDIO.playReward();
-  showToast(window.t('profile_saved'));
-  window.renderDynamicViews();
-};
+    try {
+      const { data: friends } = await sb
+        .from('users')
+        .select('tg_id, username, nickname, is_verified, completed_sessions, created_at')
+        .eq('referred_by', st.tgId)
+        .neq('tg_id', 'guest_preview');
+      st.invitedFriends = friends || [];
+    } catch (e) {
+      st.invitedFriends = [];
+    }
 
-window.getInviteUrl = function () {
-  const u = window.ORX_STATE.user;
-  const id = u && u.tg_id ? u.tg_id : '0';
-  return `${window.ORX_CONFIG.APP_URL}?startapp=${id}`;
-};
+    try {
+      const { data: wds } = await sb
+        .from('withdrawals')
+        .select('*')
+        .eq('tg_id', st.tgId)
+        .order('created_at', { ascending: false })
+        .limit(10);
+      st.withdrawals = wds || [];
+    } catch (e) {
+      st.withdrawals = [];
+    }
+  };
 
-window.shareInviteLink = function () {
-  const url = window.getInviteUrl();
-  const text = 'Mine $ORX on TON with me in ORXcoin!';
-  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-    window.Telegram.WebApp.openTelegramLink(shareUrl);
-  } else {
-    window.open(shareUrl, '_blank');
-  }
-};
+  window.renderInvitedFriendsSection = function () {
+    const st = window.ORX_STATE;
+    const friends = st.invitedFriends || [];
+    const countEl = document.getElementById('invitedFriendsCount');
+    const qualifiedEl = document.getElementById('qualifiedFriendsCount');
+    const listEl = document.getElementById('invitedFriendsList');
 
-window.copyInviteLink = async function () {
-  const url = window.getInviteUrl();
-  try {
-    await navigator.clipboard.writeText(url);
-  } catch (e) {
-    const ta = document.createElement('textarea');
-    ta.value = url;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-  }
-  showToast(window.t('link_copied'));
-};
+    const qualifiedCount = friends.filter(function (f) {
+      return Boolean(f.is_verified) && Number(f.completed_sessions || 0) >= 1;
+    }).length;
 
-window.openLeaderboard = async function () {
-  const modal = document.getElementById('leaderboardModal');
-  const list = document.getElementById('leaderboardList');
-  if (!modal || !list) return;
-  modal.classList.add('open');
-  list.innerHTML = `<div class="lb-loading">${window.t('loading')}</div>`;
-  if (!window.supabaseClient) return;
+    if (countEl) countEl.textContent = String(friends.length);
+    if (qualifiedEl) qualifiedEl.textContent = String(qualifiedCount);
 
-  const { data } = await window.supabaseClient
-    .from('users')
-    .select('tg_id, username, nickname, balance, is_verified')
-    .order('balance', { ascending: false })
-    .limit(20);
+    if (!listEl) return;
+    if (friends.length === 0) {
+      listEl.innerHTML = '<div class="empty-friends-note">' + window.t('no_friends_yet', 'No allies invited yet. Share your royal link to build your legion.') + '</div>';
+      return;
+    }
 
-  if (!Array.isArray(data) || data.length === 0) {
-    list.innerHTML = `<div class="lb-loading">0 Miners</div>`;
-    return;
-  }
+    listEl.innerHTML = friends.map(function (f) {
+      const verified = Boolean(f.is_verified);
+      const dotClass = verified ? 'status-dot-green' : 'status-dot-red';
+      const statusText = verified
+        ? window.t('status_verified', 'Verified')
+        : window.t('status_pending', 'Pending');
+      const name = window.getDisplayName(f);
+      return [
+        '<div class="friend-ally-row">',
+        '  <div class="friend-ally-left">',
+        '    <span class="friend-status-dot ' + dotClass + '"></span>',
+        '    <span class="friend-ally-name">' + name + '</span>',
+        '  </div>',
+        '  <div class="friend-ally-right">',
+        '    <span class="friend-status-pill ' + (verified ? 'verified' : 'pending') + '">' + statusText + '</span>',
+        '    <span class="friend-id-badge">ID: ' + String(f.tg_id) + '</span>',
+        '  </div>',
+        '</div>'
+      ].join('');
+    }).join('');
+  };
+  window.getInviteLink = function () {
+    const id = window.ORX_STATE && window.ORX_STATE.tgId ? window.ORX_STATE.tgId : '';
+    if (!id || id === 'guest_preview') return window.ORX_CONFIG.APP_LINK;
+    return window.ORX_CONFIG.APP_LINK + '?startapp=ref_' + id;
+  };
 
-  list.innerHTML = data.map((row, idx) => {
-    const name = row.nickname || row.username || ('Miner #' + row.tg_id);
-    const badge = row.is_verified ? '<span class="verified-star">★</span>' : '';
-    return `<div class="lb-row">
-      <span class="lb-rank">#${idx + 1}</span>
-      <span class="lb-name">${name} ${badge}</span>
-      <span class="lb-bal">${Number(row.balance || 0).toFixed(4)} $ORX</span>
-    </div>`;
-  }).join('');
-};
+  window.handleCopyInviteLink = function () {
+    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
+    const link = window.getInviteLink();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).catch(function () {});
+    }
+    const btn = document.getElementById('copyInviteBtn');
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = '✓ ' + orig;
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    }
+  };
 
-window.closeLeaderboard = function () {
-  const modal = document.getElementById('leaderboardModal');
-  if (modal) modal.classList.remove('open');
-};
+  window.handleShareInviteLink = function () {
+    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
+    const link = window.getInviteLink();
+    const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('👑 Join ORXcoin ($ORX) on TON and claim your early Royal Pioneer position!');
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && typeof tg.openTelegramLink === 'function') {
+      tg.openTelegramLink(shareUrl);
+    } else {
+      window.open(shareUrl, '_blank');
+    }
+  };
 
-window.renderDynamicViews = function () {
-  const u = window.ORX_STATE.user;
-  if (!u) return;
-  const displayName = u.nickname || u.username || 'Miner';
-  const avatarSrc = u.avatar_url || 'logo.png.jpg';
-
-  const topName = document.getElementById('topProfileName');
-  const topAvatar = document.getElementById('topAvatarImg');
-  const topBadge = document.getElementById('topVerifiedBadge');
-  if (topName) topName.textContent = displayName;
-  if (topAvatar) topAvatar.src = avatarSrc;
-  if (topBadge) topBadge.style.display = u.is_verified ? 'inline-flex' : 'none';
-
-  const pName = document.getElementById('profileDisplayName');
-  const pId = document.getElementById('profileTgId');
-  const pAvatar = document.getElementById('profileAvatarPreview');
-  const pStatus = document.getElementById('profileVerifyBadge');
-  const pWallet = document.getElementById('profileWalletStatus');
-  const pBal = document.getElementById('profileStatBalance');
-  const walletBalEl = document.getElementById('walletStackedBalance');
-  const nickInput = document.getElementById('nicknameInput');
-
-  if (pName) pName.textContent = displayName;
-  if (pId) pId.textContent = `ID: ${u.tg_id}`;
-  if (pAvatar && !pAvatar.dataset.selectedUrl) pAvatar.src = avatarSrc;
-  if (nickInput && !nickInput.value) nickInput.value = u.nickname || '';
-  if (pStatus) {
-    pStatus.textContent = u.is_verified ? window.t('verified_badge') : window.t('unverified_badge');
-    pStatus.className = 'status-pill ' + (u.is_verified ? 'is-verified' : 'is-unverified');
-  }
-  if (pWallet) {
-    pWallet.textContent = u.wallet_address
-      ? `${u.wallet_address.slice(0, 6)}...${u.wallet_address.slice(-4)}`
-      : window.t('not_connected');
-  }
-  if (pBal) pBal.textContent = `${Number(u.balance || 0).toFixed(4)} $ORX`;
-  if (walletBalEl) walletBalEl.textContent = `${Number(u.balance || 0).toFixed(6)} $ORX`;
-
-  const wBtn = document.getElementById('connectWalletBtn');
-  const vBtn = document.getElementById('verifyAccountBtn');
-  if (wBtn) {
-    wBtn.textContent = u.wallet_address
-      ? `${u.wallet_address.slice(0, 6)}...${u.wallet_address.slice(-4)}`
-      : window.t('connect_wallet');
-  }
-  if (vBtn) {
-    vBtn.disabled = Boolean(u.is_verified);
-    vBtn.textContent = u.is_verified ? window.t('verified_badge') : window.t('verify_btn');
-  }
-  if (typeof window.renderEarnView === 'function') window.renderEarnView();
-};
-
-window.chooseFirstLanguage = function (code) {
-  if (typeof window.setLanguage === 'function') {
-    window.setLanguage(code, false);
-  }
-  const modal = document.getElementById('firstLangModal');
-  if (modal) modal.classList.remove('open');
-};
-
-function resolveStartParam() {
-  const tgParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
-  if (tgParam) return tgParam;
-  const urlParams = new URLSearchParams(window.location.search);
-  return urlParams.get('tgWebAppStartParam') || urlParams.get('startapp') || urlParams.get('ref') || null;
-}
-
-(async function bootstrapORX() {
-  let savedLocalLang = null;
-  try {
-    savedLocalLang = localStorage.getItem('orx_lang_chosen');
-  } catch (e) {}
-
-  if (savedLocalLang && window.ORX_I18N && window.ORX_I18N[savedLocalLang]) {
-    window.setLanguage(savedLocalLang, true);
-  } else {
-    window.setLanguage('en', true);
-  }
-
-  const startParam = resolveStartParam();
-  const stats = await window.ORX_DB.getNetworkStats();
-  window.ORX_STATE.totalMiners = stats.totalMiners;
-  window.ORX_STATE.networkMined = stats.totalMined;
-  window.ORX_STATE.baseRate = window.ORX_DB.getBaseRateByMiners(stats.totalMiners);
-
-  const user = await window.ORX_DB.fetchOrCreateUser(startParam);
-  window.ORX_STATE.user = user;
-
-  const serverLang = user && user.lang && window.ORX_I18N && window.ORX_I18N[user.lang] ? user.lang : null;
-  const effectiveLang = serverLang || (savedLocalLang && window.ORX_I18N[savedLocalLang] ? savedLocalLang : null);
-
-  if (effectiveLang) {
-    window.setLanguage(effectiveLang, true);
-  } else {
-    window.setLanguage('en', true);
-    const flModal = document.getElementById('firstLangModal');
-    if (flModal) flModal.classList.add('open');
-  }
-
-  const refCount = await window.ORX_DB.getReferralCount(user.tg_id);
-  const refCountEl = document.getElementById('invitedFriendsCount');
-  if (refCountEl) refCountEl.textContent = String(refCount);
-
-  window.renderDynamicViews();
-  updateHomeUI();
-  setInterval(updateHomeUI, 1000);
+  window.openRoyalLeaderboardModal = function () {
+    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
+    let modal = document.getElementById('royalLeaderboardModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'royalLeaderboardModal';
+      modal.className = 'royal-modal-backdrop';
+      modal.onclick = function (e) { if (e.target === modal) modal.style.display = 'none'; };
+      modal.innerHTML = [
+        '<div class="royal-modal-card leaderboard-glass-card">',
+        '  <div class="leaderboard-header">',
+        '    <h3 id="lbModalTitle" class="royal-modal-title">🏆 Royal Leaderboard</h3>',
+        '    <button type="button" class="modal-close-x" onclick="document.getElementById(\'royalLeaderboardModal\').style.display=\'none\'">✕</button>',
+        '  </div>',
+        '  <div id="lbModalBody" class="leaderboard-body-box"></div>',
+        '</div>'
+      ].join('');
+      document.body.appendChild(modal);
+    }
+    const titleEl = document.getElementById('lbModalTitle');
+    const bodyEl = document.getElementById('lbModalBody');
+    if (titleEl) titleEl.textContent = '🏆 ' + window.t('leaderboard_title', 'Royal Leaderboard');
+    if (bodyEl) {
+      if (!window.ORX_CONFIG.LEADERBOARD_OPEN) {
+        bodyEl.innerHTML = '<div class="lb-coming-soon-box">' + window.t('coming_soon', 'Coming soon...') + '</div>';
+      }
+    }
+    modal.style.display = 'flex';
+  };
 })();
