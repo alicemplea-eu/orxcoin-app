@@ -1,208 +1,180 @@
-const ORX_CONFIG = {
-  APP_VERSION: 'v4.3',
+// =================================================================
+// ORXcoin ($ORX) - Core Configuration & Supabase Bridge (v4.4)
+// =================================================================
+
+window.APP_VERSION = 'v4.4';
+
+window.ORX_CONFIG = {
+  APP_VERSION: 'v4.4',
+  LEADERBOARD_OPEN: false,
+  BOT_USERNAME: 'ORXcoin_mine_bot',
+  APP_LINK: 'https://t.me/ORXcoin_mine_bot/app',
+  WEB_URL: 'https://orxcoin-app.vercel.app',
+
   SUPABASE_URL: 'https://ijsempvvoalvngmutjzf.supabase.co',
   SUPABASE_KEY: 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ',
-  EDGE_NOTIFY_URL: 'https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker',
+  HYPER_WORKER_URL: 'https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker',
+
   TREASURY_WALLET: 'UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx',
-  MANIFEST_URL: 'https://orxcoin-app.vercel.app/tonconnect-manifest.json',
+  SOVEREIGN_FEE_TON: '0.05',
+  SOVEREIGN_FEE_NANO: '50000000',
+
   ADSGRAM_BLOCK_ID: '64453',
-  BOT_USERNAME: 'ORXcoin_mine_bot',
-  APP_URL: 'https://t.me/ORXcoin_mine_bot/app',
+
   TOTAL_SUPPLY: 99000000,
-  MINING_POOL_CAP: 69300000,
+  MINING_CAP: 69300000,
   SESSION_SECONDS: 28800,
+  SESSION_MS: 28800000,
+  BASE_RATE_PER_HOUR: 0.01,
+  BOOST_PERCENT_PER_AD: 0.015,
   MAX_DAILY_BOOSTS: 30,
-  BOOST_PER_AD: 0.015,
-  WATCH_AD_REWARD: 0.01,
-  WATCH_AD_COOLDOWN: 21600,
-  VERIFY_TON_NANO: '50000000'
+  AD_REWARD_AMOUNT: 0.01,
+  AD_REWARD_COOLDOWN_MS: 21600000,
+
+  WITHDRAW_MIN: 10.0,
+  WITHDRAW_MAX: 200.0,
+  WITHDRAW_FEE_RATE: 0.05,
+
+  HODL_TIERS: [
+    { level: 1, minBalance: 10, taskReward: 0.005, speedBonus: 0.01 },
+    { level: 2, minBalance: 25, taskReward: 0.012, speedBonus: 0.03 },
+    { level: 3, minBalance: 50, taskReward: 0.025, speedBonus: 0.05 },
+    { level: 4, minBalance: 100, taskReward: 0.050, speedBonus: 0.10 },
+    { level: 5, minBalance: 250, taskReward: 0.120, speedBonus: 0.15 }
+  ],
+
+  DAILY_REWARDS: [0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.050]
 };
 
-let supabaseClient = null;
-if (window.supabase && typeof window.supabase.createClient === 'function') {
-  supabaseClient = window.supabase.createClient(
-    ORX_CONFIG.SUPABASE_URL,
-    ORX_CONFIG.SUPABASE_KEY,
-    {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: {
-        headers: {
-          apikey: ORX_CONFIG.SUPABASE_KEY,
-          Authorization: 'Bearer ' + ORX_CONFIG.SUPABASE_KEY
-        }
-      }
+window.supabaseClient = null;
+
+window.initOrxSupabase = function () {
+  if (window.supabaseClient) return window.supabaseClient;
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    window.supabaseClient = window.supabase.createClient(
+      window.ORX_CONFIG.SUPABASE_URL,
+      window.ORX_CONFIG.SUPABASE_KEY
+    );
+  }
+  return window.supabaseClient;
+};
+
+window.initOrxSupabase();
+
+window.normalizeTimestampMs = function (val) {
+  const num = Number(val || 0);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return num < 100000000000 ? num * 1000 : num;
+};
+
+window.getHodlSpeedBonus = function (balance) {
+  const bal = Number(balance || 0);
+  let bonus = 0;
+  for (const tier of window.ORX_CONFIG.HODL_TIERS) {
+    if (bal >= tier.minBalance) {
+      bonus = tier.speedBonus;
     }
-  );
-}
+  }
+  return bonus;
+};
 
-const ORX_DB = {
-  getTgUser() {
-    const tg = window.Telegram && window.Telegram.WebApp;
-    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if (u && u.id) {
-      return {
-        tg_id: String(u.id),
-        username: u.username ? '@' + u.username : (u.first_name || 'Miner')
-      };
+window.generateDeviceHash = async function () {
+  try {
+    const raw = [
+      navigator.userAgent || '',
+      navigator.platform || '',
+      screen.width + 'x' + screen.height,
+      screen.colorDepth || '',
+      Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+      navigator.hardwareConcurrency || '',
+      navigator.deviceMemory || ''
+    ].join('|');
+
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest(
+        'SHA-256',
+        new TextEncoder().encode(raw)
+      );
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
     }
-    return { tg_id: 'guest_preview', username: '@MinerPreview' };
-  },
-
-  cleanRefId(rawRef) {
-    if (!rawRef) return null;
-    const cleaned = String(rawRef).replace(/^ref_/i, '').trim();
-    return /^\d+$/.test(cleaned) ? cleaned : null;
-  },
-
-  async sendPushNotify(targetTgId, actionType, extraData) {
-    const cleanTarget = this.cleanRefId(targetTgId);
-    if (!cleanTarget) return;
-    try {
-      await fetch(ORX_CONFIG.EDGE_NOTIFY_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: ORX_CONFIG.SUPABASE_KEY,
-          Authorization: 'Bearer ' + ORX_CONFIG.SUPABASE_KEY
-        },
-        body: JSON.stringify(Object.assign({
-          action: actionType,
-          referrer_id: cleanTarget
-        }, extraData || {}))
-      });
-    } catch (e) {}
-  },
-
-  async fetchOrCreateUser(refId) {
-    const tgUser = this.getTgUser();
-    const cleanedRef = this.cleanRefId(refId);
-    const validRef = cleanedRef && cleanedRef !== tgUser.tg_id ? cleanedRef : null;
-    const fallbackUser = {
-      tg_id: tgUser.tg_id,
-      username: tgUser.username,
-      nickname: tgUser.username.replace('@', ''),
-      avatar_url: null,
-      balance: 0,
-      mining_end: 0,
-      notified: false,
-      is_verified: false,
-      wallet_address: null,
-      referred_by: validRef,
-      boost_count: 0,
-      boost_reset: 0,
-      daily_streak: 0,
-      last_claim: 0,
-      ad_reward_reset: 0,
-      lang: 'en'
-    };
-    if (!supabaseClient) return fallbackUser;
-    const { data, error } = await supabaseClient
-      .from('users')
-      .select('*')
-      .eq('tg_id', tgUser.tg_id)
-      .maybeSingle();
-
-    if (!error && data) {
-      if (validRef && !data.referred_by) {
-        const patched = await this.updateUser(tgUser.tg_id, { referred_by: validRef });
-        this.sendPushNotify(validRef, 'notify_referral', {
-          friend_name: tgUser.username
-        });
-        if (patched && patched.ok) return Object.assign({}, fallbackUser, patched.data);
-      }
-      return Object.assign({}, fallbackUser, data);
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = (hash << 5) - hash + raw.charCodeAt(i);
+      hash |= 0;
     }
-    const inserted = await supabaseClient
-      .from('users')
-      .upsert([fallbackUser], { onConflict: 'tg_id' })
-      .select()
-      .maybeSingle();
-
-    if (validRef) {
-      this.sendPushNotify(validRef, 'notify_referral', {
-        friend_name: tgUser.username
-      });
-    }
-
-    return (inserted && inserted.data) ? inserted.data : fallbackUser;
-  },
-
-  async getReferralCount(tgId) {
-    if (!supabaseClient || !tgId || tgId === 'guest_preview') return 0;
-    try {
-      const { count } = await supabaseClient
-        .from('users')
-        .select('tg_id', { count: 'exact', head: true })
-        .eq('referred_by', String(tgId));
-      return count || 0;
-    } catch (e) {
-      return 0;
-    }
-  },
-
-  async updateUser(tgId, fields) {
-    const current = window.ORX_STATE && window.ORX_STATE.user ? window.ORX_STATE.user : {};
-    const merged = Object.assign({}, current, fields, { tg_id: String(tgId) });
-    if (!supabaseClient || !tgId) return { ok: false, data: merged };
-
-    const { data, error } = await supabaseClient
-      .from('users')
-      .update(fields)
-      .eq('tg_id', String(tgId))
-      .select()
-      .maybeSingle();
-
-    if (error || !data) {
-      const retry = await supabaseClient
-        .from('users')
-        .upsert([merged], { onConflict: 'tg_id' })
-        .select()
-        .maybeSingle();
-      if (retry.error || !retry.data) {
-        return { ok: false, data: current };
-      }
-      return { ok: true, data: retry.data };
-    }
-
-    return { ok: true, data: data };
-  },
-
-  async logAction(tgId, actionType, amount) {
-    if (!supabaseClient || !tgId) return false;
-    try {
-      const { error } = await supabaseClient.from('user_logs').insert([{
-        tg_id: String(tgId),
-        action_type: actionType,
-        amount: Number(amount || 0)
-      }]);
-      return !error;
-    } catch (e) {
-      return false;
-    }
-  },
-
-  async getNetworkStats() {
-    if (!supabaseClient) return { totalMiners: 1, totalMined: 0 };
-    const { count } = await supabaseClient
-      .from('users')
-      .select('tg_id', { count: 'exact', head: true });
-    const { data } = await supabaseClient
-      .from('users')
-      .select('balance');
-    const totalMined = Array.isArray(data)
-      ? data.reduce((sum, r) => sum + Number(r.balance || 0), 0)
-      : 0;
-    return { totalMiners: count || 1, totalMined: totalMined };
-  },
-
-  getBaseRateByMiners(totalMiners) {
-    if (totalMiners >= 1000000) return 0.0005;
-    if (totalMiners >= 500000) return 0.0010;
-    if (totalMiners >= 100000) return 0.0025;
-    return 0.0100;
+    return 'fb_' + Math.abs(hash).toString(16);
+  } catch (e) {
+    return 'unknown_device';
+  }
+};
+window.callHyperWorker = async function (payload) {
+  try {
+    const res = await fetch(window.ORX_CONFIG.HYPER_WORKER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: window.ORX_CONFIG.SUPABASE_KEY,
+        Authorization: 'Bearer ' + window.ORX_CONFIG.SUPABASE_KEY
+      },
+      body: JSON.stringify(payload || {})
+    });
+    return await res.json();
+  } catch (err) {
+    return { ok: false, error: String(err) };
   }
 };
 
-window.ORX_CONFIG = ORX_CONFIG;
-window.supabaseClient = supabaseClient;
-window.ORX_DB = ORX_DB;
+window.ORX_STATE = {
+  user: null,
+  tgUser: null,
+  tgId: '',
+  isGuest: false,
+  isVerified: false,
+  walletAddress: '',
+  balance: 0,
+  miningEnd: 0,
+  notified: false,
+  boostCount: 0,
+  boostReset: 0,
+  dailyStreak: 0,
+  lastClaim: 0,
+  adRewardReset: 0,
+  hodlClaimReset: 0,
+  completedSessions: 0,
+  referredBy: '',
+  invitedFriends: [],
+  withdrawals: [],
+  networkTotalMined: 0,
+  deviceHash: '',
+  ipHash: '',
+  antiFarmBlocked: false,
+  antiFarmReason: '',
+  lang: localStorage.getItem('orx_lang_chosen') || 'en'
+};
+
+window.extractStartAppRef = function () {
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const initRef = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    const urlParams = new URLSearchParams(window.location.search);
+    const queryRef = urlParams.get('tgWebAppStartParam') || urlParams.get('startapp') || urlParams.get('ref');
+    const raw = String(initRef || queryRef || '').trim();
+    const cleaned = raw.replace(/^ref_/i, '').replace(/[^0-9]/g, '');
+    return cleaned || '';
+  } catch (e) {
+    return '';
+  }
+};
+
+window.getDisplayName = function (userObj) {
+  if (!userObj) return 'Miner';
+  if (userObj.nickname && String(userObj.nickname).trim()) {
+    return String(userObj.nickname).trim();
+  }
+  if (userObj.username && String(userObj.username).trim()) {
+    return '@' + String(userObj.username).replace(/^@/, '').trim();
+  }
+  return 'Miner #' + String(userObj.tg_id || '');
+};
