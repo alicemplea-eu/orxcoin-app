@@ -3,11 +3,20 @@
 // =================================================================
 
 (function () {
+  if (document.documentElement) document.documentElement.style.backgroundColor = '#07090F';
+  if (document.body) document.body.style.backgroundColor = '#07090F';
+
   window.ORX_SECURITY = { captchaVerifiedUntil: 0, pendingCallback: null, currentAnswer: 0 };
 
+  window.getRoyalGateElement = function () {
+    return document.getElementById('royalGate') || document.getElementById('royalGateOverlay') || document.querySelector('.royal-gate');
+  };
+
   window.prepareRoyalGateVisuals = function () {
-    const gate = document.getElementById('royalGateOverlay');
+    const gate = window.getRoyalGateElement();
     if (!gate) return;
+    gate.style.display = 'flex';
+    gate.style.background = '#07090F';
     const oldBtn = gate.querySelector('button, .enter-kingdom-btn, #enterKingdomBtn');
     if (oldBtn) oldBtn.style.display = 'none';
 
@@ -15,16 +24,11 @@
       const st = document.createElement('style');
       st.id = 'orxGateFxStyle';
       st.textContent = [
-        '@keyframes royalGatePulse{0%,100%{filter:brightness(1.06) drop-shadow(0 0 18px rgba(245,197,66,.55))}50%{filter:brightness(1.22) drop-shadow(0 0 34px rgba(56,189,248,.85))}}',
-        '@keyframes pillarNeonGlow{0%,100%{opacity:.65;box-shadow:0 0 24px 6px rgba(56,189,248,.75),inset 0 0 18px rgba(245,197,66,.8)}50%{opacity:1;box-shadow:0 0 42px 12px rgba(245,197,66,.95),inset 0 0 26px rgba(56,189,248,.95)}}',
-        '.orx-gate-half{position:absolute;inset:0;background:url("royal-gate.png") center/cover no-repeat;transition:transform 1.15s cubic-bezier(.22,1,.36,1),opacity 1.15s ease;animation:royalGatePulse 2.2s infinite ease-in-out;will-change:transform}',
-        '.orx-gate-left{clip-path:inset(0 50% 0 0);border-right:1px solid rgba(245,197,66,.7)}',
-        '.orx-gate-right{clip-path:inset(0 0 0 50%);border-left:1px solid rgba(245,197,66,.7)}',
-        '.orx-pillar-glow{position:absolute;top:8%;bottom:8%;width:14%;border-radius:18px;pointer-events:none;mix-blend-mode:screen;animation:pillarNeonGlow 1.8s infinite ease-in-out}',
-        '.orx-pillar-left{left:2%}.orx-pillar-right{right:2%}',
-        '.orx-side-emblem{position:absolute;top:45%;width:15%;height:11%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,230,128,.85) 0%,rgba(56,189,248,.45) 55%,transparent 75%);mix-blend-mode:screen;animation:pillarNeonGlow 1.5s infinite ease-in-out}',
-        '.orx-emblem-left{left:1.5%}.orx-emblem-right{right:1.5%}',
-        '.orx-center-seam{position:absolute;top:0;bottom:0;left:50%;width:3px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#ffd700,#38bdf8,#ffd700,transparent);box-shadow:0 0 24px 6px rgba(255,215,0,.95);transition:opacity .4s ease}'
+        '@keyframes royalGateSoftGlow{0%,100%{filter:brightness(1.03) drop-shadow(0 0 12px rgba(245,197,66,.35))}50%{filter:brightness(1.12) drop-shadow(0 0 22px rgba(245,197,66,.65))}}',
+        '.orx-gate-half{position:absolute;inset:0;background:url("royal-gate.png") center/cover no-repeat;transition:transform 1.15s cubic-bezier(.22,1,.36,1);animation:royalGateSoftGlow 2.4s infinite ease-in-out;will-change:transform}',
+        '.orx-gate-left{clip-path:inset(0 50% 0 0)}',
+        '.orx-gate-right{clip-path:inset(0 0 0 50%)}',
+        '.orx-center-seam{position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,rgba(245,197,66,.85),transparent);box-shadow:0 0 14px 2px rgba(245,197,66,.7);transition:opacity .35s ease}'
       ].join('');
       document.head.appendChild(st);
     }
@@ -35,16 +39,12 @@
       const wrap = document.createElement('div');
       wrap.className = 'orx-gate-doors-wrap';
       wrap.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;';
-      wrap.innerHTML = [
-        '<div class="orx-gate-half orx-gate-left"><span class="orx-pillar-glow orx-pillar-left"></span><span class="orx-side-emblem orx-emblem-left"></span></div>',
-        '<div class="orx-gate-half orx-gate-right"><span class="orx-pillar-glow orx-pillar-right"></span><span class="orx-side-emblem orx-emblem-right"></span></div>',
-        '<div class="orx-center-seam"></div>'
-      ].join('');
+      wrap.innerHTML = '<div class="orx-gate-half orx-gate-left"></div><div class="orx-gate-half orx-gate-right"></div><div class="orx-center-seam"></div>';
       gate.appendChild(wrap);
     }
   };
   window.openRoyalGate = function () {
-    const gate = document.getElementById('royalGateOverlay');
+    const gate = window.getRoyalGateElement();
     if (!gate) return;
     const left = gate.querySelector('.orx-gate-left');
     const right = gate.querySelector('.orx-gate-right');
@@ -210,7 +210,7 @@
     window.prepareRoyalGateVisuals();
     window.initTelegramWebApp();
     if (typeof window.applyTranslations === 'function') window.applyTranslations(window.ORX_STATE.lang || 'en');
-    setTimeout(function () { window.openRoyalGate(); }, 1350);
+    setTimeout(function () { window.openRoyalGate(); }, 1400);
     window.syncUserWithSupabase();
   };
 
