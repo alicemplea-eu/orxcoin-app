@@ -1,305 +1,234 @@
-.section-title {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--gold-light);
+/* =================================================================
+   ORXcoin ($ORX) - Quests & Friends Styles (v4.4 - Part 1)
+   Under 170 lines
+   ================================================================= */
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 6px;
 }
 
-.section-sub {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-  line-height: 1.55;
-}
-
-.days-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.day-cell {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(212, 175, 55, 0.18);
-  border-radius: 14px;
-  padding: 9px 4px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.day-cell.is-active {
-  border-color: var(--gold-primary);
-  background: rgba(212, 175, 55, 0.15);
-  box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
-}
-
-.day-cell.is-done {
-  opacity: 0.55;
-}
-
-.day-num {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--gold-light);
-}
-
-.day-orx-icon {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-}
-
-.day-val {
-  font-size: 11px;
+.card-title-row h3 {
+  font-size: 15px;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--gold-bright);
 }
 
-.invite-actions-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
+.card-sub-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: 12px;
 }
 
-.secondary-btn {
-  width: 100%;
-  padding: 13px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--gold-primary);
-  background: rgba(212, 175, 55, 0.12);
-  color: var(--gold-light);
-  font-size: 14px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease;
+.daily-grid-7 {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-bottom: 12px;
 }
 
-.secondary-btn:active {
-  transform: scale(0.98);
-}
-
-.ref-pyramid {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin: 14px 0;
-}
-
-.pyr-node {
-  width: 100%;
-  padding: 11px 12px;
-  border-radius: 12px;
-  background: rgba(212, 175, 55, 0.08);
-  border: 1px solid var(--border-gold);
+.daily-day-card {
+  background: rgba(10, 14, 24, 0.9);
+  border: 1px solid rgba(245, 197, 66, 0.25);
+  border-radius: 11px;
+  padding: 6px 2px;
   text-align: center;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.daily-day-card.active-day {
+  border-color: var(--gold-main);
+  box-shadow: 0 0 12px rgba(245, 197, 66, 0.35);
+}
+
+.daily-day-card.claimed {
+  opacity: 0.42;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.day-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--gold-main);
+}
+
+.daily-orx-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  margin: 4px auto;
+  display: block;
+  border: 1px solid rgba(245, 197, 66, 0.5);
+}
+
+.day-reward {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hodl-locked-banner {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(245, 197, 66, 0.08);
+  border: 1px dashed rgba(245, 197, 66, 0.4);
+  color: var(--gold-bright);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.hodl-quest-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(10, 14, 24, 0.78);
+  border: 1px solid rgba(245, 197, 66, 0.2);
+  margin-bottom: 8px;
+}
+
+.hodl-quest-row.eligible {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.hodl-quest-title {
   font-size: 12.5px;
   font-weight: 700;
+  color: var(--text-primary);
 }
 
-.pyr-node.apex {
-  width: 66%;
-  border-color: var(--gold-primary);
-  color: var(--gold-light);
-  background: rgba(212, 175, 55, 0.16);
+.hodl-quest-reward {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--gold-main);
+  margin-top: 2px;
+}
+.royal-small-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 197, 66, 0.5);
+  background: linear-gradient(135deg, #F5C542, #B88014);
+  color: #07090F;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.pyr-node.lvl1 {
-  width: 84%;
+.royal-small-btn:disabled {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: var(--text-secondary);
+  cursor: default;
 }
-.profile-hero-box {
+
+.friends-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stat-mini-box {
+  background: rgba(10, 14, 24, 0.85);
+  border: 1px solid var(--border-gold);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stat-mini-val {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--gold-bright);
+}
+
+.stat-mini-lbl {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.friend-ally-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 16px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(10, 14, 24, 0.82);
+  border: 1px solid rgba(245, 197, 66, 0.22);
+  margin-bottom: 8px;
 }
 
-.profile-avatar-lg {
-  width: 72px;
-  height: 72px;
+.friend-ally-left, .friend-ally-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.friend-status-dot {
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--gold-primary);
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
   flex-shrink: 0;
 }
 
-.status-pill {
-  display: inline-block;
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  margin-top: 5px;
+.status-dot-green {
+  background: #22C55E;
+  box-shadow: 0 0 8px #22C55E;
 }
 
-.status-pill.is-verified {
-  background: rgba(16, 185, 129, 0.18);
-  color: #6EE7B7;
-  border: 1px solid rgba(16, 185, 129, 0.35);
+.status-dot-red {
+  background: #EF4444;
+  box-shadow: 0 0 8px #EF4444;
 }
 
-.status-pill.is-unverified {
-  background: rgba(239, 68, 68, 0.16);
-  color: #FCA5A5;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.stats-mini-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.stat-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 10px;
-}
-
-.stat-label {
-  font-size: 11px;
-  color: var(--text-muted);
-  display: block;
-}
-
-.stat-val {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--gold-light);
-  margin-top: 2px;
-  display: block;
-}
-
-.input-field {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--border-gold);
-  background: rgba(7, 9, 15, 0.88);
-  color: var(--text-main);
-  font-size: 14px;
-  margin: 6px 0 12px;
-  outline: none;
-}
-
-.docs-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.modal-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 500;
-  background: rgba(4, 6, 12, 0.86);
-  backdrop-filter: blur(10px);
-  padding: 20px 14px;
-  align-items: center;
-  justify-content: center;
-}
-
-.modal-backdrop.open {
-  display: flex;
-}
-
-.modal-card {
-  width: 100%;
-  max-width: 410px;
-  max-height: 82vh;
-  overflow-y: auto;
-  background: var(--bg-surface-strong);
-  border: 1px solid var(--gold-primary);
-  border-radius: 20px;
-  padding: 18px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.doc-block {
-  margin-bottom: 14px;
-}
-
-.doc-block h4 {
-  font-size: 14px;
-  color: var(--gold-light);
-  margin-bottom: 4px;
-}
-
-.doc-block p {
-  font-size: 13px;
-  color: var(--text-muted);
-  line-height: 1.65;
-}
-
-.lb-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px;
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 13px;
-}
-
-.lb-rank {
-  font-weight: 800;
-  color: var(--gold-primary);
-  width: 34px;
-}
-
-.lb-name {
-  flex: 1;
-  font-weight: 600;
-}
-
-.lb-bal {
-  font-weight: 800;
-  color: var(--gold-light);
-}
-
-.orx-toast {
-  position: fixed;
-  top: 64px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-16px);
-  background: rgba(16, 20, 32, 0.96);
-  border: 1px solid var(--gold-primary);
-  color: var(--gold-light);
-  padding: 10px 18px;
-  border-radius: 999px;
+.friend-ally-name {
   font-size: 13px;
   font-weight: 700;
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.25s ease;
-  z-index: 900;
+  color: var(--text-primary);
 }
 
-.orx-toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+.friend-status-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.friend-status-pill.verified {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ADE80;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.friend-status-pill.pending {
+  background: rgba(239, 68, 68, 0.16);
+  color: #F87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.friend-id-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--gold-main);
+  background: rgba(245, 197, 66, 0.1);
+  border: 1px solid rgba(245, 197, 66, 0.3);
+  padding: 3px 7px;
+  border-radius: 8px;
+}
+
+.empty-friends-note {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 12px 6px;
 }
