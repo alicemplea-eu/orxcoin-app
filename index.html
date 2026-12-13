@@ -1,312 +1,272 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" style="background:#07090F;">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ORXcoin ($ORX)</title>
-  <link rel="icon" type="image/jpeg" href="logo.png.jpg">
-  <link rel="shortcut icon" type="image/jpeg" href="logo.png.jpg">
-  <link rel="stylesheet" href="style-royal.css?v=4.3">
-  <link rel="stylesheet" href="style-royal-ext.css?v=4.3">
-  <link rel="stylesheet" href="style-2027.css?v=4.3">
+  <title>ORXcoin ($ORX) — Royal Protocol on TON</title>
+  <link rel="icon" type="image/jpeg" href="logo.png.jpg?v=4.4">
+  <link rel="shortcut icon" type="image/jpeg" href="logo.png.jpg?v=4.4">
+  <style>
+    html, body { background-color: #07090F !important; color: #F8FAFC; margin: 0; padding: 0; }
+  </style>
+  <link rel="stylesheet" href="style-royal.css?v=4.4">
+  <link rel="stylesheet" href="style-royal-ext.css?v=4.4">
+  <link rel="stylesheet" href="style-royal-modals.css?v=4.4">
+  <link rel="stylesheet" href="style-2027.css?v=4.4">
+  <link rel="stylesheet" href="style-2027-ext.css?v=4.4">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
+  <script defer src="https://sad.adsgram.ai/js/sad.min.js"></script>
 </head>
-<body>
-  <div id="orxToast" class="orx-toast"></div>
+<body style="background:#07090F;">
+  <div id="royalGate" class="royal-gate" style="position:fixed;inset:0;z-index:99999;background:#07090F;">
+    <img src="royal-gate.png?v=4.4" alt="ORX Royal Gate" style="width:100%;height:100%;object-fit:cover;">
+    <div id="gateVersionTag" class="orx-gate-ver-pill">ORX Protocol v4.4</div>
+  </div>
 
-  <div id="royalGateOverlay" class="royal-gate-overlay">
-    <div class="gate-door left"></div>
-    <div class="gate-door right"></div>
-    <button class="gate-enter-btn" onclick="enterKingdom()" data-i18n="enter_kingdom">Enter Kingdom</button>
-    <div id="gateVersionTag" class="gate-version-tag">ORX Protocol v4.3</div>
+  <div class="classic-pillars-backdrop">
+    <div class="classic-pillar left-outer"></div>
+    <div class="classic-pillar left-inner"></div>
+    <div class="classic-pillar right-inner"></div>
+    <div class="classic-pillar right-outer"></div>
   </div>
 
   <div class="app-shell">
     <header class="top-header">
-      <div class="profile-pill" onclick="switchTab('profile')">
-        <img id="topAvatarImg" src="logo.png.jpg" alt="Avatar" class="top-avatar">
-        <div class="top-user-meta">
-          <div class="top-name-row">
-            <span id="topProfileName">Miner</span>
-            <span id="topVerifiedBadge" class="verified-star" style="display:none;">★</span>
-          </div>
-        </div>
+      <div class="user-pill">
+        <img src="logo.png.jpg?v=4.4" alt="ORX">
+        <span id="headerUserName">Miner</span>
       </div>
       <div class="header-actions">
-        <button class="icon-chip" onclick="openLeaderboard()" aria-label="Leaderboard">🏆</button>
-        <button id="soundToggleBtn" class="icon-chip" onclick="toggleSound()" aria-label="Sound">🔊</button>
-        <div class="lang-wrapper">
-          <button id="currentLangLabel" class="lang-btn" onclick="toggleLangMenu()">EN</button>
-          <div id="langDropdown" class="lang-dropdown">
-            <button class="lang-option" onclick="selectLang('ar')">العربية (AR)</button>
-            <button class="lang-option" onclick="selectLang('en')">English (EN)</button>
-            <button class="lang-option" onclick="selectLang('ru')">Русский (RU)</button>
-            <button class="lang-option" onclick="selectLang('fa')">فارسی (FA)</button>
-            <button class="lang-option" onclick="selectLang('tr')">Türkçe (TR)</button>
-            <button class="lang-option" onclick="selectLang('fr')">Français (FR)</button>
-            <button class="lang-option" onclick="selectLang('es')">Español (ES)</button>
-            <button class="lang-option" onclick="selectLang('de')">Deutsch (DE)</button>
-            <button class="lang-option" onclick="selectLang('hi')">हिन्दी (HI)</button>
-            <button class="lang-option" onclick="selectLang('zh')">中文 (ZH)</button>
-            <button class="lang-option" onclick="selectLang('pt')">Português (PT)</button>
-          </div>
+        <button type="button" class="icon-circle-btn" onclick="window.openRoyalLeaderboardModal()" aria-label="Leaderboard">🏆</button>
+        <button type="button" id="musicToggleBtn" class="icon-circle-btn" onclick="window.ORX_AUDIO && window.ORX_AUDIO.toggleBgm()" aria-label="Music">🔊</button>
+        <button type="button" id="langToggleBtn" class="lang-pill-btn" onclick="window.toggleLangMenu()"><span id="currentLangBadge">EN</span></button>
+        <div id="langDropdownMenu" class="lang-dropdown-menu" style="display:none;">
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('en')">🇺🇸 English (EN)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('ar')">🇸🇦 العربية (AR)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('ru')">🇷🇺 Русский (RU)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('fa')">🇮🇷 فارسی (FA)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('tr')">🇹🇷 Türkçe (TR)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('fr')">🇫🇷 Français (FR)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('es')">🇪🇸 Español (ES)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('de')">🇩🇪 Deutsch (DE)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('hi')">🇮🇳 हिन्दी (HI)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('zh')">🇨🇳 中文 (ZH)</button>
+          <button type="button" class="lang-option-item" onclick="window.chooseOrxLang('pt')">🇧🇷 Português (PT)</button>
         </div>
       </div>
     </header>
-
-    <section id="view-home" class="view-section active">
-      <div class="glass-card level-card">
-        <div class="level-badge">LV 1</div>
-        <div class="level-progress-wrap">
-          <div class="level-progress-top">
-            <span data-i18n="current_level">Your Current Level</span>
-            <span>1 / 10</span>
+    <main>
+      <section class="tab-view" data-tab="home" style="display:block;">
+        <div id="antiFarmNoticeBox" class="anti-farm-warning-card" style="display:none;" data-i18n="anti_farm_blocked">Security Notice: Multiple accounts detected on this device/network. Referral rewards are restricted.</div>
+        <div class="home-stage-wrapper">
+          <div class="tier-progress-card">
+            <div class="tier-row-top">
+              <span class="lv-badge-pill"><span data-i18n="level_label">LV</span> 1</span>
+              <span style="font-size:13px;font-weight:700;" data-i18n="current_tier">Your Current Tier</span>
+              <span style="font-size:12px;color:var(--text-secondary);font-weight:700;" dir="ltr">1 / 10</span>
+            </div>
+            <div class="tier-bar-track"><div class="tier-bar-fill"></div></div>
           </div>
-          <div class="progress-track"><div class="progress-fill"></div></div>
+
+          <div class="session-counter-block">
+            <div style="font-size:11px;color:var(--text-secondary);font-weight:700;margin-bottom:2px;" data-i18n="session_earned_label">Current Session Output</div>
+            <div id="miningCounter" class="session-counter-digits" dir="ltr">0.000000</div>
+            <div id="miningRateDisplay" class="hourly-rate-pill" dir="ltr">0.0100 $ORX/h</div>
+          </div>
+
+          <div class="mining-planet-stage">
+            <img src="mining-stage.png?v=4.4" alt="ORX Mining Stage" class="planet-earth-bg">
+            <div class="golden-veins-ring"></div>
+            <img src="logo.png.jpg?v=4.4" alt="ORX Coin" class="embracing-orx-coin">
+          </div>
+
+          <div id="miningTimer" class="session-timer-readout" dir="ltr">08:00:00</div>
+
+          <div class="home-controls-stack">
+            <button type="button" id="startMiningBtn" class="royal-gold-btn" onclick="window.handleMainMiningButton()" data-i18n="start_mining">START MINING</button>
+            <button type="button" id="boostSpeedBtn" class="royal-secondary-btn" onclick="window.handleBoostMining()">Boost Speed (+1.5%) [0/30]</button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="balance-hero">
-        <div id="mainBalance" class="balance-amount">0.000000</div>
-        <div id="mainRate" class="rate-pill">0.0100 $ORX/h</div>
-      </div>
-      <div id="miningStageBox" class="mining-stage">
-        <img src="mining-stage.png" alt="Mining Stage" class="mining-stage-bg">
-        <svg class="energy-roots-svg" viewBox="0 0 360 245" preserveAspectRatio="none">
-          <path class="root-vein v1" d="M180,122 C155,95 130,85 95,62 C78,51 62,55 48,42" />
-          <path class="root-vein v2" d="M180,122 C205,92 232,82 268,58 C286,46 302,52 318,38" />
-          <path class="root-vein v3" d="M180,122 C148,132 118,125 82,145 C62,156 46,150 32,165" />
-          <path class="root-vein v4" d="M180,122 C212,134 242,126 278,148 C298,160 314,152 328,168" />
-          <path class="root-vein v5" d="M180,122 C166,155 152,178 124,205 C110,218 94,215 80,228" />
-          <path class="root-vein v6" d="M180,122 C196,156 210,180 238,206 C252,218 268,215 284,228" />
-        </svg>
-        <div id="coin3dOverlay" class="coin-3d-overlay"></div>
-      </div>
+      <section class="tab-view" data-tab="earn" style="display:none;">
+        <div class="royal-glass-card">
+          <div class="card-title-row">
+            <h3 data-i18n="daily_checkin">Daily Royal Check-In</h3>
+          </div>
+          <p class="card-sub-text" data-i18n="daily_sub">Claim consecutive daily $ORX rewards</p>
+          <div id="dailyStreakGrid" class="daily-grid-7"></div>
+          <button type="button" id="claimDailyBtn" class="royal-gold-btn" onclick="window.handleClaimDailyCheckIn()" data-i18n="claim_btn">CLAIM</button>
+        </div>
 
-      <div id="miningTimer" class="timer-readout">08:00:00</div>
-      <button id="mainMiningBtn" class="primary-btn" onclick="handleMiningAction()" data-i18n="start_mining">START MINING</button>
-      <button id="speedBoostBtn" class="boost-btn" onclick="triggerSpeedBoost()">
-        <span data-i18n="speed_boost">Speed Boost (+1.5%)</span>
-        <span id="boostCountLabel">[0/30]</span>
+        <div id="watchAdTaskCard" class="royal-glass-card">
+          <div class="card-title-row">
+            <h3 data-i18n="ad_reward_title">Royal Vision Reward</h3>
+            <span style="font-size:12px;font-weight:800;color:var(--gold-main);" dir="ltr">+0.01 $ORX</span>
+          </div>
+          <p class="card-sub-text" data-i18n="ad_reward_sub">Watch a short sponsor message for +0.01 $ORX</p>
+          <button type="button" id="watchAdRewardBtn" class="royal-secondary-btn" onclick="window.handleWatchAdReward()" data-i18n="watch_ad">WATCH &amp; EARN</button>
+        </div>
+
+        <div class="royal-glass-card">
+          <div class="card-title-row">
+            <h3 data-i18n="hodl_tasks_title">Royal HODL Daily Quests</h3>
+          </div>
+          <p class="card-sub-text" data-i18n="hodl_tasks_sub">Hold $ORX in your confirmed balance to unlock daily bonuses (Resets every 24h)</p>
+          <div id="hodlQuestsContainer"></div>
+        </div>
+      </section>
+      <section class="tab-view" data-tab="friends" style="display:none;">
+        <div class="royal-glass-card">
+          <div class="card-title-row">
+            <h3 data-i18n="invite_title">Royal Ambassador Program</h3>
+          </div>
+          <p class="card-sub-text" data-i18n="invite_sub">Earn rewards when your invited allies complete Sovereign Verification and their first mining cycle.</p>
+          <div class="friends-stats-grid">
+            <div class="stat-mini-box">
+              <div id="invitedFriendsCount" class="stat-mini-val">0</div>
+              <div class="stat-mini-lbl" data-i18n="invited_friends">Invited Friends</div>
+            </div>
+            <div class="stat-mini-box">
+              <div id="qualifiedFriendsCount" class="stat-mini-val">0</div>
+              <div class="stat-mini-lbl" data-i18n="status_verified">Verified</div>
+            </div>
+          </div>
+          <button type="button" id="copyInviteBtn" class="royal-gold-btn" onclick="window.handleCopyInviteLink()" data-i18n="copy_invite">Copy Invite Link</button>
+          <button type="button" class="royal-secondary-btn" onclick="window.handleShareInviteLink()" data-i18n="share_invite">Share on Telegram</button>
+        </div>
+
+        <div class="royal-glass-card">
+          <div class="card-title-row">
+            <h3 data-i18n="friends_list_title">Your Invited Allies</h3>
+          </div>
+          <div id="invitedFriendsList"></div>
+        </div>
+      </section>
+
+      <section class="tab-view" data-tab="wallet" style="display:none;">
+        <div class="stacked-balance-hero">
+          <div class="stacked-balance-label" data-i18n="wallet_balance_title">Confirmed Stacked Balance</div>
+          <div id="walletStackedBalance" class="stacked-balance-amount" dir="ltr">0.000000 $ORX</div>
+          <div class="stacked-balance-sub" data-i18n="wallet_balance_sub">Accumulated from completed mining sessions &amp; verified rewards</div>
+        </div>
+
+        <div class="royal-glass-card">
+          <div class="card-title-row">
+            <h3 data-i18n="wallet_status">Sovereign Status</h3>
+            <span id="sovereignStatusBadge" class="sovereign-pill unverified">Unverified Pioneer</span>
+          </div>
+          <p class="card-sub-text" id="connectedWalletShort" dir="ltr">—</p>
+          <button type="button" id="connectWalletBtn" class="royal-gold-btn" onclick="window.handleConnectTonWallet()" data-i18n="connect_wallet">Connect TON Wallet</button>
+          <button type="button" id="sovereignVerifyBtn" class="royal-secondary-btn" onclick="window.handleSovereignVerify()" data-i18n="verify_sovereign">Verify Sovereign Identity (0.05 TON)</button>
+        </div>
+
+        <div class="royal-glass-card">
+          <div class="card-title-row">
+            <h3 data-i18n="hodl_multiplier_title">HODL Mining Speed Multiplier</h3>
+            <span id="activeHodlBonusBadge" style="color:var(--gold-bright);font-weight:900;font-size:13px;" dir="ltr">+0%</span>
+          </div>
+          <p class="card-sub-text" data-i18n="hodl_multiplier_sub">Permanent mining speed boost based on your confirmed $ORX balance</p>
+          <div id="hodlMultiplierList" class="hodl-tiers-grid"></div>
+        </div>
+
+        <div class="royal-glass-card">
+          <div class="card-title-row">
+            <h3 data-i18n="withdraw_title">Sovereign $ORX Withdrawal</h3>
+          </div>
+          <div id="withdrawLockedBox" class="hodl-locked-banner" data-i18n="withdraw_locked">Locked: Connect your TON wallet and complete Sovereign Verification (0.05 TON) to unlock withdrawals.</div>
+          <div id="withdrawFormBox" style="display:none;">
+            <input type="number" id="withdrawAmountInput" class="royal-input-box" step="0.01" min="10" max="200" data-i18n-placeholder="withdraw_placeholder" placeholder="Amount (10.00 - 200.00 $ORX)">
+            <button type="button" class="royal-gold-btn" onclick="window.handleRequestWithdrawal()" data-i18n="withdraw_btn">REQUEST WITHDRAWAL</button>
+            <p id="withdrawFeedbackMsg" style="font-size:12px;font-weight:700;margin-top:8px;text-align:center;"></p>
+          </div>
+          <p class="card-sub-text" style="margin-top:10px;margin-bottom:0;" data-i18n="withdraw_limits">Min: 10.00 $ORX | Max: 200.00 $ORX | Network Fee: 5% | Processing: Up to 24h</p>
+          <div class="transparency-vision-box" data-i18n="withdraw_transparency">Transparency &amp; Community Vision: ORXcoin ($ORX) is currently in its early foundational building phase. Once the official ORXcoin smart contract is deployed on the TON blockchain, instant automated withdrawals and initial market trading will open. Keep mining, holding, and building with the Royal Community!</div>
+        </div>
+      </section>
+      <section class="tab-view" data-tab="profile" style="display:none;">
+        <div class="royal-glass-card profile-header-box">
+          <img src="logo.png.jpg?v=4.4" alt="ORX Avatar" class="profile-avatar-ring">
+          <div id="profileUserName" class="profile-name-title">Miner</div>
+          <div id="profileTgId" class="profile-id-pill">ID: —</div>
+          <div style="margin-top:10px;font-size:13px;color:var(--text-secondary);" data-i18n="wallet_balance_title">Confirmed Stacked Balance</div>
+          <div id="profileTotalBalance" style="font-size:22px;font-weight:900;color:var(--gold-bright);margin-top:2px;" dir="ltr">0.000000 $ORX</div>
+        </div>
+
+        <div class="royal-glass-card">
+          <div class="docs-grid-2">
+            <button type="button" class="doc-tile-btn" onclick="window.openProtocolDoc && window.openProtocolDoc('whitepaper')" data-i18n="doc_whitepaper">Whitepaper</button>
+            <button type="button" class="doc-tile-btn" onclick="window.openProtocolDoc && window.openProtocolDoc('roadmap')" data-i18n="doc_roadmap">Roadmap</button>
+            <button type="button" class="doc-tile-btn" onclick="window.openProtocolDoc && window.openProtocolDoc('tokenomics')" data-i18n="doc_tokenomics">Tokenomics</button>
+            <button type="button" class="doc-tile-btn" onclick="window.openProtocolDoc && window.openProtocolDoc('terms')" data-i18n="doc_terms">Terms &amp; Rules</button>
+          </div>
+        </div>
+
+        <div id="appVersionBadge" class="version-footer-tag">ORX Protocol v4.4</div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-target="home" onclick="window.switchOrxTab('home')">
+        <span class="nav-icon">🏠</span>
+        <span data-i18n="nav_home">Home</span>
       </button>
-    </section>
-
-    <section id="view-earn" class="view-section">
-      <div class="glass-card">
-        <div class="section-title" data-i18n="daily_reward">Daily Check-In Reward</div>
-        <div id="dailyStreakText" class="section-sub">0 Day Streak</div>
-        <div id="dailyDaysGrid" class="days-grid"></div>
-        <button id="dailyClaimBtn" class="primary-btn" onclick="claimDailyReward()" data-i18n="claim_btn">Claim Reward</button>
-      </div>
-
-      <div class="glass-card">
-        <div class="section-title" data-i18n="watch_earn">Watch & Earn</div>
-        <div class="section-sub" data-i18n="watch_desc">Earn +0.010 $ORX every 6 hours</div>
-        <button id="watchEarnBtn" class="secondary-btn" onclick="triggerWatchEarn()" data-i18n="watch_btn">Watch Ad</button>
-      </div>
-    </section>
-    <section id="view-friends" class="view-section">
-      <div class="glass-card">
-        <div class="section-title" data-i18n="invite_title">Ambassador & Referral Network</div>
-        <div class="section-sub" data-i18n="invite_sub">Invite friends and expand your ORXcoin network</div>
-        <div id="friendsCountBox" class="stat-box" style="margin-bottom:12px;text-align:center;">
-          <span class="stat-label" data-i18n="invited_friends">Invited Friends</span>
-          <span id="invitedFriendsCount" class="stat-val">0</span>
-        </div>
-        <div class="invite-actions-stack">
-          <button class="primary-btn" onclick="shareInviteLink()" data-i18n="share_link">Share Invite Link</button>
-          <button class="secondary-btn" onclick="copyInviteLink()" data-i18n="copy_link">Copy Invite Link</button>
-        </div>
-      </div>
-
-      <div class="glass-card">
-        <div class="section-title" data-i18n="ambassador_prog">AMBASSADOR PROGRAM</div>
-        <div class="section-sub"><span data-i18n="up_to">up to</span> 15% — <span data-i18n="next_tier">Next tier</span>: <span data-i18n="tier_bronze">Bronze</span> (100 <span data-i18n="friends_req">verified friends</span>)</div>
-        <div class="ref-pyramid">
-          <div class="pyr-node apex" data-i18n="you_top">YOU (APEX)</div>
-          <div class="pyr-node lvl1" data-i18n="lvl1_direct">Level 1 (Direct 10%)</div>
-          <div class="pyr-node" data-i18n="lvl2_indirect">Level 2 (Indirect 5%)</div>
-        </div>
-        <div class="section-sub" data-i18n="ref_note">Referral rewards unlock once your invited friend completes Sovereign Verification.</div>
-      </div>
-    </section>
-
-    <section id="view-wallet" class="view-section">
-      <div class="glass-card">
-        <div class="section-title" data-i18n="wallet_balance_title">Accumulated Wallet Balance</div>
-        <div id="walletStackedBalance" class="balance-amount" style="font-size:28px;margin:6px 0;">0.000000 $ORX</div>
-        <div class="section-sub" data-i18n="wallet_balance_sub">Confirmed balance updated after each mining cycle & reward claim</div>
-      </div>
-
-      <div class="glass-card">
-        <div class="section-title" data-i18n="wallet_title">TON Wallet & Verification</div>
-        <button id="connectWalletBtn" class="primary-btn" onclick="connectTonWallet()" data-i18n="connect_wallet">Connect TON Wallet</button>
-      </div>
-
-      <div class="glass-card">
-        <div class="section-title" data-i18n="verify_title">Sovereign Verification & Anti-Bot</div>
-        <div class="section-sub" data-i18n="verify_desc">One Wallet = One Account. Sovereign verification protects network value.</div>
-        <button id="verifyAccountBtn" class="secondary-btn" onclick="verifyAccountTON()" data-i18n="verify_btn">Verify Account</button>
-      </div>
-      <div class="glass-card">
-        <div class="docs-grid">
-          <button class="secondary-btn" onclick="openProtocolDoc('whitepaper')" data-i18n="doc_whitepaper">Whitepaper</button>
-          <button class="secondary-btn" onclick="openProtocolDoc('roadmap')" data-i18n="doc_roadmap">Roadmap</button>
-          <button class="secondary-btn" onclick="openProtocolDoc('tokenomics')" data-i18n="doc_tokenomics">Protocol & Tokenomics</button>
-          <button class="secondary-btn" onclick="openProtocolDoc('fairplay')" data-i18n="doc_fairplay">Fair Play Charter</button>
-        </div>
-      </div>
-
-      <div class="glass-card">
-        <div class="section-title" data-i18n="disclaimer_title">Legal Disclaimer & Compliance</div>
-        <div class="section-sub" data-i18n="disclaimer_text">ORXcoin ($ORX) is a community utility token on TON.</div>
-      </div>
-    </section>
-
-    <section id="view-profile" class="view-section">
-      <div class="glass-card">
-        <div class="section-title" data-i18n="profile_title">Sovereign Miner Identity</div>
-        <div class="profile-hero-box">
-          <img id="profileAvatarPreview" src="logo.png.jpg" alt="Profile" class="profile-avatar-lg">
-          <div>
-            <div id="profileDisplayName" style="font-size:16px;font-weight:800;">Miner</div>
-            <div id="profileTgId" style="font-size:12px;color:var(--text-muted);">ID: 0</div>
-            <span id="profileVerifyBadge" class="status-pill is-unverified" data-i18n="unverified_badge">UNVERIFIED</span>
-          </div>
-        </div>
-
-        <div class="stats-mini-grid">
-          <div class="stat-box">
-            <span class="stat-label" data-i18n="stat_balance">Total Balance</span>
-            <span id="profileStatBalance" class="stat-val">0.0000 $ORX</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label" data-i18n="wallet_status">Wallet</span>
-            <span id="profileWalletStatus" class="stat-val" data-i18n="not_connected">Not Connected</span>
-          </div>
-        </div>
-
-        <label class="stat-label" data-i18n="nickname_label">Custom Nickname</label>
-        <input id="nicknameInput" type="text" class="input-field" data-i18n-placeholder="nickname_placeholder" placeholder="Enter your nickname...">
-
-        <label class="stat-label" data-i18n="avatar_label">Profile Picture or Royal Avatar</label>
-        <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(this)">
-        <div class="invite-actions-stack">
-          <button class="secondary-btn" onclick="document.getElementById('avatarFileInput').click()" data-i18n="upload_avatar">Upload Photo</button>
-          <button class="primary-btn" onclick="saveCustomProfile()" data-i18n="save_profile">Save Profile</button>
-          <button class="secondary-btn" onclick="openProtocolDoc('fairplay')" data-i18n="doc_fairplay">Fair Play Charter</button>
-        </div>
-
-        <div id="appVersionBadge" style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:14px;opacity:0.7;">ORX Protocol v4.3</div>
-      </div>
-    </section>
+      <button type="button" class="nav-item" data-target="earn" onclick="window.switchOrxTab('earn')">
+        <span class="nav-icon">⭐</span>
+        <span data-i18n="nav_earn">Earn</span>
+      </button>
+      <button type="button" class="nav-item" data-target="friends" onclick="window.switchOrxTab('friends')">
+        <span class="nav-icon">👥</span>
+        <span data-i18n="nav_friends">Friends</span>
+      </button>
+      <button type="button" class="nav-item" data-target="wallet" onclick="window.switchOrxTab('wallet')">
+        <span class="nav-icon">💳</span>
+        <span data-i18n="nav_wallet">Wallet</span>
+      </button>
+      <button type="button" class="nav-item" data-target="profile" onclick="window.switchOrxTab('profile')">
+        <span class="nav-icon">👤</span>
+        <span data-i18n="nav_profile">Profile</span>
+      </button>
+    </nav>
   </div>
 
-  <nav class="royal-dock">
-    <button class="dock-item active" data-tab="home" onclick="switchTab('home')">
-      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-      <span data-i18n="nav_home">Home</span>
-    </button>
-    <button class="dock-item" data-tab="earn" onclick="switchTab('earn')">
-      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-      <span data-i18n="nav_earn">Earn</span>
-    </button>
-    <button class="dock-item" data-tab="friends" onclick="switchTab('friends')">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span data-i18n="nav_friends">Friends</span>
-    </button>
-    <button class="dock-item" data-tab="wallet" onclick="switchTab('wallet')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/></svg>
-      <span data-i18n="nav_wallet">Wallet</span>
-    </button>
-    <button class="dock-item" data-tab="profile" onclick="switchTab('profile')">
-      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span data-i18n="nav_profile">Profile</span>
-    </button>
-  </nav>
-  <div id="orxDocModal" class="modal-backdrop" onclick="if(event.target===this)closeProtocolDoc()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="orxDocTitle" class="section-title" style="margin:0;">Document</h3>
-        <button class="icon-chip" onclick="closeProtocolDoc()">✕</button>
-      </div>
-      <div id="orxDocBody"></div>
-    </div>
-  </div>
-
-  <div id="leaderboardModal" class="modal-backdrop" onclick="if(event.target===this)closeLeaderboard()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="section-title" style="margin:0;" data-i18n="leaderboard_title">Royal Leaderboard</h3>
-        <button class="icon-chip" onclick="closeLeaderboard()">✕</button>
-      </div>
-      <div id="leaderboardList"></div>
-    </div>
-  </div>
-
-  <div id="firstLangModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header" style="justify-content:center;">
-        <h3 class="section-title" style="margin:0;">Choose a language</h3>
-      </div>
-      <div class="first-lang-grid">
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('en')">English</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('ru')">Русский</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('es')">Español</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('pt')">Português</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('de')">Deutsch</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('fr')">Français</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('tr')">Türkçe</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('hi')">हिन्दी</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('zh')">中文</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('ar')">العربية</button>
-        <button class="first-lang-btn" onclick="chooseFirstLanguage('fa')" style="grid-column: span 2;">فارسی</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="db-config.js?v=4.3"></script>
-  <script src="i18n.js?v=4.3"></script>
-  <script src="i18n-langs-2.js?v=4.3"></script>
-  <script src="protocol-docs.js?v=4.3"></script>
-  <script src="protocol-docs-2.js?v=4.3"></script>
-  <script src="security-gate.js?v=4.3"></script>
-  <script src="mining-ads.js?v=4.3"></script>
-  <script src="wallet-profile.js?v=4.3"></script>
+  <script src="db-config.js?v=4.4"></script>
+  <script src="i18n.js?v=4.4"></script>
+  <script src="i18n-langs-1.js?v=4.4"></script>
+  <script src="i18n-langs-2.js?v=4.4"></script>
+  <script src="i18n-langs-3.js?v=4.4"></script>
+  <script src="protocol-docs.js?v=4.4"></script>
+  <script src="protocol-docs-2.js?v=4.4"></script>
+  <script src="mining-ads.js?v=4.4"></script>
+  <script src="mining-tasks.js?v=4.4"></script>
+  <script src="wallet-profile.js?v=4.4"></script>
+  <script src="wallet-withdraw.js?v=4.4"></script>
+  <script src="security-gate.js?v=4.4"></script>
   <script>
-    function switchTab(tab) {
-      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.dock-item').forEach(b => b.classList.remove('active'));
-      const target = document.getElementById('view-' + tab);
-      const btn = document.querySelector('.dock-item[data-tab="' + tab + '"]');
-      if (target) target.classList.add('active');
-      if (btn) btn.classList.add('active');
-    }
-    function toggleLangMenu() {
-      const dd = document.getElementById('langDropdown');
-      if (dd) dd.classList.toggle('open');
-    }
-    function selectLang(code) {
-      window.setLanguage(code);
-      const dd = document.getElementById('langDropdown');
-      if (dd) dd.classList.remove('open');
-    }
+    window.toggleLangMenu = function () {
+      var menu = document.getElementById('langDropdownMenu');
+      if (!menu) return;
+      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    };
+    window.chooseOrxLang = function (code) {
+      var menu = document.getElementById('langDropdownMenu');
+      if (menu) menu.style.display = 'none';
+      if (typeof window.saveAndApplyLanguage === 'function') window.saveAndApplyLanguage(code);
+    };
     document.addEventListener('click', function (e) {
-      if (!e.target.closest('.lang-wrapper')) {
-        const dd = document.getElementById('langDropdown');
-        if (dd) dd.classList.remove('open');
+      var menu = document.getElementById('langDropdownMenu');
+      var btn = document.getElementById('langToggleBtn');
+      if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.style.display = 'none';
       }
     });
-    (function () {
-      const ver = (window.ORX_CONFIG && window.ORX_CONFIG.APP_VERSION) ? ('ORX Protocol ' + window.ORX_CONFIG.APP_VERSION) : 'ORX Protocol v4.3';
-      const badge = document.getElementById('appVersionBadge');
-      const gateTag = document.getElementById('gateVersionTag');
-      if (badge) badge.textContent = ver;
-      if (gateTag) gateTag.textContent = ver;
-    })();
+    setTimeout(function () {
+      if (window.ORX_AUDIO && typeof window.ORX_AUDIO.playGateRoar === 'function') {
+        window.ORX_AUDIO.playGateRoar();
+      }
+    }, 1300);
   </script>
 </body>
 </html>
