@@ -1,227 +1,284 @@
-// =================================================================
-// ORXcoin ($ORX) - Daily Check-In, Ad Quests & HODL Quests (v4.4)
-// Under 250 lines
-// =================================================================
+// =========================================================================
+// ORXcoin ($ORX) - Royal Tasks & Quests Engine (v4.5)
+// Unlocked for all miners | Daily HODL, Partner & Community Tasks
+// =========================================================================
 
-(function () {
-  window.renderDailyCheckInCards = function () {
-    const grid = document.getElementById('dailyStreakGrid') || document.getElementById('dailyCheckinGrid');
-    const claimBtn = document.getElementById('claimDailyBtn');
-    if (!grid) return;
+window.ORX_HODL_TIERS = [
+    { id: 'hodl_1', req: 1, reward: 0.005, titleKey: 'hodl_t1', fallback: 'Hold 1.00 $ORX' },
+    { id: 'hodl_2', req: 5, reward: 0.015, titleKey: 'hodl_t2', fallback: 'Hold 5.00 $ORX' },
+    { id: 'hodl_3', req: 10, reward: 0.035, titleKey: 'hodl_t3', fallback: 'Hold 10.00 $ORX' },
+    { id: 'hodl_4', req: 25, reward: 0.080, titleKey: 'hodl_t4', fallback: 'Hold 25.00 $ORX' },
+    { id: 'hodl_5', req: 50, reward: 0.180, titleKey: 'hodl_t5', fallback: 'Hold 50.00 $ORX' }
+];
 
-    const st = window.ORX_STATE;
-    const rewards = window.ORX_CONFIG.DAILY_REWARDS;
-    const now = Date.now();
-    const elapsedSinceLast = now - Number(st.lastClaim || 0);
-    const canClaimToday = Number(st.lastClaim || 0) <= 0 || elapsedSinceLast >= 86400000;
-    const currentStreak = elapsedSinceLast >= 172800000 ? 0 : Number(st.dailyStreak || 0);
-
-    grid.innerHTML = '';
-    for (let d = 1; d <= 7; d++) {
-      const isDone = d <= currentStreak;
-      const isCurrent = d === currentStreak + 1 && canClaimToday;
-      const card = document.createElement('div');
-      card.className = 'daily-day-card' + (isDone ? ' claimed' : '') + (isCurrent ? ' active-day' : '');
-      card.innerHTML = [
-        '<div class="day-label">D' + d + '</div>',
-        '<img src="logo.png.jpg" alt="ORX" class="daily-orx-icon">',
-        '<div class="day-reward">+' + rewards[d - 1].toFixed(3) + '</div>'
-      ].join('');
-      grid.appendChild(card);
+window.ORX_PARTNER_TASKS = [
+    {
+        id: 'partner_ton_ecosystem',
+        reward: 0.025,
+        titleKey: 'task_partner_ton',
+        fallback: 'Explore TON Ecosystem Portal',
+        url: 'https://ton.org/en/ecosystem',
+        icon: '💎'
+    },
+    {
+        id: 'partner_tonkeeper',
+        reward: 0.020,
+        titleKey: 'task_partner_wallet',
+        fallback: 'Discover Tonkeeper Web3 Wallet',
+        url: 'https://tonkeeper.com',
+        icon: '🛡️'
+    },
+    {
+        id: 'partner_getgems',
+        reward: 0.020,
+        titleKey: 'task_partner_nft',
+        fallback: 'Visit Getgems TON Marketplace',
+        url: 'https://getgems.io',
+        icon: '👑'
     }
+];
 
-    if (claimBtn) {
-      claimBtn.disabled = !canClaimToday;
-      claimBtn.textContent = canClaimToday
-        ? window.t('claim_btn', 'CLAIM')
-        : window.t('claimed_btn', 'CLAIMED');
+window.ORX_COMMUNITY_TASKS = [
+    {
+        id: 'comm_official_channel',
+        reward: 0.030,
+        titleKey: 'task_comm_channel',
+        fallback: 'Join Official ORXcoin Channel',
+        url: 'https://t.me/ORXcoin_mine_bot',
+        icon: '📢'
+    },
+    {
+        id: 'comm_share_bot',
+        reward: 0.025,
+        titleKey: 'task_comm_share',
+        fallback: 'Share ORXcoin Bot with Allies',
+        action: 'share',
+        icon: '🤝'
+    },
+    {
+        id: 'comm_daily_vision',
+        reward: 0.015,
+        titleKey: 'task_comm_protocol',
+        fallback: 'Read ORX Transparency Vision',
+        action: 'vision',
+        icon: '📜'
     }
-  };
+];
 
-  window.handleClaimDailyCheckIn = function () {
-    const st = window.ORX_STATE;
-    const now = Date.now();
-    const elapsedSinceLast = now - Number(st.lastClaim || 0);
-    if (Number(st.lastClaim || 0) > 0 && elapsedSinceLast < 86400000) return;
+window.orxCompletedTaskIds = new Set();
 
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
+window.loadCompletedTasksFromDB = async function () {
+    try {
+        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
+        const { data, error } = await window.sbClient
+            .from('user_logs')
+            .select('action_type')
+            .eq('tg_id', window.currentUser.tg_id);
 
-    window.verifyRoyalCaptcha(async function () {
-      const baseStreak = elapsedSinceLast >= 172800000 ? 0 : Number(st.dailyStreak || 0);
-      const nextStreak = baseStreak >= 7 ? 1 : baseStreak + 1;
-      const reward = window.ORX_CONFIG.DAILY_REWARDS[nextStreak - 1] || 0.005;
-      const newBalance = Number((Number(st.balance || 0) + reward).toFixed(6));
-
-      if (window.ORX_AUDIO) window.ORX_AUDIO.playCoinCollect();
-
-      st.dailyStreak = nextStreak;
-      st.lastClaim = now;
-      st.balance = newBalance;
-
-      window.renderDailyCheckInCards();
-      if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
-
-      const sb = window.initOrxSupabase();
-      if (sb && st.tgId && !st.isGuest) {
-        await sb.from('users').update({
-          daily_streak: nextStreak,
-          last_claim: now,
-          balance: newBalance,
-          updated_at: new Date().toISOString()
-        }).eq('tg_id', st.tgId);
-
-        await sb.from('user_logs').insert({
-          tg_id: st.tgId,
-          action_type: 'daily_checkin',
-          amount: reward
-        });
-      }
-    });
-  };
-  window.showTaskErrorMessage = function (elementId, show) {
-    let errEl = document.getElementById(elementId);
-    if (!errEl) {
-      const parent = document.getElementById('watchAdTaskCard') || document.getElementById('earnSection');
-      if (!parent) return;
-      errEl = document.createElement('div');
-      errEl.id = elementId;
-      errEl.className = 'task-fail-alert';
-      errEl.style.cssText = 'color:#FF4D4F;font-size:12.5px;font-weight:700;margin-top:8px;text-align:center;';
-      parent.appendChild(errEl);
+        if (!error && Array.isArray(data)) {
+            window.orxCompletedTaskIds.clear();
+            data.forEach(row => {
+                if (row.action_type && row.action_type.startsWith('task_')) {
+                    window.orxCompletedTaskIds.add(row.action_type.replace('task_', ''));
+                }
+            });
+        }
+    } catch (err) {
+        console.error('loadCompletedTasksFromDB error:', err);
     }
-    if (show) {
-      errEl.textContent = window.t('task_failed_retry', 'Failed, please try again');
-      errEl.style.display = 'block';
-    } else {
-      errEl.style.display = 'none';
-    }
-  };
+};
 
-  window.handleWatchAdReward = async function () {
-    const st = window.ORX_STATE;
-    const now = Date.now();
-    const btn = document.getElementById('watchAdRewardBtn');
+window.renderAllRoyalTasks = async function () {
+    await window.loadCompletedTasksFromDB();
+    window.renderDailyHodlTasks();
+    window.renderPartnerTasks();
+    window.renderCommunityTasks();
+};
 
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
-    window.showTaskErrorMessage('adTaskErrorAlert', false);
-
-    if (Number(st.adRewardReset || 0) > now) return;
-    if (btn) btn.disabled = true;
-
-    const watched = typeof window.showAdsGramRewarded === 'function'
-      ? await window.showAdsGramRewarded()
-      : false;
-
-    if (!watched) {
-      if (btn) btn.disabled = false;
-      window.showTaskErrorMessage('adTaskErrorAlert', true);
-      return;
-    }
-
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playCoinCollect();
-
-    const reward = window.ORX_CONFIG.AD_REWARD_AMOUNT;
-    const newBalance = Number((Number(st.balance || 0) + reward).toFixed(6));
-    const nextReset = now + window.ORX_CONFIG.AD_REWARD_COOLDOWN_MS;
-
-    st.balance = newBalance;
-    st.adRewardReset = nextReset;
-
-    if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
-
-    const sb = window.initOrxSupabase();
-    if (sb && st.tgId && !st.isGuest) {
-      await sb.from('users').update({
-        balance: newBalance,
-        ad_reward_reset: nextReset,
-        updated_at: new Date().toISOString()
-      }).eq('tg_id', st.tgId);
-
-      await sb.from('user_logs').insert({
-        tg_id: st.tgId,
-        action_type: 'ad_reward',
-        amount: reward
-      });
-    }
-  };
-  window.renderHodlDailyQuests = function () {
-    const container = document.getElementById('hodlQuestsContainer');
+window.renderDailyHodlTasks = function () {
+    const container = document.getElementById('hodlQuestsList');
     if (!container) return;
 
-    const st = window.ORX_STATE;
-    const isUnlocked = Boolean(st.isVerified && st.walletAddress);
+    const user = window.currentUser || {};
+    const bal = parseFloat(user.balance || 0);
     const now = Date.now();
-    const claimedToday = Number(st.hodlClaimReset || 0) > now;
-    const bal = Number(st.balance || 0);
-
-    if (!isUnlocked) {
-      container.innerHTML = '<div class="hodl-locked-banner">🔒 ' + window.t('hodl_locked_msg', 'Complete TON Wallet connection & Sovereign Verification (0.05 TON) to unlock HODL Quests.') + '</div>';
-      return;
-    }
+    const resetTs = parseInt(user.hodl_claim_reset || 0, 10);
+    const claimedToday = resetTs > now;
+    const t = window.t || ((k, f) => f || k);
 
     let html = '';
-    window.ORX_CONFIG.HODL_TIERS.forEach(function (tier) {
-      const eligible = bal >= tier.minBalance;
-      const label = window.t('hodl_hold_req', 'Hold {amount} $ORX').replace('{amount}', String(tier.minBalance));
-      let btnText = window.t('claim_btn', 'CLAIM');
-      let disabled = false;
+    window.ORX_HODL_TIERS.forEach(tier => {
+        const isEligible = bal >= tier.req;
+        const title = t(tier.titleKey, tier.fallback);
+        let btnHtml = '';
 
-      if (claimedToday) {
-        btnText = window.t('claimed_btn', 'CLAIMED');
-        disabled = true;
-      } else if (!eligible) {
-        btnText = bal.toFixed(2) + ' / ' + tier.minBalance;
-        disabled = true;
-      }
+        if (claimedToday && isEligible) {
+            btnHtml = `<button class="royal-task-btn claimed" disabled>✓ ${t('claimed', 'Claimed')}</button>`;
+        } else if (isEligible) {
+            btnHtml = `<button class="royal-task-btn ready" onclick="window.claimSingleHodlTask('${tier.id}', ${tier.req}, ${tier.reward})">${t('claim', 'CLAIM')} +${tier.reward.toFixed(3)}</button>`;
+        } else {
+            btnHtml = `<button class="royal-task-btn locked" disabled>${bal.toFixed(2)} / ${tier.req} $ORX</button>`;
+        }
 
-      html += [
-        '<div class="hodl-quest-row' + (eligible ? ' eligible' : '') + '">',
-        '  <div class="hodl-quest-info">',
-        '    <div class="hodl-quest-title">👑 LV ' + tier.level + ' — ' + label + '</div>',
-        '    <div class="hodl-quest-reward">+' + tier.taskReward.toFixed(3) + ' $ORX</div>',
-        '  </div>',
-        '  <button type="button" class="royal-small-btn" ' + (disabled ? 'disabled' : '') + ' onclick="window.handleClaimHodlQuest(' + tier.level + ')">' + btnText + '</button>',
-        '</div>'
-      ].join('');
+        html += `
+        <div class="royal-task-card">
+            <div class="royal-task-info">
+                <span class="royal-task-icon">🪙</span>
+                <div>
+                    <div class="royal-task-title">${title}</div>
+                    <div class="royal-task-sub">+${tier.reward.toFixed(3)} $ORX • ${t('daily_bonus', 'Daily Bonus')}</div>
+                </div>
+            </div>
+            <div class="royal-task-action">${btnHtml}</div>
+        </div>`;
     });
+
     container.innerHTML = html;
-  };
+};
+window.renderPartnerTasks = function () {
+    const container = document.getElementById('partnerTasksList');
+    if (!container) return;
 
-  window.handleClaimHodlQuest = async function (level) {
-    const st = window.ORX_STATE;
-    if (!st.isVerified || !st.walletAddress) return;
-    const now = Date.now();
-    if (Number(st.hodlClaimReset || 0) > now) return;
+    const t = window.t || ((k, f) => f || k);
+    let html = '';
 
-    const tier = window.ORX_CONFIG.HODL_TIERS.find(function (t) { return t.level === Number(level); });
-    if (!tier || Number(st.balance || 0) < tier.minBalance) return;
+    window.ORX_PARTNER_TASKS.forEach(task => {
+        const done = window.orxCompletedTaskIds.has(task.id);
+        const title = t(task.titleKey, task.fallback);
+        const btnHtml = done
+            ? `<button class="royal-task-btn claimed" disabled>✓ ${t('completed', 'Done')}</button>`
+            : `<button class="royal-task-btn ready" onclick="window.executeSocialOrPartnerTask('${task.id}', ${task.reward}, '${task.url}', '')">${t('start_task', 'GO')} +${task.reward.toFixed(3)}</button>`;
 
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
+        html += `
+        <div class="royal-task-card">
+            <div class="royal-task-info">
+                <span class="royal-task-icon">${task.icon}</span>
+                <div>
+                    <div class="royal-task-title">${title}</div>
+                    <div class="royal-task-sub">+${task.reward.toFixed(3)} $ORX • ${t('partner_verified', 'Partner Task')}</div>
+                </div>
+            </div>
+            <div class="royal-task-action">${btnHtml}</div>
+        </div>`;
+    });
 
-    const newBalance = Number((Number(st.balance || 0) + tier.taskReward).toFixed(6));
-    const nextReset = now + 86400000;
+    container.innerHTML = html;
+};
 
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playCoinCollect();
+window.renderCommunityTasks = function () {
+    const container = document.getElementById('communityTasksList');
+    if (!container) return;
 
-    st.balance = newBalance;
-    st.hodlClaimReset = nextReset;
+    const t = window.t || ((k, f) => f || k);
+    let html = '';
 
-    window.renderHodlDailyQuests();
-    if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
+    window.ORX_COMMUNITY_TASKS.forEach(task => {
+        const done = window.orxCompletedTaskIds.has(task.id);
+        const title = t(task.titleKey, task.fallback);
+        const safeUrl = task.url || '';
+        const safeAction = task.action || '';
+        const btnHtml = done
+            ? `<button class="royal-task-btn claimed" disabled>✓ ${t('completed', 'Done')}</button>`
+            : `<button class="royal-task-btn ready" onclick="window.executeSocialOrPartnerTask('${task.id}', ${task.reward}, '${safeUrl}', '${safeAction}')">${t('start_task', 'GO')} +${task.reward.toFixed(3)}</button>`;
 
-    const sb = window.initOrxSupabase();
-    if (sb && st.tgId && !st.isGuest) {
-      await sb.from('users').update({
-        balance: newBalance,
-        hodl_claim_reset: nextReset,
-        updated_at: new Date().toISOString()
-      }).eq('tg_id', st.tgId);
+        html += `
+        <div class="royal-task-card">
+            <div class="royal-task-info">
+                <span class="royal-task-icon">${task.icon}</span>
+                <div>
+                    <div class="royal-task-title">${title}</div>
+                    <div class="royal-task-sub">+${task.reward.toFixed(3)} $ORX • ${t('community_task', 'Community')}</div>
+                </div>
+            </div>
+            <div class="royal-task-action">${btnHtml}</div>
+        </div>`;
+    });
 
-      await sb.from('user_logs').insert({
-        tg_id: st.tgId,
-        action_type: 'hodl_quest_lv' + tier.level,
-        amount: tier.taskReward
-      });
+    container.innerHTML = html;
+};
+
+window.claimSingleHodlTask = async function (tierId, reqAmount, rewardAmount) {
+    try {
+        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
+        const bal = parseFloat(window.currentUser.balance || 0);
+        if (bal < reqAmount) return;
+
+        const now = Date.now();
+        const resetTs = parseInt(window.currentUser.hodl_claim_reset || 0, 10);
+        if (resetTs > now) return;
+
+        if (typeof window.playTaskTone === 'function') window.playTaskTone();
+
+        const nextReset = now + (24 * 60 * 60 * 1000);
+        const newBal = parseFloat((bal + rewardAmount).toFixed(6));
+
+        const { error } = await window.sbClient
+            .from('users')
+            .update({ balance: newBal, hodl_claim_reset: nextReset })
+            .eq('tg_id', window.currentUser.tg_id);
+
+        if (error) throw error;
+
+        await window.sbClient.from('user_logs').insert({
+            tg_id: window.currentUser.tg_id,
+            action_type: 'hodl_' + tierId,
+            amount: rewardAmount
+        });
+
+        window.currentUser.balance = newBal;
+        window.currentUser.hodl_claim_reset = nextReset;
+
+        if (typeof window.playRewardSound === 'function') window.playRewardSound();
+        if (typeof window.updateUI === 'function') window.updateUI();
+        window.renderDailyHodlTasks();
+    } catch (err) {
+        console.error('claimSingleHodlTask error:', err);
     }
-  };
-})();
+};
+
+window.executeSocialOrPartnerTask = async function (taskId, rewardAmount, url, action) {
+    try {
+        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
+        if (window.orxCompletedTaskIds.has(taskId)) return;
+
+        if (typeof window.playTaskTone === 'function') window.playTaskTone();
+
+        if (action === 'share' && typeof window.shareOnTelegram === 'function') {
+            window.shareOnTelegram();
+        } else if (action === 'vision' && typeof window.switchTab === 'function') {
+            window.switchTab('economyTab');
+        } else if (url) {
+            if (window.Telegram && window.Telegram.WebApp && url.includes('t.me')) {
+                window.Telegram.WebApp.openTelegramLink(url);
+            } else {
+                window.open(url, '_blank');
+            }
+        }
+
+        const currentBal = parseFloat(window.currentUser.balance || 0);
+        const newBal = parseFloat((currentBal + rewardAmount).toFixed(6));
+
+        const { error } = await window.sbClient
+            .from('users')
+            .update({ balance: newBal })
+            .eq('tg_id', window.currentUser.tg_id);
+
+        if (error) throw error;
+
+        await window.sbClient.from('user_logs').insert({
+            tg_id: window.currentUser.tg_id,
+            action_type: 'task_' + taskId,
+            amount: rewardAmount
+        });
+
+        window.currentUser.balance = newBal;
+        window.orxCompletedTaskIds.add(taskId);
+
+        if (typeof window.playRewardSound === 'function') window.playRewardSound();
+        if (typeof window.updateUI === 'function') window.updateUI();
+        window.renderPartnerTasks();
+        window.renderCommunityTasks();
+    } catch (err) {
+        console.error('executeSocialOrPartnerTask error:', err);
+    }
+};
