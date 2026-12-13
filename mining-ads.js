@@ -22,25 +22,39 @@
         const ctx = this.getCtx();
         if (!ctx) return;
         const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const sub = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        sub.type = 'sine';
-        osc.frequency.setValueAtTime(92, now);
-        osc.frequency.exponentialRampToValueAtTime(34, now + 1.15);
-        sub.frequency.setValueAtTime(58, now);
-        sub.frequency.exponentialRampToValueAtTime(26, now + 1.15);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.24, now + 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-        osc.connect(gain);
-        sub.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        sub.start(now);
-        osc.stop(now + 1.22);
-        sub.stop(now + 1.22);
+
+        const drum = ctx.createOscillator();
+        const drumGain = ctx.createGain();
+        drum.type = 'sine';
+        drum.frequency.setValueAtTime(110, now);
+        drum.frequency.exponentialRampToValueAtTime(38, now + 0.85);
+        drumGain.gain.setValueAtTime(0.001, now);
+        drumGain.gain.linearRampToValueAtTime(0.32, now + 0.04);
+        drumGain.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
+        drum.connect(drumGain);
+        drumGain.connect(ctx.destination);
+        drum.start(now);
+        drum.stop(now + 1.4);
+
+        const chordFreqs = [130.81, 196.00, 261.63, 329.63];
+        chordFreqs.forEach(function (freq, i) {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + 0.12);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(680, now + 0.12);
+          const start = now + 0.12 + i * 0.05;
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.09, start + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.0008, start + 2.3);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 2.35);
+        });
       } catch (e) {}
     },
     playTaskClick: function () {
