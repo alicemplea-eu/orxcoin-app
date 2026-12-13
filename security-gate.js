@@ -1,6 +1,6 @@
 // =========================================================================
-// ORXcoin ($ORX) - Royal Gate Synchronizer & Anti-Sybil Security (v4.5)
-// 8.5s Gate Opening synced with welcome.mp3 + Device Fingerprint + Telegram Init
+// ORXcoin ($ORX) - Double-Door Royal Gate & Anti-Sybil Security (v4.6)
+// 8.5s Synchronized Gate Split Opening + Instant Telegram WebApp Audio Boot
 // =========================================================================
 
 window.ORX_GATE_DURATION_MS = 8500;
@@ -40,29 +40,18 @@ window.initTelegramEnvironment = function () {
         if (window.Telegram && window.Telegram.WebApp) {
             const tg = window.Telegram.WebApp;
             tg.ready();
-            if (typeof tg.expand === 'function') {
-                tg.expand();
-            }
-            if (typeof tg.enableClosingConfirmation === 'function') {
-                tg.enableClosingConfirmation();
-            }
-            if (typeof tg.setHeaderColor === 'function') {
-                tg.setHeaderColor('#090b10');
-            }
-            if (typeof tg.setBackgroundColor === 'function') {
-                tg.setBackgroundColor('#090b10');
-            }
+            if (typeof tg.expand === 'function') tg.expand();
+            if (typeof tg.enableClosingConfirmation === 'function') tg.enableClosingConfirmation();
+            if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#06080d');
+            if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#06080d');
         }
-    } catch (e) {
-        console.warn('Telegram WebApp init warning:', e);
-    }
+    } catch (e) {}
 };
 
 window.startRoyalGateSequence = function () {
     const gate = document.getElementById('royalGateOverlay');
     const fill = document.getElementById('royalGateProgressFill');
     const pctText = document.getElementById('royalGatePercent');
-    const enterBtn = document.getElementById('royalGateEnterBtn');
 
     if (!gate) {
         window.orxGateOpened = true;
@@ -89,17 +78,7 @@ window.startRoyalGateSequence = function () {
             clearInterval(timer);
             window.completeRoyalGateOpening();
         }
-    }, 80);
-
-    gate.addEventListener('click', function () {
-        if (typeof window.playWelcomeSound === 'function' && !window.orxWelcomePlaying && !window.orxWelcomeFinished) {
-            window.playWelcomeSound();
-        }
-    }, { once: true });
-
-    if (enterBtn) {
-        enterBtn.style.display = 'none';
-    }
+    }, 60);
 };
 
 window.completeRoyalGateOpening = function () {
@@ -108,10 +87,10 @@ window.completeRoyalGateOpening = function () {
 
     const gate = document.getElementById('royalGateOverlay');
     if (gate) {
-        gate.classList.add('gate-opening-anim');
+        gate.classList.add('gate-doors-open');
         setTimeout(function () {
             gate.style.display = 'none';
-        }, 700);
+        }, 1150);
     }
 
     window.orxWelcomePlaying = false;
@@ -141,38 +120,32 @@ window.checkMultiAccountSecurity = async function (userRecord) {
         const noticeBox = document.getElementById('securityNoticeBanner');
         if (!error && typeof count === 'number' && count > 2) {
             window.orxReferralRestricted = true;
-            if (noticeBox) {
-                noticeBox.style.display = 'flex';
-            }
+            if (noticeBox) noticeBox.style.display = 'flex';
         } else {
             window.orxReferralRestricted = false;
-            if (noticeBox) {
-                noticeBox.style.display = 'none';
-            }
+            if (noticeBox) noticeBox.style.display = 'none';
         }
-    } catch (e) {
-        console.warn('Security check skipped:', e);
-    }
+    } catch (e) {}
 };
 
 window.syncSavedUserLanguage = async function (userRecord) {
     try {
         const localLang = localStorage.getItem('orx_lang_chosen');
         const dbLang = userRecord && userRecord.lang ? userRecord.lang : null;
-        const tgLang = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user)
-            ? window.Telegram.WebApp.initDataUnsafe.user.language_code
+        const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe)
+            ? window.Telegram.WebApp.initDataUnsafe.user
             : null;
+        const tgLang = tgUser && tgUser.language_code ? tgUser.language_code.slice(0, 2).toLowerCase() : null;
 
-        const chosen = localLang || dbLang || (tgLang ? tgLang.slice(0, 2).toLowerCase() : 'en');
+        const chosen = localLang || dbLang || tgLang || 'en';
         if (typeof window.setLanguage === 'function') {
-            window.setLanguage(chosen, false);
+            await window.setLanguage(chosen, false);
         }
-    } catch (e) {
-        console.warn('Language sync warning:', e);
-    }
+    } catch (e) {}
 };
 
+window.initTelegramEnvironment();
+
 document.addEventListener('DOMContentLoaded', function () {
-    window.initTelegramEnvironment();
     window.startRoyalGateSequence();
 });
