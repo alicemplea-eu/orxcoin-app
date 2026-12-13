@@ -1,4 +1,4 @@
- // =================================================================
+// =================================================================
 // ORXcoin ($ORX) - Sovereign Security Gate & Anti-Sybil Engine (v4.4)
 // =================================================================
 
@@ -23,14 +23,14 @@
         '#royalGate,#royalGateOverlay,.royal-gate{background:transparent!important;background-image:none!important;overflow:hidden!important}',
         '#royalGate>*:not(.orx-gate-doors-wrap),#royalGateOverlay>*:not(.orx-gate-doors-wrap),.royal-gate>*:not(.orx-gate-doors-wrap){display:none!important}',
         '.orx-gate-doors-wrap{position:fixed!important;inset:0!important;z-index:99999!important;pointer-events:none!important;overflow:hidden!important}',
-        '.orx-gate-half{position:absolute!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;background:url("royal-gate.png") center/cover no-repeat!important;transition:transform 1.25s cubic-bezier(.22,1,.36,1)!important;will-change:transform}',
+        '.orx-gate-half{position:absolute!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;background:url("royal-gate.png?v=4.4") center/cover no-repeat!important;transition:transform 1.8s cubic-bezier(.22,1,.36,1)!important;will-change:transform}',
         '.orx-gate-left{clip-path:inset(0 50% 0 0)!important;transform:translateX(0)!important}',
         '.orx-gate-right{clip-path:inset(0 0 0 50%)!important;transform:translateX(0)!important}',
         '.orx-doors-open .orx-gate-left{transform:translateX(-102%)!important}',
         '.orx-doors-open .orx-gate-right{transform:translateX(102%)!important}',
-        '.orx-center-seam{position:absolute!important;top:0!important;bottom:0!important;left:50%;width:2px!important;transform:translateX(-50%)!important;background:linear-gradient(180deg,transparent,rgba(245,197,66,.9),transparent)!important;box-shadow:0 0 14px 2px rgba(245,197,66,.75)!important;transition:opacity .3s ease!important}',
+        '.orx-center-seam{position:absolute!important;top:0!important;bottom:0!important;left:50%!important;width:2px!important;transform:translateX(-50%)!important;background:linear-gradient(180deg,transparent,rgba(245,197,66,.95),transparent)!important;box-shadow:0 0 16px 3px rgba(245,197,66,.8)!important;transition:opacity .45s ease!important}',
         '.orx-doors-open .orx-center-seam,.orx-doors-open .orx-gate-ver-pill{opacity:0!important}',
-        '.orx-gate-ver-pill{position:absolute!important;right:14px!important;bottom:14px!important;z-index:100001!important;padding:6px 14px!important;border-radius:999px!important;background:rgba(7,9,15,.82)!important;border:1px solid rgba(245,197,66,.55)!important;color:#F8FAFC!important;font-size:12px!important;font-weight:700!important;letter-spacing:.4px!important;backdrop-filter:blur(8px)!important;transition:opacity .3s ease!important}'
+        '.orx-gate-ver-pill{position:absolute!important;right:14px!important;bottom:14px!important;z-index:100001!important;padding:6px 14px!important;border-radius:999px!important;background:rgba(7,9,15,.84)!important;border:1px solid rgba(245,197,66,.6)!important;color:#F8FAFC!important;font-size:12px!important;font-weight:700!important;letter-spacing:.4px!important;backdrop-filter:blur(8px)!important;transition:opacity .4s ease!important}'
       ].join('');
       document.head.appendChild(st);
     }
@@ -46,6 +46,9 @@
   window.openRoyalGate = function () {
     const gate = window.getRoyalGateElement();
     if (!gate) return;
+    if (window.ORX_AUDIO && typeof window.ORX_AUDIO.playGateRoar === 'function') {
+      window.ORX_AUDIO.playGateRoar();
+    }
     const wrap = gate.querySelector('.orx-gate-doors-wrap');
     if (wrap) {
       void wrap.offsetWidth;
@@ -53,7 +56,7 @@
     }
     setTimeout(function () {
       gate.style.setProperty('display', 'none', 'important');
-    }, 1300);
+    }, 1850);
   };
 
   window.initTelegramWebApp = function () {
@@ -151,13 +154,14 @@
     const savedLang = localStorage.getItem('orx_lang_chosen');
     if (savedLang) window.ORX_STATE.lang = savedLang;
     else if (row.lang) { window.ORX_STATE.lang = String(row.lang); localStorage.setItem('orx_lang_chosen', window.ORX_STATE.lang); }
+    else { window.ORX_STATE.lang = 'en'; }
   };
 
   window.syncUserWithSupabase = async function () {
     const sb = window.initOrxSupabase();
     if (!sb) return;
     const tgId = window.ORX_STATE.tgId;
-    const chosenLang = localStorage.getItem('orx_lang_chosen') || window.ORX_STATE.lang || 'en';
+    const chosenLang = localStorage.getItem('orx_lang_chosen') || 'en';
     if (!tgId || window.ORX_STATE.isGuest) {
       window.ORX_STATE.lang = chosenLang;
       if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
@@ -207,7 +211,7 @@
     window.prepareRoyalGateVisuals();
     window.initTelegramWebApp();
     if (typeof window.applyTranslations === 'function') window.applyTranslations(window.ORX_STATE.lang || 'en');
-    setTimeout(function () { window.openRoyalGate(); }, 1350);
+    setTimeout(function () { window.openRoyalGate(); }, 2200);
     window.syncUserWithSupabase();
   };
 
