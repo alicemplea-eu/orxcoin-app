@@ -1,234 +1,221 @@
-// =================================================================
-// ORXcoin ($ORX) - TON Wallet, Sovereign Verify, Friends & Leaderboard (v4.4)
-// Under 250 lines
-// =================================================================
+// =========================================================================
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v4.5)
+// Persistent Disconnect in Supabase + Promise-Verified Invite Link Copy
+// =========================================================================
 
-(function () {
-  window.tonConnectUI = null;
+window.ORX_TREASURY_WALLET = 'UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx';
+window.ORX_VERIFY_FEE_NANO = '50000000';
+window.tonConnectUI = null;
+window.orxManualDisconnectLock = false;
 
-  window.initOrxTonConnect = function () {
-    if (window.tonConnectUI) return window.tonConnectUI;
+window.initRoyalTonConnect = function () {
     try {
-      if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
-        window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-          manifestUrl: window.ORX_CONFIG.WEB_URL + '/tonconnect-manifest.json',
-          buttonRootId: null
-        });
-        window.tonConnectUI.onStatusChange(async function (wallet) {
-          const addr = wallet && wallet.account && wallet.account.address ? String(wallet.account.address) : '';
-          window.ORX_STATE.walletAddress = addr;
-          if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
-          const sb = window.initOrxSupabase();
-          if (sb && window.ORX_STATE.tgId && !window.ORX_STATE.isGuest && addr) {
-            await sb.from('users').update({
-              wallet_address: addr,
-              updated_at: new Date().toISOString()
-            }).eq('tg_id', window.ORX_STATE.tgId);
-          }
-        });
-      }
+        if (window.tonConnectUI) return window.tonConnectUI;
+        if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
+            window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+                manifestUrl: window.location.origin + '/tonconnect-manifest.json'
+            });
+            window.tonConnectUI.onStatusChange(async function (walletInfo) {
+                if (window.orxManualDisconnectLock) return;
+                if (walletInfo && walletInfo.account && walletInfo.account.address) {
+                    await window.saveConnectedWalletToDB(walletInfo.account.address);
+                }
+            });
+        }
     } catch (e) {}
     return window.tonConnectUI;
-  };
+};
 
-  window.handleConnectTonWallet = async function () {
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
-    const ui = window.initOrxTonConnect();
-    if (!ui) return;
-    if (window.ORX_STATE.walletAddress) {
-      await ui.disconnect();
-      window.ORX_STATE.walletAddress = '';
-      if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
-    } else {
-      await ui.openModal();
+window.syncWalletFromServer = async function (userRecord) {
+    if (!userRecord) return;
+    if (!userRecord.wallet_address) {
+        window.orxManualDisconnectLock = true;
+        try {
+            const ui = window.initRoyalTonConnect();
+            if (ui && ui.connected) await ui.disconnect();
+        } catch (e) {}
+        setTimeout(function () { window.orxManualDisconnectLock = false; }, 800);
     }
-  };
+    window.renderWalletStatusUI();
+};
 
-  window.handleSovereignVerify = async function () {
-    const st = window.ORX_STATE;
-    if (st.isVerified) return;
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
-
-    const ui = window.initOrxTonConnect();
-    if (!ui || !st.walletAddress) {
-      if (ui) await ui.openModal();
-      return;
-    }
-
+window.connectSovereignWallet = async function () {
     try {
-      const tx = {
-        validUntil: Math.floor(Date.now() / 1000) + 600,
-        messages: [
-          {
-            address: window.ORX_CONFIG.TREASURY_WALLET,
-            amount: window.ORX_CONFIG.SOVEREIGN_FEE_NANO
-          }
-        ]
-      };
-      const result = await ui.sendTransaction(tx);
-      if (result && result.boc) {
-        if (window.ORX_AUDIO) window.ORX_AUDIO.playCoinCollect();
-        st.isVerified = true;
-        if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
-
-        const sb = window.initOrxSupabase();
-        if (sb && st.tgId && !st.isGuest) {
-          await sb.from('users').update({
-            is_verified: true,
-            wallet_address: st.walletAddress,
-            updated_at: new Date().toISOString()
-          }).eq('tg_id', st.tgId);
-
-          await sb.from('user_logs').insert({
-            tg_id: st.tgId,
-            action_type: 'sovereign_verify',
-            amount: 0.05
-          });
-
-          if (st.referredBy) {
-            window.callHyperWorker({
-              action: 'notify_verified',
-              referrer_id: st.referredBy,
-              friend_name: window.getDisplayName(st.user || { tg_id: st.tgId })
-            });
-          }
+        window.orxManualDisconnectLock = false;
+        const ui = window.initRoyalTonConnect();
+        if (!ui) {
+            if (typeof window.showRoyalError === 'function') window.showRoyalError('TON Wallet connector unavailable.');
+            return;
         }
-      }
-    } catch (e) {}
-  };
-  window.loadFriendsAndWithdrawals = async function () {
-    const sb = window.initOrxSupabase();
-    const st = window.ORX_STATE;
-    if (!sb || !st.tgId || st.isGuest) {
-      st.invitedFriends = [];
-      st.withdrawals = [];
-      return;
+        await ui.openModal();
+    } catch (err) {
+        if (typeof window.showRoyalError === 'function') window.showRoyalError('Wallet connection cancelled or failed.');
     }
+};
 
+window.disconnectSovereignWallet = async function () {
+    const t = window.t || ((k, f) => f || k);
     try {
-      const { data: friends } = await sb
-        .from('users')
-        .select('tg_id, username, nickname, is_verified, completed_sessions, created_at')
-        .eq('referred_by', st.tgId)
-        .neq('tg_id', 'guest_preview');
-      st.invitedFriends = friends || [];
-    } catch (e) {
-      st.invitedFriends = [];
-    }
+        window.orxManualDisconnectLock = true;
+        if (window.tonConnectUI && window.tonConnectUI.connected) {
+            await window.tonConnectUI.disconnect();
+        }
+        if (window.sbClient && window.currentUser && window.currentUser.tg_id) {
+            const { error } = await window.sbClient
+                .from('users')
+                .update({ wallet_address: null })
+                .eq('tg_id', window.currentUser.tg_id);
+            if (error) throw error;
 
+            await window.sbClient.from('user_logs').insert({
+                tg_id: window.currentUser.tg_id,
+                action_type: 'wallet_disconnected',
+                amount: 0
+            });
+            window.currentUser.wallet_address = null;
+        }
+        if (typeof window.playTaskTone === 'function') window.playTaskTone();
+        window.renderWalletStatusUI();
+        if (typeof window.updateUI === 'function') window.updateUI();
+    } catch (err) {
+        if (typeof window.showRoyalError === 'function') window.showRoyalError(t('disconnect_failed', 'Failed to disconnect wallet.'));
+    } finally {
+        setTimeout(function () { window.orxManualDisconnectLock = false; }, 1000);
+    }
+};
+
+window.saveConnectedWalletToDB = async function (address) {
     try {
-      const { data: wds } = await sb
-        .from('withdrawals')
-        .select('*')
-        .eq('tg_id', st.tgId)
-        .order('created_at', { ascending: false })
-        .limit(10);
-      st.withdrawals = wds || [];
-    } catch (e) {
-      st.withdrawals = [];
+        if (!address || !window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
+        if (window.currentUser.wallet_address === address) {
+            window.renderWalletStatusUI();
+            return;
+        }
+        const { error } = await window.sbClient
+            .from('users')
+            .update({ wallet_address: address })
+            .eq('tg_id', window.currentUser.tg_id);
+        if (error) throw error;
+        window.currentUser.wallet_address = address;
+        window.renderWalletStatusUI();
+        if (typeof window.updateUI === 'function') window.updateUI();
+    } catch (err) {}
+};
+window.formatShortWallet = function (addr) {
+    if (!addr || typeof addr !== 'string') return '—';
+    return addr.length <= 14 ? addr : (addr.slice(0, 6) + '...' + addr.slice(-6));
+};
+
+window.renderWalletStatusUI = function () {
+    const user = window.currentUser || {};
+    const t = window.t || ((k, f) => f || k);
+    const addr = user.wallet_address || '';
+    const isConnected = Boolean(addr);
+    const isVerified = Boolean(user.is_verified);
+
+    const statusBadge = document.getElementById('sovereignStatusBadge');
+    const addrDisplay = document.getElementById('connectedWalletDisplay');
+    const connectBtn = document.getElementById('connectWalletBtn');
+    const disconnectBtn = document.getElementById('disconnectWalletBtn');
+    const verifyBtn = document.getElementById('verifyIdentityBtn');
+    const withdrawLockBanner = document.getElementById('withdrawLockBanner');
+    const requestWithdrawBtn = document.getElementById('requestWithdrawBtn');
+
+    if (statusBadge) {
+        statusBadge.className = isVerified ? 'sovereign-badge verified' : 'sovereign-badge unverified';
+        statusBadge.textContent = isVerified ? ('✓ ' + t('verified_sovereign', 'Verified Sovereign Pioneer')) : t('unverified_pioneer', 'Unverified Pioneer');
     }
-  };
-
-  window.renderInvitedFriendsSection = function () {
-    const st = window.ORX_STATE;
-    const friends = st.invitedFriends || [];
-    const countEl = document.getElementById('invitedFriendsCount');
-    const qualifiedEl = document.getElementById('qualifiedFriendsCount');
-    const listEl = document.getElementById('invitedFriendsList');
-
-    const qualifiedCount = friends.filter(function (f) {
-      return Boolean(f.is_verified) && Number(f.completed_sessions || 0) >= 1;
-    }).length;
-
-    if (countEl) countEl.textContent = String(friends.length);
-    if (qualifiedEl) qualifiedEl.textContent = String(qualifiedCount);
-
-    if (!listEl) return;
-    if (friends.length === 0) {
-      listEl.innerHTML = '<div class="empty-friends-note">' + window.t('no_friends_yet', 'No allies invited yet. Share your royal link to build your legion.') + '</div>';
-      return;
+    if (addrDisplay) {
+        addrDisplay.textContent = isConnected ? window.formatShortWallet(addr) : '—';
+        addrDisplay.title = addr || '';
     }
+    if (connectBtn) connectBtn.style.display = isConnected ? 'none' : 'inline-flex';
+    if (disconnectBtn) disconnectBtn.style.display = isConnected ? 'inline-flex' : 'none';
+    if (verifyBtn) verifyBtn.style.display = (isConnected && !isVerified) ? 'inline-flex' : 'none';
+    if (withdrawLockBanner) withdrawLockBanner.style.display = (isConnected && isVerified) ? 'none' : 'block';
+    if (requestWithdrawBtn) requestWithdrawBtn.disabled = !(isConnected && isVerified);
+};
 
-    listEl.innerHTML = friends.map(function (f) {
-      const verified = Boolean(f.is_verified);
-      const dotClass = verified ? 'status-dot-green' : 'status-dot-red';
-      const statusText = verified
-        ? window.t('status_verified', 'Verified')
-        : window.t('status_pending', 'Pending');
-      const name = window.getDisplayName(f);
-      return [
-        '<div class="friend-ally-row">',
-        '  <div class="friend-ally-left">',
-        '    <span class="friend-status-dot ' + dotClass + '"></span>',
-        '    <span class="friend-ally-name">' + name + '</span>',
-        '  </div>',
-        '  <div class="friend-ally-right">',
-        '    <span class="friend-status-pill ' + (verified ? 'verified' : 'pending') + '">' + statusText + '</span>',
-        '    <span class="friend-id-badge">ID: ' + String(f.tg_id) + '</span>',
-        '  </div>',
-        '</div>'
-      ].join('');
-    }).join('');
-  };
-  window.getInviteLink = function () {
-    const id = window.ORX_STATE && window.ORX_STATE.tgId ? window.ORX_STATE.tgId : '';
-    if (!id || id === 'guest_preview') return window.ORX_CONFIG.APP_LINK;
-    return window.ORX_CONFIG.APP_LINK + '?startapp=ref_' + id;
-  };
+window.verifySovereignIdentity = async function () {
+    const t = window.t || ((k, f) => f || k);
+    try {
+        if (!window.currentUser || !window.currentUser.wallet_address) {
+            if (typeof window.showRoyalError === 'function') window.showRoyalError(t('connect_wallet_first', 'Please connect your TON wallet first.'));
+            return;
+        }
+        const ui = window.initRoyalTonConnect();
+        if (!ui || !ui.connected) {
+            await window.connectSovereignWallet();
+            return;
+        }
+        const tx = {
+            validUntil: Math.floor(Date.now() / 1000) + 300,
+            messages: [{ address: window.ORX_TREASURY_WALLET, amount: window.ORX_VERIFY_FEE_NANO }]
+        };
+        const result = await ui.sendTransaction(tx);
+        if (!result || !result.boc) throw new Error('Transaction rejected');
 
-  window.handleCopyInviteLink = function () {
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
-    const link = window.getInviteLink();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(link).catch(function () {});
+        const { error } = await window.sbClient
+            .from('users')
+            .update({ is_verified: true })
+            .eq('tg_id', window.currentUser.tg_id);
+        if (error) throw error;
+
+        await window.sbClient.from('user_logs').insert({
+            tg_id: window.currentUser.tg_id,
+            action_type: 'sovereign_verification',
+            amount: 0.05
+        });
+        window.currentUser.is_verified = true;
+        if (typeof window.playRewardSound === 'function') window.playRewardSound();
+        window.renderWalletStatusUI();
+        if (typeof window.updateUI === 'function') window.updateUI();
+    } catch (err) {
+        if (typeof window.showRoyalError === 'function') window.showRoyalError(t('verify_failed', 'Sovereign verification transaction failed.'));
     }
+};
+
+window.getRoyalInviteLink = function () {
+    const tgId = (window.currentUser && window.currentUser.tg_id) ? window.currentUser.tg_id : '';
+    return 'https://t.me/ORXcoin_mine_bot/app?startapp=ref_' + tgId;
+};
+
+window.copyRoyalInviteLink = async function () {
+    const t = window.t || ((k, f) => f || k);
+    const link = window.getRoyalInviteLink();
     const btn = document.getElementById('copyInviteBtn');
-    if (btn) {
-      const orig = btn.textContent;
-      btn.textContent = '✓ ' + orig;
-      setTimeout(function () { btn.textContent = orig; }, 1600);
+    try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(link);
+        } else {
+            const tempInput = document.createElement('input');
+            tempInput.value = link;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            if (!ok) throw new Error('Copy failed');
+        }
+        if (typeof window.playTaskTone === 'function') window.playTaskTone();
+        if (btn) {
+            const origText = btn.textContent;
+            btn.textContent = '✓ ' + t('copied_success', 'Copied!');
+            btn.classList.add('copied-ok');
+            setTimeout(function () { btn.textContent = origText; btn.classList.remove('copied-ok'); }, 2200);
+        }
+    } catch (err) {
+        if (typeof window.showRoyalError === 'function') window.showRoyalError(t('copy_failed', 'Could not copy invite link.'));
     }
-  };
+};
 
-  window.handleShareInviteLink = function () {
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
-    const link = window.getInviteLink();
-    const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('👑 Join ORXcoin ($ORX) on TON and claim your early Royal Pioneer position!');
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg && typeof tg.openTelegramLink === 'function') {
-      tg.openTelegramLink(shareUrl);
+window.shareOnTelegram = function () {
+    const t = window.t || ((k, f) => f || k);
+    const link = window.getRoyalInviteLink();
+    const text = encodeURIComponent(t('share_invite_msg', 'Join ORXcoin ($ORX) Royal Protocol on TON and mine $ORX together!'));
+    const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + text;
+    if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+        window.Telegram.WebApp.openTelegramLink(shareUrl);
     } else {
-      window.open(shareUrl, '_blank');
+        window.open(shareUrl, '_blank');
     }
-  };
-
-  window.openRoyalLeaderboardModal = function () {
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
-    let modal = document.getElementById('royalLeaderboardModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'royalLeaderboardModal';
-      modal.className = 'royal-modal-backdrop';
-      modal.onclick = function (e) { if (e.target === modal) modal.style.display = 'none'; };
-      modal.innerHTML = [
-        '<div class="royal-modal-card leaderboard-glass-card">',
-        '  <div class="leaderboard-header">',
-        '    <h3 id="lbModalTitle" class="royal-modal-title">🏆 Royal Leaderboard</h3>',
-        '    <button type="button" class="modal-close-x" onclick="document.getElementById(\'royalLeaderboardModal\').style.display=\'none\'">✕</button>',
-        '  </div>',
-        '  <div id="lbModalBody" class="leaderboard-body-box"></div>',
-        '</div>'
-      ].join('');
-      document.body.appendChild(modal);
-    }
-    const titleEl = document.getElementById('lbModalTitle');
-    const bodyEl = document.getElementById('lbModalBody');
-    if (titleEl) titleEl.textContent = '🏆 ' + window.t('leaderboard_title', 'Royal Leaderboard');
-    if (bodyEl) {
-      if (!window.ORX_CONFIG.LEADERBOARD_OPEN) {
-        bodyEl.innerHTML = '<div class="lb-coming-soon-box">' + window.t('coming_soon', 'Coming soon...') + '</div>';
-      }
-    }
-    modal.style.display = 'flex';
-  };
-})();
+};
