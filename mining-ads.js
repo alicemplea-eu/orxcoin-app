@@ -1,61 +1,83 @@
 // =========================================================================
-// ORXcoin ($ORX) - AdsGram (64453) & Royal Audio Controller (v4.5)
-// Synchronized welcome.mp3 -> bgm.mp3, reward.mp3, WebAudio Task Tone & Error Banner
+// ORXcoin ($ORX) - AdsGram (64453) & Instant Auto-Audio Engine (v4.6)
+// Zero-Touch Telegram Autoplay + Synchronized welcome.mp3 -> bgm.mp3 + i18n Errors
 // =========================================================================
 
 window.ORX_ADSGRAM_BLOCK_ID = '64453';
 window.orxAudioMuted = false;
 window.orxWelcomePlaying = false;
 window.orxWelcomeFinished = false;
+window.orxAudioUnlocked = false;
 
-window.orxAudioPlayers = {
-    welcome: null,
-    bgm: null,
-    reward: null
+window.getOrxAudioElements = function () {
+    return {
+        welcome: document.getElementById('welcomeAudio') || window._orxWelcomeFallback || (window._orxWelcomeFallback = new Audio('welcome.mp3')),
+        bgm: document.getElementById('bgmAudio') || window._orxBgmFallback || (window._orxBgmFallback = new Audio('bgm.mp3')),
+        reward: document.getElementById('rewardAudio') || window._orxRewardFallback || (window._orxRewardFallback = new Audio('reward.mp3'))
+    };
 };
 
 window.initRoyalAudio = function () {
     try {
-        if (!window.orxAudioPlayers.welcome) {
-            window.orxAudioPlayers.welcome = new Audio('welcome.mp3');
-            window.orxAudioPlayers.welcome.preload = 'auto';
-            window.orxAudioPlayers.welcome.volume = 0.85;
-            window.orxAudioPlayers.welcome.addEventListener('ended', function () {
+        const players = window.getOrxAudioElements();
+        players.welcome.volume = 0.85;
+        players.bgm.loop = true;
+        players.bgm.volume = 0.35;
+        players.reward.volume = 0.90;
+
+        if (!players.welcome._orxBound) {
+            players.welcome.addEventListener('ended', function () {
                 window.orxWelcomePlaying = false;
                 window.orxWelcomeFinished = true;
                 window.startBgmSafely();
             });
+            players.welcome._orxBound = true;
         }
-        if (!window.orxAudioPlayers.bgm) {
-            window.orxAudioPlayers.bgm = new Audio('bgm.mp3');
-            window.orxAudioPlayers.bgm.preload = 'auto';
-            window.orxAudioPlayers.bgm.loop = true;
-            window.orxAudioPlayers.bgm.volume = 0.35;
+    } catch (e) {}
+};
+
+window.unlockAudioContextSilently = function () {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx && !window._orxSharedCtx) {
+            window._orxSharedCtx = new AudioCtx();
         }
-        if (!window.orxAudioPlayers.reward) {
-            window.orxAudioPlayers.reward = new Audio('reward.mp3');
-            window.orxAudioPlayers.reward.preload = 'auto';
-            window.orxAudioPlayers.reward.volume = 0.90;
+        if (window._orxSharedCtx && window._orxSharedCtx.state === 'suspended') {
+            window._orxSharedCtx.resume().catch(function () {});
         }
-    } catch (e) {
-        console.warn('Audio init warning:', e);
-    }
+    } catch (e) {}
 };
 
 window.playWelcomeSound = function () {
     window.initRoyalAudio();
-    if (window.orxAudioMuted) return;
+    if (window.orxAudioMuted || window.orxWelcomeFinished) return;
+
+    const players = window.getOrxAudioElements();
+    window.unlockAudioContextSilently();
+
     try {
-        if (window.orxAudioPlayers.bgm && !window.orxAudioPlayers.bgm.paused) {
-            window.orxAudioPlayers.bgm.pause();
-        }
-        window.orxWelcomePlaying = true;
-        window.orxWelcomeFinished = false;
-        window.orxAudioPlayers.welcome.currentTime = 0;
-        const p = window.orxAudioPlayers.welcome.play();
-        if (p && typeof p.catch === 'function') {
-            p.catch(function () {
-                window.orxWelcomePlaying = false;
+        if (!players.bgm.paused) players.bgm.pause();
+        players.welcome.muted = false;
+        players.welcome.volume = 0.85;
+
+        const playPromise = players.welcome.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(function () {
+                window.orxWelcomePlaying = true;
+                window.orxAudioUnlocked = true;
+            }).catch(function () {
+                players.welcome.muted = true;
+                players.welcome.play().then(function () {
+                    window.orxWelcomePlaying = true;
+                    setTimeout(function () {
+                        if (!window.orxAudioMuted) {
+                            players.welcome.muted = false;
+                            players.welcome.volume = 0.85;
+                        }
+                    }, 120);
+                }).catch(function () {
+                    window.orxWelcomePlaying = false;
+                });
             });
         }
     } catch (e) {
@@ -65,14 +87,13 @@ window.playWelcomeSound = function () {
 
 window.startBgmSafely = function () {
     window.initRoyalAudio();
-    if (window.orxAudioMuted) return;
-    if (window.orxWelcomePlaying) return;
+    if (window.orxAudioMuted || window.orxWelcomePlaying) return;
+    const players = window.getOrxAudioElements();
     try {
-        if (window.orxAudioPlayers.bgm && window.orxAudioPlayers.bgm.paused) {
-            const p = window.orxAudioPlayers.bgm.play();
-            if (p && typeof p.catch === 'function') {
-                p.catch(function () {});
-            }
+        players.bgm.muted = false;
+        players.bgm.volume = 0.35;
+        if (players.bgm.paused) {
+            players.bgm.play().catch(function () {});
         }
     } catch (e) {}
 };
@@ -80,34 +101,29 @@ window.startBgmSafely = function () {
 window.playRewardSound = function () {
     window.initRoyalAudio();
     if (window.orxAudioMuted) return;
+    const players = window.getOrxAudioElements();
     try {
-        window.orxAudioPlayers.reward.currentTime = 0;
-        const p = window.orxAudioPlayers.reward.play();
-        if (p && typeof p.catch === 'function') {
-            p.catch(function () {});
-        }
+        players.reward.muted = false;
+        players.reward.currentTime = 0;
+        players.reward.play().catch(function () {});
     } catch (e) {}
 };
 
 window.playTaskTone = function () {
     if (window.orxAudioMuted) return;
     try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        window.unlockAudioContextSilently();
+        const ctx = window._orxSharedCtx;
+        if (!ctx) return;
         const now = ctx.currentTime;
-
-        const notes = [587.33, 880.00];
-        notes.forEach(function (freq, idx) {
+        [587.33, 880.00].forEach(function (freq, idx) {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-
             gain.gain.setValueAtTime(0.001, now + idx * 0.09);
             gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.28);
-
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(now + idx * 0.09);
@@ -119,20 +135,19 @@ window.playTaskTone = function () {
 window.toggleRoyalAudio = function () {
     window.initRoyalAudio();
     window.orxAudioMuted = !window.orxAudioMuted;
+    const players = window.getOrxAudioElements();
 
-    Object.keys(window.orxAudioPlayers).forEach(function (key) {
-        const player = window.orxAudioPlayers[key];
-        if (player) {
-            player.muted = window.orxAudioMuted;
-            if (window.orxAudioMuted && !player.paused) {
-                player.pause();
-            }
+    Object.keys(players).forEach(function (key) {
+        const p = players[key];
+        if (p) {
+            p.muted = window.orxAudioMuted;
+            if (window.orxAudioMuted && !p.paused) p.pause();
         }
     });
 
     if (!window.orxAudioMuted) {
-        if (window.orxWelcomePlaying && window.orxAudioPlayers.welcome) {
-            window.orxAudioPlayers.welcome.play().catch(function () {});
+        if (!window.orxWelcomeFinished && !window.orxGateOpened) {
+            window.playWelcomeSound();
         } else {
             window.startBgmSafely();
         }
@@ -164,54 +179,6 @@ window.showRoyalError = function (msg) {
     window.orxErrorTimer = setTimeout(function () {
         banner.classList.remove('show');
     }, 4000);
-};
-
-window.bindTaskErrorGuards = function () {
-    if (typeof window.claimSingleHodlTask === 'function' && !window.claimSingleHodlTask._guarded) {
-        const origHodl = window.claimSingleHodlTask;
-        window.claimSingleHodlTask = async function (tierId, reqAmount, rewardAmount) {
-            try {
-                if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
-                    window.showRoyalError('Connection error. Unable to complete daily task.');
-                    return;
-                }
-                const bal = parseFloat(window.currentUser.balance || 0);
-                if (bal < reqAmount) {
-                    window.showRoyalError('Insufficient $ORX balance to complete this task.');
-                    return;
-                }
-                const resetTs = parseInt(window.currentUser.hodl_claim_reset || 0, 10);
-                if (resetTs > Date.now()) {
-                    window.showRoyalError('Daily HODL task already claimed today.');
-                    return;
-                }
-                await origHodl(tierId, reqAmount, rewardAmount);
-            } catch (err) {
-                window.showRoyalError('Failed to claim task reward. Please retry.');
-            }
-        };
-        window.claimSingleHodlTask._guarded = true;
-    }
-
-    if (typeof window.executeSocialOrPartnerTask === 'function' && !window.executeSocialOrPartnerTask._guarded) {
-        const origSocial = window.executeSocialOrPartnerTask;
-        window.executeSocialOrPartnerTask = async function (taskId, rewardAmount, url, action) {
-            try {
-                if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
-                    window.showRoyalError('Connection error. Unable to verify task.');
-                    return;
-                }
-                if (window.orxCompletedTaskIds && window.orxCompletedTaskIds.has(taskId)) {
-                    window.showRoyalError('This task has already been completed.');
-                    return;
-                }
-                await origSocial(taskId, rewardAmount, url, action);
-            } catch (err) {
-                window.showRoyalError('Task verification failed. Please try again.');
-            }
-        };
-        window.executeSocialOrPartnerTask._guarded = true;
-    }
 };
 
 window.triggerBoostAd = async function () {
@@ -251,7 +218,6 @@ window.triggerBoostAd = async function () {
             .from('users')
             .update({ boost_count: nextCount, boost_reset: boostReset })
             .eq('tg_id', window.currentUser.tg_id);
-
         if (error) throw error;
 
         await window.sbClient.from('user_logs').insert({
@@ -265,7 +231,6 @@ window.triggerBoostAd = async function () {
         window.playRewardSound();
         if (typeof window.updateUI === 'function') window.updateUI();
     } catch (err) {
-        console.error('triggerBoostAd error:', err);
         window.showRoyalError(t('boost_failed', 'Boost ad failed to load. Please try again.'));
     }
 };
@@ -304,7 +269,6 @@ window.triggerVisionAd = async function () {
             .from('users')
             .update({ balance: newBal, ad_reward_reset: nextReset })
             .eq('tg_id', window.currentUser.tg_id);
-
         if (error) throw error;
 
         await window.sbClient.from('user_logs').insert({
@@ -318,16 +282,24 @@ window.triggerVisionAd = async function () {
         window.playRewardSound();
         if (typeof window.updateUI === 'function') window.updateUI();
     } catch (err) {
-        console.error('triggerVisionAd error:', err);
         window.showRoyalError(t('vision_failed', 'Royal Vision ad failed to load. Please try again.'));
     }
 };
 
+['pointerdown', 'touchstart', 'mousemove', 'keydown'].forEach(function (evtName) {
+    window.addEventListener(evtName, function () {
+        if (!window.orxAudioUnlocked && !window.orxAudioMuted) {
+            if (!window.orxWelcomeFinished && !window.orxGateOpened) {
+                window.playWelcomeSound();
+            } else {
+                window.startBgmSafely();
+            }
+        }
+    }, { once: true, passive: true });
+});
+
 document.addEventListener('DOMContentLoaded', function () {
     window.initRoyalAudio();
-    window.bindTaskErrorGuards();
     const audioBtn = document.getElementById('audioToggleBtn');
-    if (audioBtn) {
-        audioBtn.onclick = window.toggleRoyalAudio;
-    }
+    if (audioBtn) audioBtn.onclick = window.toggleRoyalAudio;
 });
