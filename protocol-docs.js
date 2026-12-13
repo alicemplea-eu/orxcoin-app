@@ -1,156 +1,154 @@
-const ORX_DOCS = {
-  ar: {
-    whitepaper: {
-      title: 'الورقة البيضاء — ORXcoin ($ORX)',
-      sections: [
-        { h: '1. الرؤية ومستقبل المشروع', p: 'ORXcoin ($ORX) هو بروتوكول تعدين سحابي مجتمعي مبني على شبكة TON السريعة. يهدف المشروع إلى بناء اقتصاد رقمي عادل ومستدام يمنح المستخدمين الأوائل ملكية حقيقية للعملة من خلال المشاركة الفعلية بعيداً عن احتكار الحيتان.' },
-        { h: '2. المعروض الثابت وسقف التعدين (99,000,000 $ORX)', p: 'إجمالي المعروض محدد بصرامة عند 99 مليون عملة فقط دون أي قابلية لسك عملات إضافية مستقبلاً. خُصص 70% من المعروض (69,300,000 $ORX) للتعدين المجتمعي، ويتوقف التعدين تلقائياً على مستوى الشبكة بمجرد استيفاء هذا السقف بالكامل.' },
-        { h: '3. التوثيق السيادي وشروط الإحالة والحرق', p: 'يشترط البروتوكول ربط محفظة TON حصرية (محفظة واحدة = حساب واحد) وإتمام التوثيق السيادي (0.05 TON). إذا لم يوثق المحيل حسابه، تُحتسب إحالاته ولكن تبقى أرباحها معلقة ولا تتفعل حتى يوثق حسابه. لا يُسمح بسحب أو استغلال العملة بأي شكل ما دام الحساب غير موثق، وعند اقتراب الإدراج يتعرض كل حساب غير موثق لخطر فقدان عملاته وحرقها نهائياً.' },
-        { h: '4. شفافية الإدراج وتحديد السعر', p: 'يتحدد موعد الإدراج والسعر الافتتاحي وفق معايير موضوعية تشمل نجاح المفاوضات الرسمية مع منصات التداول، استقرار وتحسن ظروف السوق، وحجم المجتمع الموثق. وفي حال توفرت السيولة المطلوبة خلال الربع الأول من المشروع، قد تتغير الخطط ويقترب موعد الإدراج.' }
-      ]
-    },
-    roadmap: {
-      title: 'خارطة الطريق — ORXcoin ($ORX)',
-      sections: [
-        { h: 'المرحلة الأولى: التأسيس والبنية التحتية', p: 'إطلاق بوابة التعدين الملكية على تليجرام، تفعيل محرك التنصيف العشري الديناميكي، وأنظمة الحماية ببصمة الجهاز ومكافحة التلاعب.' },
-        { h: 'المرحلة الثانية: توسع الشبكة ونظام السفراء', p: 'تفعيل هيكلية الإحالات ذات المستويين (10% مباشر + 5% غير مباشر) مع ربط تفعيل الأرباح بالتوثيق السيادي للمحيل والمُحال.' },
-        { h: 'المرحلة الثالثة: التدقيق النهائي وحرق الأرصدة غير الموثقة', p: 'إجراء لقطة شاملة (Snapshot) للحسابات الموثقة سيادياً، وحرق كافة الأرصدة غير الموثقة نهائياً قبل الإدراج لتقليص المعروض المتداول الفعلي.' },
-        { h: 'المرحلة الرابعة: الإدراج والسيولة المفتوحة', p: 'إتمام مفاوضات الإدراج على منصات شبكة TON اللامركزية (DEX) والمركزية؛ مع إمكانية تسريع الخطة وتقريب موعد الإدراج في حال توفر السيولة في الربع الأول.' }
-      ]
-    },
-    tokenomics: {
-      title: 'البروتوكول والاقتصاد العشري ($ORX)',
-      sections: [
-        { h: 'توزيع المعروض الإجمالي (99,000,000 $ORX)', p: '• 70% (69,300,000 $ORX): مخصص التعدين المجتمعي (يتوقف تلقائياً عند بلوغ السقف).\n• 15% (14,850,000 $ORX): سيولة المنصات اللامركزية والمركزية.\n• 10% (9,900,000 $ORX): تطوير البروتوكول والبنية الأمنية.\n• 5% (4,950,000 $ORX): التسويق العالمي والشراكات الاستراتيجية.' },
-        { h: 'جدول التنصيف العشري الديناميكي', p: 'تتكيف سرعة التعدين تلقائياً حسب عدد المعدّنين الفعليين في الشبكة لضمان الندرة:\n• حتى 10,000 معدّن: 0.0100 $ORX/ساعة\n• حتى 100,000 معدّن: 0.0025 $ORX/ساعة\n• حتى 500,000 معدّن: 0.0010 $ORX/ساعة\n• 1,000,000+ معدّن: 0.0005 $ORX/ساعة' }
-      ]
-    },
-    fairplay: {
-      title: 'ميثاق اللعب العادل وحماية الشبكة',
-      sections: [
-        { h: 'قاعدة الحساب الواحد والمحفظة الواحدة', p: 'يُحظر تماماً إنشاء حسابات متعددة أو استخدام السكربتات الآلية. لا يمكن سحب أو استغلال العملة بأي شكل ما دام الحساب غير موثق سيادياً.' },
-        { h: 'تعليق أرباح الإحالة والحرق قبل الإدراج', p: 'تبقى أرباح الإحالات معلقة ما دام المحيل غير موثق، وعند اقتراب الإدراج يتعرض كل من لم يوثق حسابه لخطر فقدان عملاته وحرقها نهائياً لصالح استقرار قيمة العملة للموثقين.' }
-      ]
-    }
-  },
-  en: {
-    whitepaper: {
-      title: 'Whitepaper — ORXcoin ($ORX)',
-      sections: [
-        { h: '1. Vision & Future Trajectory', p: 'ORXcoin ($ORX) is a community cloud mining protocol built on the TON blockchain, designed to reward genuine early adopters through transparent participation.' },
-        { h: '2. Fixed Supply & Mining Cap (99,000,000 $ORX)', p: 'Total supply is strictly capped at 99M $ORX with zero future minting. Exactly 70% (69,300,000 $ORX) is allocated to Community Mining and automatically halts once this cap is reached.' },
-        { h: '3. Sovereign Verification, Referrals & Burn Policy', p: 'One Wallet = One Account with a 0.05 TON Sovereign Verification. If a referrer is unverified, their referrals are counted but rewards remain locked until the referrer completes verification. Unverified users cannot withdraw or utilize tokens in any form, and face permanent token loss and burn as listing approaches.' },
-        { h: '4. Listing Transparency & Accelerated Timeline', p: 'Listing timelines and initial pricing are governed by exchange negotiations, market recovery, and verified community size. If required liquidity is secured during Q1 of the project, plans may adapt to bring the listing date forward.' }
-      ]
-    },
-    roadmap: {
-      title: 'Roadmap — ORXcoin ($ORX)',
-      sections: [
-        { h: 'Phase 1: Genesis & Core Infrastructure', p: 'Launch of the Royal Mining Portal on Telegram, dynamic decimal halving engine, and device fingerprint anti-farm protection.' },
-        { h: 'Phase 2: Network Expansion & Ambassador Tiering', p: 'Activation of two-tier referrals (10% Direct + 5% Indirect) with reward activation conditioned on Sovereign Verification.' },
-        { h: 'Phase 3: Pre-Listing Audit & Unverified Token Burn', p: 'On-chain snapshot of verified accounts and permanent burn of unverified balances as listing approaches.' },
-        { h: 'Phase 4: Exchange Listing & Open Liquidity', p: 'TON DEX and CEX listing negotiations; subject to acceleration and earlier listing if liquidity is secured in Q1.' }
-      ]
-    },
-    tokenomics: {
-      title: 'Protocol & Decimal Tokenomics ($ORX)',
-      sections: [
-        { h: 'Total Supply Allocation (99,000,000 $ORX)', p: '• 70% (69,300,000 $ORX): Community Mining Pool (auto-halts at cap).\n• 15% (14,850,000 $ORX): DEX Liquidity & Exchange Listings.\n• 10% (9,900,000 $ORX): Protocol Development & Security.\n• 5% (4,950,000 $ORX): Global Marketing & Strategic Partnerships.' },
-        { h: 'Dynamic Decimal Halving Schedule', p: '• Up to 10,000 miners: 0.0100 $ORX/h\n• Up to 100,000 miners: 0.0025 $ORX/h\n• Up to 500,000 miners: 0.0010 $ORX/h\n• 1,000,000+ miners: 0.0005 $ORX/h' }
-      ]
-    },
-    fairplay: {
-      title: 'Fair Play Charter & Network Integrity',
-      sections: [
-        { h: 'Strict Verification & Anti-Exploit Rule', p: 'Tokens cannot be withdrawn or utilized in any way while an account remains unverified. Referrer rewards remain suspended until the referrer verifies their account.' },
-        { h: 'Pre-Listing Burn Risk', p: 'As listing approaches, any account that fails to complete Sovereign Verification (0.05 TON) risks permanent loss and burning of all accumulated tokens.' }
-      ]
-    }
-  }
+// =========================================================================
+// ORXcoin ($ORX) - Institutional Protocol Documents Engine (v4.5 - Part 1/3)
+// 20 Official Governance & Technical Documents + Modal Controller
+// =========================================================================
+
+window.ORX_DOCS_REGISTRY = window.ORX_DOCS_REGISTRY || {};
+
+window.ORX_DOCS_REGISTRY.whitepaper = {
+    num: 1,
+    title: '1. WHITEPAPER — الورقة البيضاء الرسمية',
+    body: `
+        <h4>1. مقدمة المشروع (Introduction)</h4>
+        <p>مشروع ORXcoin ($ORX) هو بروتوكول رقمي مجتمعي مصمم للعمل داخل بيئة Telegram Mini Apps، ويهدف إلى بناء منظومة تعدين رقمي عادلة وشفافة وقابلة للتطور التدريجي نحو شبكة TON. المشروع حالياً في مرحلة التطوير والتأسيس (Version 1.0 — In Development)، ولا يدّعي وجود عقد ذكي منشور على الشبكة الرئيسية حالياً.</p>
+        <h4>2. الرؤية والأهداف السبعة (Vision & 7 Core Goals)</h4>
+        <ul>
+            <li>1) تمكين المستخدمين من المشاركة السهلة والآمنة في التعدين الرقمي عبر Telegram.</li>
+            <li>2) بناء مجتمع عالمي نشط قائم على الشفافية والمصداقية الكاملة.</li>
+            <li>3) تطبيق ضوابط صارمة لحماية الأرصدة ومنع التلاعب والحسابات الوهمية.</li>
+            <li>4) فصل الأرصدة الداخلية عن الأرصدة المؤهلة للسحب والأرصدة المستقبلية على البلوكشين.</li>
+            <li>5) تصميم اقتصاد عملة متوازن ومستدام قبل الاعتماد النهائي للمعروض.</li>
+            <li>6) الاستعداد التقني والأمني الكامل لإطلاق عملة $ORX على شبكة TON.</li>
+            <li>7) إشراك المجتمع تدريجياً في الحوكمة والمقترحات التطويرية.</li>
+        </ul>
+        <h4>3. البنية التقنية المعتمدة (Technical Architecture)</h4>
+        <p>تعتمد المنظومة الحالية على واجهة Telegram Mini App مستضافة عبر Vercel، وإدارة الكود المصدري عبر GitHub، وقاعدة بيانات مركزية في Supabase مع سياسات حماية الصفوف (RLS)، ودوال خادم آمنة (Edge Functions) لمعالجة العمليات الحساسة والإشعارات.</p>
+        <h4>4. المبادئ الخمسة الحاكمة</h4>
+        <p>الشفافية المطلقة، الأمان أولاً، العدالة بين المعدّنين، قوة المجتمع، والاستدامة طويلة الأمد دون وعود مالية مضللة.</p>
+        <h4>5. إخلاء المسؤولية (Disclaimer)</h4>
+        <p>جميع الأرصدة الحالية هي أرصدة رقمية داخلية ضمن مرحلة التأسيس والتطوير، ولا تمثل عملة متداولة أو استثماراً مالياً مضمون العائد.</p>
+    `
 };
-Object.assign(ORX_DOCS, {
-  ru: {
-    whitepaper: {
-      title: 'Белая книга — ORXcoin ($ORX)',
-      sections: [
-        { h: '1. Видение и эмиссия (99 000 000 $ORX)', p: 'ORXcoin ($ORX) — протокол облачного майнинга в сети TON. 70% (69 300 000 $ORX) выделено сообществу и завершается при достижении лимита.' },
-        { h: '2. Верификация, рефералы и листинг', p: 'Без верификации (0.05 TON) награды реферера остаются замороженными, вывод и использование монет запрещены, а перед листингом неверифицированные балансы сжигаются. При обеспечении ликвидности в 1-м квартале листинг может быть ускорен.' }
-      ]
-    },
-    roadmap: {
-      title: 'Дорожная карта — ORXcoin ($ORX)',
-      sections: [
-        { h: 'Этапы 1–2: Инфраструктура и рефералы', p: 'Запуск портала, динамический халвинг и двухуровневая система (10% + 5%) с активацией после верификации.' },
-        { h: 'Этапы 3–4: Сжигание и ускоренный листинг', p: 'Сжигание неверифицированных балансов перед листингом и выход на DEX/CEX TON (возможен в Q1 при наличии ликвидности).' }
-      ]
-    },
-    tokenomics: {
-      title: 'Протокол и токеномика ($ORX)',
-      sections: [
-        { h: 'Распределение 99 000 000 $ORX', p: '• 70% (69.3M): Майнинг | • 15% (14.85M): Ликвидность | • 10% (9.9M): Разработка | • 5% (4.95M): Маркетинг' },
-        { h: 'Динамический халвинг', p: '• До 10K: 0.0100/ч | До 100K: 0.0025/ч | До 500K: 0.0010/ч | 1M+: 0.0005/ч' }
-      ]
-    },
-    fairplay: {
-      title: 'Хартия честной игры',
-      sections: [
-        { h: 'Обязательная верификация 0.05 TON', p: 'Вывод и использование токенов невозможны без верификации. Неверифицированные аккаунты рискуют потерять монеты при сжигании перед листингом.' }
-      ]
-    }
-  },
-  fa: {
-    whitepaper: {
-      title: 'وایت‌پیپر — ORXcoin ($ORX)',
-      sections: [
-        { h: '۱. چشم‌انداز و عرضه ثابت (99,000,000 $ORX)', p: 'ORXcoin ($ORX) یک پروتکل استخراج ابری در شبکه TON است. ۷۰٪ عرضه (۶۹,۳۰۰,۰۰۰ $ORX) به استخراج جامعه اختصاص دارد و با تکمیل سقف متوقف می‌شود.' },
-        { h: '۲. قوانین تایید هویت، زیرمجموعه و لیست شدن', p: 'اگر دعوت‌کننده حساب خود را با 0.05 TON تایید نکند، زیرمجموعه‌ها ثبت می‌شوند اما سود آن‌ها معلق می‌ماند تا حسابش تایید شود. بدون تایید هویت هیچ‌گونه برداشت یا استفاده از توکن مجاز نیست و در آستانه لیست شدن، حساب‌های تایید نشده در معرض سوختن کامل موجودی قرار می‌گیرند. در صورت تامین نقدینگی در سه‌ماهه اول، زمان لیست شدن جلوتر خواهد افتاد.' }
-      ]
-    },
-    roadmap: {
-      title: 'نقشه راه — ORXcoin ($ORX)',
-      sections: [
-        { h: 'مراحل ۱ و ۲: زیرساخت و شبکه سفیران', p: 'راه‌اندازی پورتال استخراج، نصف‌سازی پویا و سیستم زیرمجموعه دو سطحی (۱۰٪ + ۵٪) مشروط به تایید حساب.' },
-        { h: 'مراحل ۳ و ۴: توکن‌سوزی و لیست شدن', p: 'سوزاندن موجودی‌های تایید نشده پیش از لیست شدن و ورود به صرافی‌های TON (با امکان تسریع در سه‌ماهه اول در صورت تامین نقدینگی).' }
-      ]
-    },
-    tokenomics: {
-      title: 'پروتکل و توکنومیک ($ORX)',
-      sections: [
-        { h: 'توزیع عرضه کل (99,000,000 $ORX)', p: '• 70% (69.3M): استخراج جامعه | • 15% (14.85M): نقدینگی | • 10% (9.9M): توسعه | • 5% (4.95M): بازاریابی' },
-        { h: 'جدول نصف‌سازی پویا', p: '• تا 10K: 0.0100/h | تا 100K: 0.0025/h | تا 500K: 0.0010/h | 1M+: 0.0005/h' }
-      ]
-    },
-    fairplay: {
-      title: 'منشور بازی جوانمردانه',
-      sections: [
-        { h: 'الزام تایید حاکمیتی (0.05 TON)', p: 'تا زمانی که حساب تایید نشود، برداشت یا بهره‌برداری از توکن ممکن نیست و سود زیرمجموعه‌ها معلق می‌ماند؛ حساب‌های تایید نشده در آستانه لیست شدن در خطر سوختن دائمی قرار دارند.' }
-      ]
-    }
-  }
-});
+
+window.ORX_DOCS_REGISTRY.protocol = {
+    num: 2,
+    title: '2. TECHNICAL PROTOCOL — البروتوكول التقني الرسمي',
+    body: `
+        <h4>1. مبادئ البروتوكول الثمانية</h4>
+        <p>الحقيقة الواحدة في الخادم (Single Source of Truth)، التحقق من هوية Telegram، عدم الثقة بمدخلات العميل، تسجيل كل حركة في دفتر العمليات (Ledger)، منع التكرار (Idempotency)، عزل الصلاحيات، التدقيق المستمر، وقابلية الترقية الآمنة.</p>
+        <h4>2. الهوية وبروتوكول جلسات التعدين</h4>
+        <p>يرتبط كل حساب بالمعرّف الفريد <code>tg_id</code>. تمر جلسة التعدين بثلاث مراحل: البداية (تحديد وقت النهاية وضبط حالة الإشعار)، الاحتساب الزمني الدقيق على الخادم، والانتهاء والجمع المؤكد.</p>
+        <h4>3. دفتر الأرصدة (Ledger) والسحب</h4>
+        <p>يُسجل كل حدث في جدول <code>user_logs</code> (بداية تعدين، جمع جلسة، مكافأة يومية، مهمة، توثيق، أو طلب سحب). تمر طلبات السحب بحالات منضبطة من <code>PENDING</code> حتى الإتمام أو الإلغاء (<code>CANCELLED</code>) مع حجز الرصيد لمنع السحب المزدوج.</p>
+        <h4>4. قاعدة البيانات والتكامل المستقبلي مع TON</h4>
+        <p>تُدار البيانات عبر Supabase مع تفعيل RLS، وتُصمم الهياكل لتكون متوافقة مستقبلاً مع معيار Jetton على شبكة TON بعد اكتمال التدقيق الأمني.</p>
+    `
+};
+
+window.ORX_DOCS_REGISTRY.tokenomics = {
+    num: 3,
+    title: '3. TOKENOMICS — النظام الاقتصادي للعملة',
+    body: `
+        <h4>1. إجمالي المعروض (Total Supply Status)</h4>
+        <p>إجمالي المعروض النهائي لعملة $ORX <strong>غير معتمد نهائياً بعد</strong>، وسيتم تثبيته وإعلانه رسمياً بشفافية كاملة قبل نشر العقد الذكي على شبكة TON.</p>
+        <h4>2. فئات التوزيع المقترحة (Proposed Allocation)</h4>
+        <ul>
+            <li><strong>التعدين والمكافآت المجتمعية:</strong> 70% لدعم المعدّنين الأوائل والنشطين.</li>
+            <li><strong>السيولة والأسواق:</strong> 15% لدعم استقرار السيولة عند الإطلاق المستقبلي.</li>
+            <li><strong>التطوير والأمن والبنية التحتية:</strong> 10% لاستمرارية التطوير والتدقيق.</li>
+            <li><strong>التسويق والشراكات الاستراتيجية:</strong> 5% لتوسيع انتشار المشروع.</li>
+        </ul>
+        <h4>3. مكافآت التعدين والإحالة ومكافحة التضخم</h4>
+        <p>تعتمد مكافآت التعدين على النشاط الفعلي والالتزام اليومي مع آليات تناقص تدريجي (Halving/Decay) عند نمو الشبكة، ومكافآت إحالة من مستويين (10% للمستوى الأول و5% للمستوى الثاني)، مع آليات حرق واستحقاق زمني (Vesting) لحماية الاقتصاد من التضخم.</p>
+        <h4>4. لوحة Tokenomics العامة الـ 10</h4>
+        <p>سيتم توفير لوحة عامة تعرض: المعروض الكلي، المعروض المتداول، رصيد التعدين، رصيد الخزينة، السيولة، الكميات المحروقة، الكميات المقفلة، عدد المعدّنين، سجل التوزيع، ورابط العقد الذكي فور إطلاقه.</p>
+    `
+};
+
+window.ORX_DOCS_REGISTRY.roadmap = {
+    num: 4,
+    title: '4. OFFICIAL ROADMAP — خارطة الطريق الرسمية',
+    body: `
+        <h4>المراحل الثماني المعتمدة ومعايير الإنجاز</h4>
+        <ul>
+            <li><strong>المرحلة 1 — التأسيس (Foundation — قيد التطوير الحالي):</strong> إطلاق التطبيق المصغر على Telegram، بناء نظام التعدين الأساسي، وربط قاعدة البيانات.</li>
+            <li><strong>المرحلة 2 — الأمان والبنية المالية:</strong> تعزيز حماية RLS، نظام مكافحة الاحتيال، وتأمين دفتر العمليات والسحوبات.</li>
+            <li><strong>المرحلة 3 — النسخة التجريبية الموسعة (Beta):</strong> اختبار الضغط، تحسين الأداء، وتطوير تجربة المستخدم متعددة اللغات.</li>
+            <li><strong>المرحلة 4 — الشفافية والمجتمع:</strong> إطلاق مركز الشفافية العام وتوسيع قنوات التواصل والحوكمة المجتمعية.</li>
+            <li><strong>المرحلة 5 — اقتصاد العملة النهائي:</strong> اعتماد الأرقام النهائية للمعروض وجداول الاستحقاق ونشرها للعامة.</li>
+            <li><strong>المرحلة 6 — تطوير وتدقيق عقد TON:</strong> برمجة عقد Jetton على TON واختباره على Testnet وإخضاعه للتدقيق الأمني.</li>
+            <li><strong>المرحلة 7 — إطلاق العملة (Token Launch):</strong> نشر العقد الرسمي وفتح بوابة الربط والتحويل على شبكة TON.</li>
+            <li><strong>المرحلة 8 — التوسع وتبني المجتمع:</strong> بناء الشراكات، الإدراج في المنصات الموثوقة، وتفعيل الحوكمة المجتمعية.</li>
+        </ul>
+        <h4>مؤشرات قياس النجاح (KPIs)</h4>
+        <p>تُقاس كل مرحلة بـ 10 مؤشرات تشمل استقرار الخوادم، نسبة الجلسات الناجحة، خلو النظام من الثغرات، نمو المعدّنين الحقيقيين، وشفافية التقارير الدورية.</p>
+    `
+};
+window.ORX_DOCS_REGISTRY.transparency = {
+    num: 5,
+    title: '5. TRANSPARENCY & DISCLOSURE POLICY — سياسة الشفافية والإفصاح',
+    body: `
+        <h4>1. مركز شفافية ORX (ORX Transparency Center)</h4>
+        <p>يلتزم المشروع بعرض إحصائيات المجتمع، نشاط التعدين، والفصل الواضح بين الرصيد الداخلي (Internal Balance)، الرصيد المؤهل (Eligible Balance)، والرصيد على البلوكشين (On-Chain Balance) فور الإطلاق.</p>
+        <h4>2. الإفصاح عن المحافظ والخزينة والتقارير</h4>
+        <p>تُعلن عناوين محافظ الخزينة والسيولة والفريق للعموم عند الإنشاء، مع نشر سجل التحديثات وتقارير دورية (أسبوعية، شهرية، وفصلية)، وإتاحة التحقق المستقل وقناة رسمية للإبلاغ عن الأخطاء.</p>
+    `
+};
+
+window.ORX_DOCS_REGISTRY.security = {
+    num: 6,
+    title: '6. SECURITY & AUDIT POLICY — سياسة الأمن والحماية والتدقيق',
+    body: `
+        <h4>1. طبقات الحماية التقنية</h4>
+        <p>حماية جلسات Telegram والتحقق من <code>initData</code>، عزل المفاتيح السرية في بيئة Vercel الآمنة، تفعيل Row Level Security (RLS) في Supabase، وحماية مستودعات GitHub ومنافذ API من الوصول غير المصرح به.</p>
+        <h4>2. تصنيف الثغرات والاستجابة للحوادث</h4>
+        <p>تُصنف الثغرات الأمنية من P0 (حرجة) إلى P3 (منخفضة) مع خطة استجابة فورية لعزل أي خلل، وإخضاع العقد الذكي المستقبلي على TON لتدقيق أمني مستقل قبل الإطلاق.</p>
+    `
+};
+
+window.ORX_DOCS_REGISTRY.governance = {
+    num: 7,
+    title: '7. GOVERNANCE & COMMUNITY — الحوكمة ومشاركة المجتمع',
+    body: `
+        <h4>1. دور المجتمع والحوكمة التدريجية</h4>
+        <p>يؤمن المشروع بأن المجتمع هو الركيزة الأساسية للنجاح؛ لذا يُتاح للمعدّنين تقديم المقترحات والمشاركة في استطلاعات التطوير، وصولاً إلى الحوكمة اللامركزية على شبكة TON بعد إطلاق العملة.</p>
+        <h4>2. مسؤوليات الفريق والقنوات الرسمية</h4>
+        <p>يلتزم الفريق بالإدارة العادلة للقنوات الرسمية، مكافحة الحسابات الوهمية، وحماية الأعضاء من الروابط المزيفة وانتحال الهوية.</p>
+    `
+};
 
 window.openProtocolDoc = function (docKey) {
-  const lang = window.ORX_LANG || 'en';
-  const pack = ORX_DOCS[lang] || ORX_DOCS.en;
-  const doc = pack[docKey] || ORX_DOCS.en[docKey];
-  if (!doc) return;
+    const key = (docKey === 'fairplay') ? 'terms' : docKey;
+    const modal = document.getElementById('orxDocModal');
+    const titleEl = document.getElementById('orxDocTitle');
+    const bodyEl = document.getElementById('orxDocBody');
+    if (!modal || !titleEl || !bodyEl) return;
 
-  const modal = document.getElementById('orxDocModal');
-  const titleEl = document.getElementById('orxDocTitle');
-  const bodyEl = document.getElementById('orxDocBody');
-  if (!modal || !titleEl || !bodyEl) return;
+    const registry = window.ORX_DOCS_REGISTRY || {};
+    const doc = registry[key] || registry.whitepaper;
+    if (!doc) return;
 
-  titleEl.textContent = doc.title;
-  bodyEl.innerHTML = doc.sections.map(s => `
-    <div class="doc-block">
-      <h4>${s.h}</h4>
-      <p>${s.p.replace(/\n/g, '<br>')}</p>
-    </div>
-  `).join('');
-  modal.classList.add('open');
+    const allKeys = Object.keys(registry).sort(function (a, b) {
+        return (registry[a].num || 99) - (registry[b].num || 99);
+    });
+
+    let navHtml = '<div class="doc-index-pills">';
+    allKeys.forEach(function (k) {
+        const item = registry[k];
+        const activeClass = (k === key) ? 'active' : '';
+        navHtml += `<button class="doc-pill-btn ${activeClass}" onclick="window.openProtocolDoc('${k}')">#${item.num}</button>`;
+    });
+    navHtml += '</div>';
+
+    titleEl.textContent = doc.title;
+    bodyEl.innerHTML = navHtml + '<div class="doc-content-flow">' + doc.body + '</div>';
+    modal.style.display = 'flex';
+    bodyEl.scrollTop = 0;
+
+    if (typeof window.playTaskTone === 'function') window.playTaskTone();
 };
 
 window.closeProtocolDoc = function () {
-  const modal = document.getElementById('orxDocModal');
-  if (modal) modal.classList.remove('open');
+    const modal = document.getElementById('orxDocModal');
+    if (modal) modal.style.display = 'none';
 };
