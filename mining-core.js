@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Core Mining Engine, LIVE/OFF State & Server Sync (v4.5)
+// ORXcoin ($ORX) - Core Mining Engine, LIVE/OFF & Server Sync (v4.6 - Part 1)
 // Supabase Single Source of Truth + Instant End Notification Trigger
 // =========================================================================
 
@@ -24,11 +24,10 @@ window.initSupabaseClient = function () {
 
 window.getTelegramUserPayload = function () {
     try {
-        const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
-            ? window.Telegram.WebApp.initDataUnsafe.user
-            : null;
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
         if (tgUser && tgUser.id) {
-            const startParam = window.Telegram.WebApp.initDataUnsafe.start_param || '';
+            const startParam = tg.initDataUnsafe.start_param || '';
             let refId = null;
             if (startParam.startsWith('ref_')) {
                 const parsed = parseInt(startParam.replace('ref_', ''), 10);
@@ -46,6 +45,81 @@ window.getTelegramUserPayload = function () {
     return null;
 };
 
+window.bootOrxUserSession = async function () {
+    window.initSupabaseClient();
+    if (!window.sbClient) return;
+
+    const tgPayload = window.getTelegramUserPayload();
+    if (!tgPayload || !tgPayload.tg_id) {
+        window.updateMiningStageVisuals(false, false);
+        return;
+    }
+
+    try {
+        const { data: existing, error: fetchErr } = await window.sbClient
+            .from('users')
+            .select('*')
+            .eq('tg_id', tgPayload.tg_id)
+            .maybeSingle();
+
+        if (fetchErr) throw fetchErr;
+
+        if (existing) {
+            const updates = {};
+            if (tgPayload.username && tgPayload.username !== existing.username) updates.username = tgPayload.username;
+            if (tgPayload.nickname && tgPayload.nickname !== existing.nickname) updates.nickname = tgPayload.nickname;
+            if (tgPayload.avatar_url && tgPayload.avatar_url !== existing.avatar_url) updates.avatar_url = tgPayload.avatar_url;
+
+            if (Object.keys(updates).length > 0) {
+                await window.sbClient.from('users').update(updates).eq('tg_id', tgPayload.tg_id);
+                Object.assign(existing, updates);
+            }
+            window.currentUser = existing;
+        } else {
+            const newUser = {
+                tg_id: tgPayload.tg_id,
+                username: tgPayload.username,
+                nickname: tgPayload.nickname,
+                avatar_url: tgPayload.avatar_url,
+                balance: 0,
+                mining_end: 0,
+                notified: true,
+                is_verified: false,
+                wallet_address: null,
+                referred_by: tgPayload.referred_by,
+                boost_count: 0,
+                boost_reset: 0,
+                daily_streak: 0,
+                last_claim: 0,
+                ad_reward_reset: 0,
+                hodl_claim_reset: 0,
+                completed_sessions: 0,
+                lang: localStorage.getItem('orx_lang_chosen') || 'en'
+            };
+
+            const { data: inserted, error: insErr } = await window.sbClient
+                .from('users')
+                .insert(newUser)
+                .select()
+                .single();
+
+            if (insErr) throw insErr;
+            window.currentUser = inserted;
+        }
+
+        if (typeof window.syncSavedUserLanguage === 'function') await window.syncSavedUserLanguage(window.currentUser);
+        if (typeof window.checkMultiAccountSecurity === 'function') await window.checkMultiAccountSecurity(window.currentUser);
+        if (typeof window.syncWalletFromServer === 'function') await window.syncWalletFromServer(window.currentUser);
+
+        window.startMiningTickerLoop();
+        if (typeof window.renderDailySevenDaysGrid === 'function') window.renderDailySevenDaysGrid();
+        if (typeof window.updateUI === 'function') window.updateUI();
+        if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
+        if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
+    } catch (err) {
+        console.error('bootOrxUserSession error:', err);
+    }
+};
 window.getHodlMultiplierPercent = function (user) {
     const bal = parseFloat((user && user.balance) || 0);
     if (bal >= 100) return 25;
@@ -76,12 +150,10 @@ window.updateMiningStageVisuals = function (isLive, isReadyToClaim) {
         stage.classList.toggle('mining-off', !isLive);
         stage.classList.toggle('mining-ready', isReadyToClaim);
     }
-
     if (badge) {
         badge.className = isLive ? 'royal-live-badge is-live' : 'royal-live-badge is-off';
         badge.innerHTML = isLive ? '<span class="live-dot"></span> LIVE' : '<span class="off-dot"></span> OFF';
     }
-
     const actionBtn = document.getElementById('mainMiningBtn');
     if (actionBtn) {
         if (isLive) {
@@ -115,6 +187,7 @@ window.triggerServerMiningNotification = async function () {
         });
     } catch (e) {}
 };
+
 window.formatCountdownMs = function (ms) {
     const totalSec = Math.max(0, Math.floor(ms / 1000));
     const hrs = Math.floor(totalSec / 3600);
@@ -125,7 +198,6 @@ window.formatCountdownMs = function (ms) {
 
 window.startMiningTickerLoop = function () {
     if (window.miningTickerInterval) clearInterval(window.miningTickerInterval);
-
     const tick = function () {
         if (!window.currentUser) return;
         const now = Date.now();
@@ -152,89 +224,17 @@ window.startMiningTickerLoop = function () {
             if (outputEl) outputEl.textContent = sessionTotal.toFixed(6);
             if (timerEl) timerEl.textContent = '00:00:00';
             window.updateMiningStageVisuals(false, true);
-            if (window.currentUser.notified === false) {
-                window.triggerServerMiningNotification();
-            }
+            if (window.currentUser.notified === false) window.triggerServerMiningNotification();
         } else {
             if (outputEl) outputEl.textContent = '0.000000';
             if (timerEl) timerEl.textContent = '08:00:00';
             window.updateMiningStageVisuals(false, false);
         }
     };
-
     tick();
     window.miningTickerInterval = setInterval(tick, 1000);
 };
 
-window.handleMainMiningAction = async function () {
-    if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
-        if (typeof window.showRoyalError === 'function') window.showRoyalError('Connection error. Reload in Telegram.');
-        return;
-    }
-    const now = Date.now();
-    const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
-    if (miningEnd > now) return;
-    if (miningEnd > 0 && miningEnd <= now) {
-        await window.claimCompletedMiningSession();
-    } else {
-        await window.startNewMiningSession();
-    }
-};
-
-window.startNewMiningSession = async function () {
-    try {
-        const newEnd = Date.now() + window.ORX_SESSION_DURATION_MS;
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ mining_end: newEnd, notified: false })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'mining_start',
-            amount: 0
-        });
-
-        window.currentUser.mining_end = newEnd;
-        window.currentUser.notified = false;
-        window.endNotificationTriggered = false;
-        if (typeof window.playTaskTone === 'function') window.playTaskTone();
-        window.updateMiningStageVisuals(true, false);
-        if (typeof window.updateUI === 'function') window.updateUI();
-    } catch (err) {
-        if (typeof window.showRoyalError === 'function') window.showRoyalError('Failed to start mining session.');
-    }
-};
-
-window.claimCompletedMiningSession = async function () {
-    try {
-        const hourlyRate = window.calculateHourlyMiningRate(window.currentUser);
-        const minedReward = parseFloat((hourlyRate * 8).toFixed(6));
-        const newBal = parseFloat((parseFloat(window.currentUser.balance || 0) + minedReward).toFixed(6));
-        const nextSessions = parseInt(window.currentUser.completed_sessions || 0, 10) + 1;
-
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ balance: newBal, mining_end: 0, notified: true, completed_sessions: nextSessions })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'mining_claim',
-            amount: minedReward
-        });
-
-        window.currentUser.balance = newBal;
-        window.currentUser.mining_end = 0;
-        window.currentUser.notified = true;
-        window.currentUser.completed_sessions = nextSessions;
-        if (typeof window.playRewardSound === 'function') window.playRewardSound();
-        window.updateMiningStageVisuals(false, false);
-        if (typeof window.updateUI === 'function') window.updateUI();
-        if (typeof window.renderDailyHodlTasks === 'function') window.renderDailyHodlTasks();
-    } catch (err) {
-        if (typeof window.showRoyalError === 'function') window.showRoyalError('Failed to claim mined $ORX.');
-    }
-};
+document.addEventListener('DOMContentLoaded', function () {
+    window.bootOrxUserSession();
+});
