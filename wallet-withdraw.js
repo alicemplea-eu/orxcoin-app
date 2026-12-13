@@ -1,195 +1,182 @@
-// =================================================================
-// ORXcoin ($ORX) - Sovereign Withdrawal, HODL Multiplier & UI Sync (v4.4)
-// Under 250 lines
-// =================================================================
+// =========================================================================
+// ORXcoin ($ORX) - Sovereign Withdrawal Engine (v4.5)
+// Server-First Confirmation (No Local Pre-Deduction) + Withdrawal History
+// =========================================================================
 
-(function () {
-  window.renderHodlMultiplierCard = function () {
-    const box = document.getElementById('hodlMultiplierList');
-    if (!box) return;
-    const bal = Number((window.ORX_STATE && window.ORX_STATE.balance) || 0);
-    const activeBonus = window.getHodlSpeedBonus(bal);
+window.ORX_WITHDRAW_MIN = 10.00;
+window.ORX_WITHDRAW_MAX = 200.00;
+window.ORX_WITHDRAW_FEE_RATE = 0.05;
+window.orxWithdrawInProgress = false;
 
-    box.innerHTML = window.ORX_CONFIG.HODL_TIERS.map(function (tier) {
-      const unlocked = bal >= tier.minBalance;
-      const pct = Math.round(tier.speedBonus * 100);
-      return [
-        '<div class="hodl-tier-pill' + (unlocked ? ' active' : '') + '">',
-        '  <span class="tier-min">' + tier.minBalance + ' $ORX</span>',
-        '  <span class="tier-pct">+' + pct + '%</span>',
-        '</div>'
-      ].join('');
-    }).join('');
-
-    const badge = document.getElementById('activeHodlBonusBadge');
-    if (badge) {
-      badge.textContent = '+' + Math.round(activeBonus * 100) + '%';
-    }
-  };
-
-  window.renderWithdrawSection = function () {
-    const st = window.ORX_STATE;
-    const isUnlocked = Boolean(st.isVerified && st.walletAddress);
-    const lockedBox = document.getElementById('withdrawLockedBox');
-    const formBox = document.getElementById('withdrawFormBox');
-    const walletLabel = document.getElementById('connectedWalletShort');
-    const verifyBtn = document.getElementById('sovereignVerifyBtn');
-    const connectBtn = document.getElementById('connectWalletBtn');
-    const statusBadge = document.getElementById('sovereignStatusBadge');
-
-    if (connectBtn) {
-      connectBtn.textContent = st.walletAddress
-        ? st.walletAddress.slice(0, 6) + '...' + st.walletAddress.slice(-6)
-        : window.t('connect_wallet', 'Connect TON Wallet');
-    }
-
-    if (walletLabel) {
-      walletLabel.textContent = st.walletAddress
-        ? st.walletAddress.slice(0, 8) + '...' + st.walletAddress.slice(-8)
-        : '—';
-    }
-
-    if (statusBadge) {
-      statusBadge.textContent = st.isVerified
-        ? '✓ ' + window.t('verified_badge', 'Sovereign Verified')
-        : window.t('unverified_badge', 'Unverified Pioneer');
-      statusBadge.className = 'sovereign-pill ' + (st.isVerified ? 'verified' : 'unverified');
-    }
-
-    if (verifyBtn) {
-      verifyBtn.style.display = st.isVerified ? 'none' : '';
-      verifyBtn.disabled = !st.walletAddress;
-    }
-
-    if (lockedBox) lockedBox.style.display = isUnlocked ? 'none' : 'block';
-    if (formBox) formBox.style.display = isUnlocked ? 'block' : 'none';
-  };
-  window.handleRequestWithdrawal = async function () {
-    const st = window.ORX_STATE;
-    const cfg = window.ORX_CONFIG;
-    if (!st.isVerified || !st.walletAddress) return;
-
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
-
+window.updateWithdrawPreview = function () {
     const input = document.getElementById('withdrawAmountInput');
-    const msgEl = document.getElementById('withdrawFeedbackMsg');
-    const rawVal = Number(input ? input.value : 0);
+    const feeEl = document.getElementById('withdrawFeePreview');
+    const netEl = document.getElementById('withdrawNetPreview');
+    if (!input) return;
 
-    if (!Number.isFinite(rawVal) || rawVal < cfg.WITHDRAW_MIN || rawVal > cfg.WITHDRAW_MAX) {
-      if (msgEl) {
-        msgEl.style.color = '#FF4D4F';
-        msgEl.textContent = 'Invalid amount (' + cfg.WITHDRAW_MIN.toFixed(2) + ' - ' + cfg.WITHDRAW_MAX.toFixed(2) + ' $ORX)';
-      }
-      return;
+    const gross = parseFloat(input.value || 0);
+    if (isNaN(gross) || gross <= 0) {
+        if (feeEl) feeEl.textContent = '0.0000 $ORX';
+        if (netEl) netEl.textContent = '0.0000 $ORX';
+        return;
     }
 
-    if (rawVal > Number(st.balance || 0)) {
-      if (msgEl) {
-        msgEl.style.color = '#FF4D4F';
-        msgEl.textContent = 'Insufficient confirmed balance';
-      }
-      return;
-    }
+    const fee = parseFloat((gross * window.ORX_WITHDRAW_FEE_RATE).toFixed(6));
+    const net = parseFloat((gross - fee).toFixed(6));
+    if (feeEl) feeEl.textContent = fee.toFixed(4) + ' $ORX';
+    if (netEl) netEl.textContent = net.toFixed(4) + ' $ORX';
+};
 
-    window.verifyRoyalCaptcha(async function () {
-      const feeAmount = Number((rawVal * cfg.WITHDRAW_FEE_RATE).toFixed(6));
-      const netAmount = Number((rawVal - feeAmount).toFixed(6));
-      const newBalance = Number((Number(st.balance || 0) - rawVal).toFixed(6));
+window.setMaxWithdrawAmount = function () {
+    const input = document.getElementById('withdrawAmountInput');
+    if (!input || !window.currentUser) return;
+    const bal = parseFloat(window.currentUser.balance || 0);
+    const maxAllowed = Math.min(window.ORX_WITHDRAW_MAX, bal);
+    input.value = maxAllowed > 0 ? maxAllowed.toFixed(2) : '';
+    window.updateWithdrawPreview();
+};
 
-      st.balance = newBalance;
-      if (input) input.value = '';
-      if (window.ORX_AUDIO) window.ORX_AUDIO.playCoinCollect();
+window.submitSovereignWithdrawal = async function () {
+    if (window.orxWithdrawInProgress) return;
+    const t = window.t || ((k, f) => f || k);
 
-      if (msgEl) {
-        msgEl.style.color = '#22C55E';
-        msgEl.textContent = '✓ Request submitted! Net: ' + netAmount.toFixed(4) + ' $ORX (Processing up to 24h)';
-      }
+    try {
+        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(t('conn_error', 'Connection error. Reload inside Telegram.'));
+            }
+            return;
+        }
 
-      if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
+        if (!window.currentUser.wallet_address || !window.currentUser.is_verified) {
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(t('withdraw_locked_err', 'Connect wallet and complete Sovereign Verification first.'));
+            }
+            return;
+        }
 
-      const sb = window.initOrxSupabase();
-      if (sb && st.tgId && !st.isGuest) {
-        await sb.from('users').update({
-          balance: newBalance,
-          updated_at: new Date().toISOString()
-        }).eq('tg_id', st.tgId);
+        const input = document.getElementById('withdrawAmountInput');
+        const gross = parseFloat(input ? input.value : 0);
+        const currentBal = parseFloat(window.currentUser.balance || 0);
 
-        await sb.from('withdrawals').insert({
-          tg_id: st.tgId,
-          wallet_address: st.walletAddress,
-          gross_amount: rawVal,
-          fee_amount: feeAmount,
-          net_amount: netAmount,
-          status: 'pending',
-          notified: false
+        if (isNaN(gross) || gross < window.ORX_WITHDRAW_MIN || gross > window.ORX_WITHDRAW_MAX) {
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(t('withdraw_range_err', 'Amount must be between 10.00 and 200.00 $ORX.'));
+            }
+            return;
+        }
+
+        if (gross > currentBal) {
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(t('insufficient_bal_err', 'Insufficient confirmed $ORX balance.'));
+            }
+            return;
+        }
+
+        window.orxWithdrawInProgress = true;
+        const btn = document.getElementById('requestWithdrawBtn');
+        if (btn) btn.disabled = true;
+
+        const fee = parseFloat((gross * window.ORX_WITHDRAW_FEE_RATE).toFixed(6));
+        const net = parseFloat((gross - fee).toFixed(6));
+        const newBal = parseFloat((currentBal - gross).toFixed(6));
+
+        const { data: insertedRow, error: insErr } = await window.sbClient
+            .from('withdrawals')
+            .insert({
+                tg_id: window.currentUser.tg_id,
+                wallet_address: window.currentUser.wallet_address,
+                gross_amount: gross,
+                fee_amount: fee,
+                net_amount: net,
+                status: 'PENDING',
+                notified: false
+            })
+            .select()
+            .single();
+
+        if (insErr || !insertedRow) {
+            throw insErr || new Error('Withdrawal insert failed');
+        }
+
+        const { error: balErr } = await window.sbClient
+            .from('users')
+            .update({ balance: newBal })
+            .eq('tg_id', window.currentUser.tg_id);
+
+        if (balErr) {
+            await window.sbClient.from('withdrawals').delete().eq('id', insertedRow.id);
+            throw balErr;
+        }
+
+        await window.sbClient.from('user_logs').insert({
+            tg_id: window.currentUser.tg_id,
+            action_type: 'withdrawal_request',
+            amount: gross
         });
 
-        await sb.from('user_logs').insert({
-          tg_id: st.tgId,
-          action_type: 'withdraw_request',
-          amount: rawVal
+        window.currentUser.balance = newBal;
+        if (input) input.value = '';
+        window.updateWithdrawPreview();
+
+        if (typeof window.playRewardSound === 'function') window.playRewardSound();
+        if (typeof window.updateUI === 'function') window.updateUI();
+        await window.loadWithdrawalHistory();
+    } catch (err) {
+        console.error('submitSovereignWithdrawal error:', err);
+        if (typeof window.showRoyalError === 'function') {
+            window.showRoyalError(t('withdraw_failed_err', 'Withdrawal request failed. Balance was not deducted.'));
+        }
+    } finally {
+        window.orxWithdrawInProgress = false;
+        const btn = document.getElementById('requestWithdrawBtn');
+        if (btn && window.currentUser && window.currentUser.wallet_address && window.currentUser.is_verified) {
+            btn.disabled = false;
+        }
+    }
+};
+window.loadWithdrawalHistory = async function () {
+    const container = document.getElementById('withdrawalHistoryList');
+    if (!container || !window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
+
+    const t = window.t || ((k, f) => f || k);
+    try {
+        const { data, error } = await window.sbClient
+            .from('withdrawals')
+            .select('id, gross_amount, fee_amount, net_amount, status, created_at')
+            .eq('tg_id', window.currentUser.tg_id)
+            .order('created_at', { ascending: false })
+            .limit(15);
+
+        if (error) throw error;
+        const rows = Array.isArray(data) ? data : [];
+
+        if (rows.length === 0) {
+            container.innerHTML = `<div class="empty-allies-note">${t('no_withdrawals_yet', 'No withdrawal requests yet.')}</div>`;
+            return;
+        }
+
+        let html = '';
+        rows.forEach(function (row) {
+            const st = String(row.status || 'PENDING').toUpperCase();
+            const badgeClass = st === 'COMPLETED' ? 'is-verified' : (st === 'REJECTED' || st === 'CANCELLED' ? 'is-rejected' : 'is-pending');
+            const dateStr = row.created_at ? new Date(row.created_at).toLocaleDateString() : '';
+
+            html += `
+            <div class="ally-row-card">
+                <div class="ally-row-left">
+                    <span class="royal-task-icon">💸</span>
+                    <div>
+                        <div class="ally-row-name">${parseFloat(row.net_amount || 0).toFixed(4)} $ORX</div>
+                        <div class="ally-row-sub">${t('gross_label', 'Gross')}: ${parseFloat(row.gross_amount || 0).toFixed(2)} • ${dateStr}</div>
+                    </div>
+                </div>
+                <div class="ally-row-badge ${badgeClass}">${st}</div>
+            </div>`;
         });
 
-        await window.callHyperWorker({
-          action: 'notify_withdraw_request',
-          tg_id: st.tgId,
-          amount: rawVal,
-          net_amount: netAmount,
-          wallet_address: st.walletAddress
-        });
-      }
-    });
-  };
-  window.switchOrxTab = function (tabName) {
-    if (window.ORX_AUDIO) window.ORX_AUDIO.playTaskClick();
-    const target = String(tabName || 'home');
-    document.querySelectorAll('.tab-view').forEach(function (sec) {
-      sec.style.display = sec.getAttribute('data-tab') === target ? 'block' : 'none';
-    });
-    document.querySelectorAll('.nav-item').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-target') === target);
-    });
-    if (target === 'earn') {
-      if (typeof window.renderDailyCheckInCards === 'function') window.renderDailyCheckInCards();
-      if (typeof window.renderHodlDailyQuests === 'function') window.renderHodlDailyQuests();
+        container.innerHTML = html;
+    } catch (err) {
+        console.error('loadWithdrawalHistory error:', err);
     }
-    if (target === 'friends') {
-      if (typeof window.renderInvitedFriendsSection === 'function') window.renderInvitedFriendsSection();
-    }
-    if (target === 'wallet') {
-      window.renderHodlMultiplierCard();
-      window.renderWithdrawSection();
-    }
-  };
-
-  window.refreshAllUI = function () {
-    const st = window.ORX_STATE;
-    const balStr = Number(st.balance || 0).toFixed(6);
-
-    const walletBalEl = document.getElementById('walletStackedBalance');
-    const profileBalEl = document.getElementById('profileTotalBalance');
-    const userNameEl = document.getElementById('headerUserName');
-    const profileNameEl = document.getElementById('profileUserName');
-    const profileIdEl = document.getElementById('profileTgId');
-    const antiFarmEl = document.getElementById('antiFarmNoticeBox');
-
-    const dispName = window.getDisplayName(st.user || (st.tgUser ? { nickname: st.tgUser.first_name, username: st.tgUser.username, tg_id: st.tgId } : null));
-    if (userNameEl) userNameEl.textContent = dispName;
-    if (profileNameEl) profileNameEl.textContent = dispName;
-    if (profileIdEl) profileIdEl.textContent = 'ID: ' + String(st.tgId || '—');
-
-    if (walletBalEl) walletBalEl.textContent = balStr + ' $ORX';
-    if (profileBalEl) profileBalEl.textContent = balStr + ' $ORX';
-
-    if (antiFarmEl) {
-      antiFarmEl.style.display = st.antiFarmBlocked ? 'block' : 'none';
-    }
-
-    if (typeof window.updateMiningDisplay === 'function') window.updateMiningDisplay();
-    if (typeof window.renderDailyCheckInCards === 'function') window.renderDailyCheckInCards();
-    if (typeof window.renderHodlDailyQuests === 'function') window.renderHodlDailyQuests();
-    if (typeof window.renderInvitedFriendsSection === 'function') window.renderInvitedFriendsSection();
-    window.renderHodlMultiplierCard();
-    window.renderWithdrawSection();
-  };
-})();
+};
