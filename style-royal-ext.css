@@ -1,234 +1,249 @@
-/* =================================================================
-   ORXcoin ($ORX) - Quests & Friends Styles (v4.4 - Part 1)
-   Under 170 lines
-   ================================================================= */
+/* =========================================================================
+   ORXcoin ($ORX) - Royal Glassmorphism & Metaverse Stage Styles (v4.5 - Part 1)
+   Balanced Golden Pillar Glow + LIVE/OFF Badge + Sleek Pill Controls
+   ========================================================================= */
 
-.card-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
+:root {
+    --orx-bg-deep: #080a0f;
+    --orx-glass-bg: rgba(14, 19, 30, 0.78);
+    --orx-glass-strong: rgba(12, 16, 26, 0.88);
+    --orx-gold-main: #f5b82e;
+    --orx-gold-soft: #ffd970;
+    --orx-gold-border: rgba(245, 184, 46, 0.42);
+    --orx-cyan-cyber: #38bdf8;
+    --orx-live-green: #10b981;
+    --orx-off-red: #ef4444;
+    --orx-text-light: #f8fafc;
+    --orx-text-muted: #94a3b8;
 }
 
-.card-title-row h3 {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--gold-bright);
+.mining-stage-wrapper {
+    position: relative;
+    width: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--orx-gold-border);
+    background: #07090e;
+    transition: box-shadow 0.8s ease, border-color 0.8s ease;
 }
 
-.card-sub-text {
-  font-size: 12px;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  margin-bottom: 12px;
+.mining-stage-wrapper.mining-active {
+    border-color: rgba(245, 184, 46, 0.65);
+    box-shadow: 0 0 24px rgba(245, 184, 46, 0.16), inset 0 0 28px rgba(56, 189, 248, 0.10);
 }
 
-.daily-grid-7 {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-  margin-bottom: 12px;
+.mining-stage-wrapper.mining-off {
+    border-color: rgba(148, 163, 184, 0.22);
+    box-shadow: none;
 }
 
-.daily-day-card {
-  background: rgba(10, 14, 24, 0.9);
-  border: 1px solid rgba(245, 197, 66, 0.25);
-  border-radius: 11px;
-  padding: 6px 2px;
-  text-align: center;
-  transition: opacity 0.2s ease, border-color 0.2s ease;
+.mining-stage-bg {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: filter 0.85s ease, opacity 0.85s ease;
 }
 
-.daily-day-card.active-day {
-  border-color: var(--gold-main);
-  box-shadow: 0 0 12px rgba(245, 197, 66, 0.35);
+.mining-stage-wrapper.mining-active .mining-stage-bg {
+    filter: brightness(1.06) contrast(1.05) saturate(1.12);
+    opacity: 1;
 }
 
-.daily-day-card.claimed {
-  opacity: 0.42;
-  border-color: rgba(148, 163, 184, 0.25);
+.mining-stage-wrapper.mining-off .mining-stage-bg {
+    filter: brightness(0.42) contrast(0.95) saturate(0.35);
+    opacity: 0.78;
 }
 
-.day-label {
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--gold-main);
+.pillar-golden-aura {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 14% 48%, rgba(255, 217, 112, 0.18) 0%, transparent 34%),
+        radial-gradient(circle at 86% 48%, rgba(255, 217, 112, 0.18) 0%, transparent 34%),
+        radial-gradient(circle at 50% 52%, rgba(56, 189, 248, 0.14) 0%, transparent 48%);
+    opacity: 0;
+    transition: opacity 0.85s ease;
 }
 
-.daily-orx-icon {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  margin: 4px auto;
-  display: block;
-  border: 1px solid rgba(245, 197, 66, 0.5);
+.mining-stage-wrapper.mining-active .pillar-golden-aura {
+    opacity: 1;
+    animation: balancedPillarPulse 4.5s ease-in-out infinite;
 }
 
-.day-reward {
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--text-primary);
+@keyframes balancedPillarPulse {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
 }
 
-.hodl-locked-banner {
-  padding: 12px;
-  border-radius: 12px;
-  background: rgba(245, 197, 66, 0.08);
-  border: 1px dashed rgba(245, 197, 66, 0.4);
-  color: var(--gold-bright);
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
+.metaverse-globe-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 215px;
+    height: 215px;
+    transform: translate(-50%, -48%);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.15;
+    transition: opacity 0.8s ease;
 }
 
-.hodl-quest-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(10, 14, 24, 0.78);
-  border: 1px solid rgba(245, 197, 66, 0.2);
-  margin-bottom: 8px;
+.mining-stage-wrapper.mining-active .metaverse-globe-overlay {
+    opacity: 0.88;
 }
 
-.hodl-quest-row.eligible {
-  border-color: rgba(34, 197, 94, 0.45);
+.metaverse-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px dashed rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
 }
 
-.hodl-quest-title {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-primary);
+.mining-stage-wrapper.mining-active .metaverse-ring-outer {
+    animation: spinMetaverseRing 18s linear infinite;
 }
 
-.hodl-quest-reward {
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--gold-main);
-  margin-top: 2px;
-}
-.royal-small-btn {
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(245, 197, 66, 0.5);
-  background: linear-gradient(135deg, #F5C542, #B88014);
-  color: #07090F;
-  font-size: 11.5px;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
+.metaverse-ring-inner {
+    position: absolute;
+    inset: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 184, 46, 0.38);
+    background: repeating-radial-gradient(circle, transparent 0, transparent 14px, rgba(56, 189, 248, 0.08) 15px);
 }
 
-.royal-small-btn:disabled {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(148, 163, 184, 0.25);
-  color: var(--text-secondary);
-  cursor: default;
+.mining-stage-wrapper.mining-active .metaverse-ring-inner {
+    animation: spinMetaverseRingReverse 12s linear infinite;
 }
 
-.friends-stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 12px;
+@keyframes spinMetaverseRing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
-.stat-mini-box {
-  background: rgba(10, 14, 24, 0.85);
-  border: 1px solid var(--border-gold);
-  border-radius: 14px;
-  padding: 12px;
-  text-align: center;
+@keyframes spinMetaverseRingReverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+.royal-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.35s ease;
 }
 
-.stat-mini-val {
-  font-size: 20px;
-  font-weight: 900;
-  color: var(--gold-bright);
+.royal-live-badge.is-live {
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(16, 185, 129, 0.75);
+    color: #6ee7b7;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
 }
 
-.stat-mini-lbl {
-  font-size: 11px;
-  color: var(--text-secondary);
-  margin-top: 3px;
+.royal-live-badge.is-off {
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid rgba(239, 68, 68, 0.75);
+    color: #fca5a5;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
 }
 
-.friend-ally-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(10, 14, 24, 0.82);
-  border: 1px solid rgba(245, 197, 66, 0.22);
-  margin-bottom: 8px;
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    animation: liveDotBlink 1.4s infinite;
 }
 
-.friend-ally-left, .friend-ally-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.off-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 6px #ef4444;
 }
 
-.friend-status-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex-shrink: 0;
+@keyframes liveDotBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
 }
 
-.status-dot-green {
-  background: #22C55E;
-  box-shadow: 0 0 8px #22C55E;
+.stage-controls-stack {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    width: 88%;
+    max-width: 340px;
+    margin: -96px auto 12px auto;
 }
 
-.status-dot-red {
-  background: #EF4444;
-  box-shadow: 0 0 8px #EF4444;
+.royal-pill-btn {
+    width: 100%;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    background: rgba(11, 15, 25, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(245, 184, 46, 0.72);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.friend-ally-name {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-primary);
+.royal-pill-btn:active {
+    transform: scale(0.98);
 }
 
-.friend-status-pill {
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
+.royal-pill-btn.start-state {
+    background: linear-gradient(135deg, rgba(245, 184, 46, 0.92), rgba(212, 148, 26, 0.94));
+    color: #090b10;
+    border-color: #ffe28a;
 }
 
-.friend-status-pill.verified {
-  background: rgba(34, 197, 94, 0.16);
-  color: #4ADE80;
-  border: 1px solid rgba(34, 197, 94, 0.4);
+.royal-pill-btn.active-state {
+    background: rgba(11, 16, 28, 0.88);
+    border-color: rgba(245, 184, 46, 0.78);
+    color: #ffd970;
 }
 
-.friend-status-pill.pending {
-  background: rgba(239, 68, 68, 0.16);
-  color: #F87171;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+.royal-pill-btn.claim-state {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.95));
+    border-color: #6ee7b7;
+    color: #ffffff;
 }
 
-.friend-id-badge {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--gold-main);
-  background: rgba(245, 197, 66, 0.1);
-  border: 1px solid rgba(245, 197, 66, 0.3);
-  padding: 3px 7px;
-  border-radius: 8px;
+.royal-boost-pill {
+    width: 100%;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    background: rgba(13, 19, 33, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(56, 189, 248, 0.58);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.empty-friends-note {
-  font-size: 12px;
-  color: var(--text-secondary);
-  text-align: center;
-  padding: 12px 6px;
+.royal-boost-pill:hover {
+    border-color: #7dd3fc;
+    color: #ffffff;
 }
