@@ -1,7 +1,18 @@
 // =========================================================================
-// ORXcoin ($ORX) - Triangular Referral Pyramid (10% / 5%) & Allies (v4.5)
+// ORXcoin ($ORX) - Triangular Referral Pyramid (10% / 5%) & Allies (v4.6)
 // Sub-module for wallet-profile.js
 // =========================================================================
+
+window.orxRefTr = function (key, fallbackEn) {
+    const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+    const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N['en']) || {};
+    if (dict[key]) return dict[key];
+    if (typeof window.t === 'function') {
+        const res = window.t(key, fallbackEn);
+        if (res && res !== key) return res;
+    }
+    return fallbackEn;
+};
 
 window.loadReferralHierarchy = async function () {
     try {
@@ -47,8 +58,9 @@ window.renderTriangularReferralPyramid = function (tier1Allies, tier2Allies) {
     const box = document.getElementById('referralPyramidContainer');
     if (!box) return;
 
-    const t = window.t || ((k, f) => f || k);
-    const commanderName = (window.currentUser && window.currentUser.nickname) ? window.currentUser.nickname : t('you_commander', 'You (Commander)');
+    const commanderName = (window.currentUser && window.currentUser.nickname)
+        ? window.currentUser.nickname
+        : window.orxRefTr('you_commander', 'You (Commander)');
     const t1Count = tier1Allies.length;
     const t2Count = tier2Allies.length;
 
@@ -82,24 +94,22 @@ window.renderTriangularReferralPyramid = function (tier1Allies, tier2Allies) {
         </div>
 
         <div class="pyramid-tier-node tier-level-1">
-            <span class="tier-badge">TIER 1 • 10%</span>
-            <span class="tier-metric">${t1Count} ${t('direct_allies', 'Direct Allies')}</span>
+            <span class="tier-badge" dir="ltr">TIER 1 • 10%</span>
+            <span class="tier-metric"><span dir="ltr">${t1Count}</span> ${window.orxRefTr('direct_allies', 'Direct Allies')}</span>
         </div>
 
         <div class="pyramid-tier-node tier-level-2">
-            <span class="tier-badge">TIER 2 • 5%</span>
-            <span class="tier-metric">${t2Count} ${t('network_allies', 'Network Allies')}</span>
+            <span class="tier-badge" dir="ltr">TIER 2 • 5%</span>
+            <span class="tier-metric"><span dir="ltr">${t2Count}</span> ${window.orxRefTr('network_allies', 'Network Allies')}</span>
         </div>
     </div>`;
 };
-
 window.renderDirectAlliesList = function (allies) {
     const listEl = document.getElementById('invitedAlliesList');
     if (!listEl) return;
 
-    const t = window.t || ((k, f) => f || k);
     if (!allies || allies.length === 0) {
-        listEl.innerHTML = `<div class="empty-allies-note">${t('no_allies_yet', 'No invited allies yet. Share your royal link to build your network.')}</div>`;
+        listEl.innerHTML = `<div class="empty-allies-note">${window.orxRefTr('no_allies_yet', 'No invited allies yet. Share your royal link to build your network.')}</div>`;
         return;
     }
 
@@ -107,8 +117,8 @@ window.renderDirectAlliesList = function (allies) {
     allies.forEach(function (ally) {
         const verified = Boolean(ally.is_verified);
         const dotClass = verified ? 'status-dot-green' : 'status-dot-red';
-        const statusText = verified ? t('verified_short', 'Verified') : t('pending_short', 'Pending');
-        const displayName = ally.nickname || (ally.username ? '@' + ally.username : ('Miner #' + ally.tg_id));
+        const statusText = verified ? window.orxRefTr('verified_short', 'Verified') : window.orxRefTr('pending_short', 'Pending');
+        const displayName = ally.nickname || (ally.username ? ('<span dir="ltr">@' + ally.username + '</span>') : ('<span dir="ltr">Miner #' + ally.tg_id + '</span>'));
 
         html += `
         <div class="ally-row-card">
@@ -116,7 +126,7 @@ window.renderDirectAlliesList = function (allies) {
                 <span class="ally-status-dot ${dotClass}"></span>
                 <div>
                     <div class="ally-row-name">${displayName}</div>
-                    <div class="ally-row-sub">${t('sessions_label', 'Sessions')}: ${parseInt(ally.completed_sessions || 0, 10)}</div>
+                    <div class="ally-row-sub">${window.orxRefTr('sessions_label', 'Sessions')}: <span dir="ltr">${parseInt(ally.completed_sessions || 0, 10)}</span></div>
                 </div>
             </div>
             <div class="ally-row-badge ${verified ? 'is-verified' : 'is-pending'}">${statusText}</div>
