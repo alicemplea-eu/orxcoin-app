@@ -1,6 +1,6 @@
 // =========================================================================
 // ORXcoin ($ORX) - Double-Door Royal Gate & Anti-Sybil Security (v4.6)
-// 8.5s Synchronized Gate Split Opening + Instant Telegram WebApp Audio Boot
+// Immediate Slow 8.5s Center-Split Gate Opening + Instant Welcome Audio
 // =========================================================================
 
 window.ORX_GATE_DURATION_MS = 8500;
@@ -48,10 +48,37 @@ window.initTelegramEnvironment = function () {
     } catch (e) {}
 };
 
+window.bootInstantWelcomeAudio = function () {
+    try {
+        const welcomeEl = document.getElementById('welcomeAudio');
+        if (!welcomeEl) return;
+        welcomeEl.muted = false;
+        welcomeEl.volume = 1.0;
+        welcomeEl.currentTime = 0;
+        window.orxWelcomePlaying = true;
+        window.orxWelcomeFinished = false;
+
+        const playPromise = welcomeEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function () {
+                const unlockOnce = function () {
+                    if (!window.orxGateOpened && welcomeEl.paused) {
+                        welcomeEl.muted = false;
+                        welcomeEl.play().catch(function () {});
+                    }
+                    document.removeEventListener('touchstart', unlockOnce);
+                    document.removeEventListener('pointerdown', unlockOnce);
+                    document.removeEventListener('click', unlockOnce);
+                };
+                document.addEventListener('touchstart', unlockOnce, { passive: true });
+                document.addEventListener('pointerdown', unlockOnce, { passive: true });
+                document.addEventListener('click', unlockOnce, { passive: true });
+            });
+        }
+    } catch (e) {}
+};
 window.startRoyalGateSequence = function () {
     const gate = document.getElementById('royalGateOverlay');
-    const fill = document.getElementById('royalGateProgressFill');
-    const pctText = document.getElementById('royalGatePercent');
 
     if (!gate) {
         window.orxGateOpened = true;
@@ -59,26 +86,20 @@ window.startRoyalGateSequence = function () {
         return;
     }
 
+    window.bootInstantWelcomeAudio();
     if (typeof window.playWelcomeSound === 'function') {
         window.playWelcomeSound();
     }
 
-    const startTime = Date.now();
-    const duration = window.ORX_GATE_DURATION_MS;
+    requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+            gate.classList.add('gate-doors-open');
+        });
+    });
 
-    const timer = setInterval(function () {
-        const elapsed = Date.now() - startTime;
-        const ratio = Math.min(1, elapsed / duration);
-        const percent = Math.floor(ratio * 100);
-
-        if (fill) fill.style.width = percent + '%';
-        if (pctText) pctText.textContent = percent + '%';
-
-        if (ratio >= 1) {
-            clearInterval(timer);
-            window.completeRoyalGateOpening();
-        }
-    }, 60);
+    setTimeout(function () {
+        window.completeRoyalGateOpening();
+    }, window.ORX_GATE_DURATION_MS);
 };
 
 window.completeRoyalGateOpening = function () {
@@ -87,10 +108,12 @@ window.completeRoyalGateOpening = function () {
 
     const gate = document.getElementById('royalGateOverlay');
     if (gate) {
-        gate.classList.add('gate-doors-open');
-        setTimeout(function () {
-            gate.style.display = 'none';
-        }, 1150);
+        gate.style.display = 'none';
+    }
+
+    const welcomeEl = document.getElementById('welcomeAudio');
+    if (welcomeEl && !welcomeEl.paused) {
+        welcomeEl.pause();
     }
 
     window.orxWelcomePlaying = false;
@@ -99,6 +122,7 @@ window.completeRoyalGateOpening = function () {
         window.startBgmSafely();
     }
 };
+
 window.checkMultiAccountSecurity = async function (userRecord) {
     try {
         if (!window.sbClient || !userRecord || !userRecord.tg_id) return;
@@ -146,6 +170,10 @@ window.syncSavedUserLanguage = async function (userRecord) {
 
 window.initTelegramEnvironment();
 
-document.addEventListener('DOMContentLoaded', function () {
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+        window.startRoyalGateSequence();
+    });
+} else {
     window.startRoyalGateSequence();
-});
+}
