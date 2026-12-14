@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Institutional Protocol Documents Engine (v4.6 - Part 1/3)
+// ORXcoin ($ORX) - Institutional Protocol Documents Engine (v4.7 - Part 1/3)
 // 11-Language Support + Auto RTL/LTR Alignment + Official Docs #1 to #7
 // =========================================================================
 
@@ -17,6 +17,19 @@ window.ORX_DOC_LANG_HEADERS = {
     hi: { dir: 'ltr', badge: 'आधिकारिक प्रोटोकॉल दस्तावेज़ (v1.0 — विकासाधीन)' },
     zh: { dir: 'ltr', badge: '官方协议白皮书与文档 (v1.0 — 开发中)' },
     pt: { dir: 'ltr', badge: 'Documentação Oficial do Protocolo (v1.0 — Em Desenvolvimento)' }
+};
+
+window.ORX_DOC_KEY_ALIASES = {
+    fairplay: 'terms',
+    mining: 'protocol',
+    orx_mining: 'protocol',
+    token: 'tokenomics',
+    orx_token: 'tokenomics',
+    jetton: 'tokenomics',
+    orx_transparency: 'transparency',
+    community: 'governance',
+    orx_community: 'governance',
+    audit: 'security'
 };
 
 window.ORX_DOCS_REGISTRY.whitepaper = {
@@ -204,7 +217,8 @@ window.ORX_DOCS_REGISTRY.governance = {
 };
 
 window.openProtocolDoc = function (docKey) {
-    const key = (docKey === 'fairplay') ? 'terms' : docKey;
+    const rawKey = String(docKey || 'whitepaper').trim().toLowerCase();
+    const key = (window.ORX_DOC_KEY_ALIASES && window.ORX_DOC_KEY_ALIASES[rawKey]) || rawKey;
     const modal = document.getElementById('orxDocModal');
     const titleEl = document.getElementById('orxDocTitle');
     const bodyEl = document.getElementById('orxDocBody');
@@ -212,7 +226,7 @@ window.openProtocolDoc = function (docKey) {
     if (!modal || !titleEl || !bodyEl) return;
 
     const registry = window.ORX_DOCS_REGISTRY || {};
-    const doc = registry[key] || registry.whitepaper;
+    const doc = registry[key] || registry[rawKey] || registry.whitepaper;
     if (!doc) return;
 
     const lang = window.currentLang || 'en';
@@ -230,17 +244,18 @@ window.openProtocolDoc = function (docKey) {
     navHtml += '<div class="doc-index-pills">';
     allKeys.forEach(function (k) {
         const item = registry[k];
-        const activeClass = (k === key) ? 'active' : '';
+        const activeClass = (k === key || k === rawKey) ? 'active' : '';
         navHtml += `<button class="doc-pill-btn ${activeClass}" onclick="window.openProtocolDoc('${k}')">#${item.num}</button>`;
     });
     navHtml += '</div>';
 
-    const docTitle = isArabic ? (doc.title_ar || doc.title) : (doc.title_en || doc.title);
-    const docContent = isArabic ? (doc.body_ar || doc.body) : (doc.body_en || doc.body);
+    const docTitle = doc['title_' + lang] || (isArabic ? (doc.title_ar || doc.title) : (doc.title_en || doc.title));
+    const docContent = doc['body_' + lang] || (isArabic ? (doc.body_ar || doc.body) : (doc.body_en || doc.body));
 
     titleEl.textContent = docTitle;
     bodyEl.innerHTML = navHtml + '<div class="doc-content-flow">' + docContent + '</div>';
     modal.style.display = 'flex';
+    modal.classList.add('open', 'show');
     bodyEl.scrollTop = 0;
 
     if (typeof window.playTaskTone === 'function') window.playTaskTone();
@@ -248,5 +263,8 @@ window.openProtocolDoc = function (docKey) {
 
 window.closeProtocolDoc = function () {
     const modal = document.getElementById('orxDocModal');
-    if (modal) modal.style.display = 'none';
+    if (modal) {
+        modal.style.display = 'none';
+        modal.classList.remove('open', 'show');
+    }
 };
