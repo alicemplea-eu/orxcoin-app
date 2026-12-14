@@ -1,31 +1,22 @@
 /* ==========================================================================
-   ORXcoin ($ORX) — Royal Protocol Extended Stylesheet (v4.6 Fixed)
+   ORXcoin ($ORX) — Royal Protocol Extended Stylesheet (v4.6 Final)
    ========================================================================== */
 
-/* 1. Royal Double Gate (Full Screen Opening Doors) */
-#royalGateOverlay,
-.royal-gate-overlay {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 99999 !important;
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: stretch !important;
-  justify-content: stretch !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background: #06080d !important;
-  overflow: hidden !important;
-  perspective: 1400px;
+/* 1. Royal Double Gate (Center Split Left & Right) */
+#royalGateOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: stretch;
+  direction: ltr !important;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
   pointer-events: auto;
-  transition: opacity 0.8s ease, visibility 0.8s ease;
-}
-
-#royalGateOverlay.gate-hidden,
-.royal-gate-overlay.gate-hidden {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
 }
 
 .gate-door {
@@ -33,35 +24,31 @@
   width: 50%;
   height: 100%;
   flex: 0 0 50%;
-  background-color: #090b10;
+  background-color: #06080d;
   background-image: url('royal-gate.png?v=4.6');
   background-size: 200% 100%;
   background-repeat: no-repeat;
-  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.88);
-  transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.92);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .gate-door-left {
-  background-position: left center;
-  transform-origin: left center;
-  border-right: 1px solid rgba(245, 184, 46, 0.45);
+  background-position: 0% center;
+  border-right: 1px solid rgba(245, 184, 46, 0.55);
 }
 
 .gate-door-right {
-  background-position: right center;
-  transform-origin: right center;
-  border-left: 1px solid rgba(245, 184, 46, 0.45);
+  background-position: 100% center;
+  border-left: 1px solid rgba(245, 184, 46, 0.55);
 }
 
-#royalGateOverlay.gate-doors-open .gate-door-left,
-#royalGateOverlay.gate-opening-anim .gate-door-left {
-  transform: translateX(-100%) rotateY(-35deg);
+#royalGateOverlay.gate-doors-open .gate-door-left {
+  transform: translateX(-100%);
 }
 
-#royalGateOverlay.gate-doors-open .gate-door-right,
-#royalGateOverlay.gate-opening-anim .gate-door-right {
-  transform: translateX(100%) rotateY(35deg);
+#royalGateOverlay.gate-doors-open .gate-door-right {
+  transform: translateX(100%);
 }
 
 .gate-center-emblem {
@@ -73,17 +60,16 @@
   width: 260px;
   padding: 12px 16px;
   border-radius: 16px;
-  background: rgba(8, 11, 19, 0.84);
+  background: rgba(8, 11, 19, 0.88);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(245, 184, 46, 0.45);
+  border: 1px solid rgba(245, 184, 46, 0.5);
   text-align: center;
   pointer-events: none;
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-#royalGateOverlay.gate-doors-open .gate-center-emblem,
-#royalGateOverlay.gate-opening-anim .gate-center-emblem {
+#royalGateOverlay.gate-doors-open .gate-center-emblem {
   opacity: 0;
   transform: translateX(-50%) scale(0.92);
 }
@@ -101,7 +87,7 @@
   width: 0%;
   height: 100%;
   background: linear-gradient(90deg, #f5b82e, #ffd970);
-  transition: width 0.1s linear;
+  transition: width 0.08s linear;
 }
 /* 2. Metaverse Mining Stage & Controls Stack */
 .mining-stage-wrapper {
