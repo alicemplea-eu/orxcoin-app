@@ -98,7 +98,6 @@
     background: #ef4444;
     box-shadow: 0 0 8px #ef4444;
 }
-
 .economy-donut-card {
     background: var(--orx-glass-bg);
     border: 1px solid var(--orx-gold-border);
@@ -203,7 +202,6 @@
     flex-direction: column;
     overflow: hidden;
 }
-
 .orx-doc-header {
     display: flex;
     align-items: center;
