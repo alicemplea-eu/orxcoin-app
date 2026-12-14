@@ -5,11 +5,21 @@
 
 window.ORX_SEVEN_DAY_REWARDS = [0.005, 0.008, 0.012, 0.016, 0.022, 0.030, 0.050];
 
+window.orxCore2Tr = function (key, fallbackEn) {
+    const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+    const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N['en']) || {};
+    if (dict[key]) return dict[key];
+    if (typeof window.t === 'function') {
+        const res = window.t(key, fallbackEn);
+        if (res && res !== key) return res;
+    }
+    return fallbackEn;
+};
+
 window.handleMainMiningAction = async function () {
-    const t = window.t || ((k, f) => f || k);
     if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
         if (typeof window.showRoyalError === 'function') {
-            window.showRoyalError(t('conn_error', 'Connection error. Please reload inside Telegram.'));
+            window.showRoyalError(window.orxCore2Tr('conn_error', 'Connection error. Please reload inside Telegram.'));
         }
         return;
     }
@@ -24,7 +34,6 @@ window.handleMainMiningAction = async function () {
 };
 
 window.startNewMiningSession = async function () {
-    const t = window.t || ((k, f) => f || k);
     try {
         const newEnd = Date.now() + window.ORX_SESSION_DURATION_MS;
         const { error } = await window.sbClient
@@ -47,13 +56,12 @@ window.startNewMiningSession = async function () {
         if (typeof window.updateUI === 'function') window.updateUI();
     } catch (err) {
         if (typeof window.showRoyalError === 'function') {
-            window.showRoyalError(t('mining_start_failed', 'Failed to start mining session. Try again.'));
+            window.showRoyalError(window.orxCore2Tr('mining_start_failed', 'Failed to start mining session. Try again.'));
         }
     }
 };
 
 window.claimCompletedMiningSession = async function () {
-    const t = window.t || ((k, f) => f || k);
     try {
         const hourlyRate = window.calculateHourlyMiningRate(window.currentUser);
         const minedReward = parseFloat((hourlyRate * 8).toFixed(6));
@@ -82,7 +90,9 @@ window.claimCompletedMiningSession = async function () {
         if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
     } catch (err) {
         if (typeof window.showRoyalError === 'function') {
-            window.showRoyalError(t('mining_claim_failed', 'Failed to claim mined $ORX. Please retry.'));
+            const rawMsg = window.orxCore2Tr('mining_claim_failed', 'Failed to claim mined $ORX. Please retry.');
+            const safeMsg = rawMsg.replace(/\$ORX/g, '<span dir="ltr">$ORX</span>');
+            window.showRoyalError(safeMsg);
         }
     }
 };
@@ -91,7 +101,6 @@ window.renderDailySevenDaysGrid = function () {
     const claimBtn = document.getElementById('dailyCheckInClaimBtn');
     if (!grid) return;
 
-    const t = window.t || ((k, f) => f || k);
     const user = window.currentUser || {};
     const now = Date.now();
     const dayMs = 24 * 60 * 60 * 1000;
@@ -100,26 +109,28 @@ window.renderDailySevenDaysGrid = function () {
     const streak = parseInt(user.daily_streak || 0, 10);
     const activeDayIdx = claimedToday ? ((streak - 1) % 7) : (streak % 7);
 
+    const dayLabelText = window.orxCore2Tr('day_word', 'Day');
     let html = '';
     window.ORX_SEVEN_DAY_REWARDS.forEach(function (rew, idx) {
         const isDone = claimedToday ? (idx <= activeDayIdx) : (idx < activeDayIdx);
         const isCurrent = !claimedToday && (idx === activeDayIdx);
         const cls = isDone ? 'day-box done' : (isCurrent ? 'day-box current' : 'day-box');
-        html += `<div class="${cls}"><div class="day-lbl">${t('day_word', 'Day')} ${idx + 1}</div><div class="day-val" dir="ltr">+${rew.toFixed(3)}</div></div>`;
+        html += `<div class="${cls}"><div class="day-lbl">${dayLabelText} <span dir="ltr">${idx + 1}</span></div><div class="day-val" dir="ltr">+${rew.toFixed(3)} $ORX</div></div>`;
     });
     grid.innerHTML = html;
 
     if (claimBtn) {
         claimBtn.disabled = claimedToday;
-        claimBtn.textContent = claimedToday ? ('✓ ' + t('claimed', 'Claimed')) : t('claim', 'CLAIM');
+        claimBtn.textContent = claimedToday ? ('✓ ' + window.orxCore2Tr('claimed', 'Claimed')) : window.orxCore2Tr('claim', 'CLAIM');
     }
 };
 
 window.claimDailyCheckIn = async function () {
-    const t = window.t || ((k, f) => f || k);
     try {
         if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
-            if (typeof window.showRoyalError === 'function') window.showRoyalError(t('conn_error', 'Connection error. Reload in Telegram.'));
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(window.orxCore2Tr('conn_error', 'Connection error. Please reload inside Telegram.'));
+            }
             return;
         }
         const now = Date.now();
@@ -127,7 +138,9 @@ window.claimDailyCheckIn = async function () {
         const dayMs = 24 * 60 * 60 * 1000;
 
         if (lastClaim > 0 && (now - lastClaim) < dayMs) {
-            if (typeof window.showRoyalError === 'function') window.showRoyalError(t('checkin_already_done', 'Daily check-in already claimed today.'));
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(window.orxCore2Tr('checkin_already_done', 'Daily check-in already claimed today.'));
+            }
             return;
         }
 
@@ -159,6 +172,8 @@ window.claimDailyCheckIn = async function () {
         if (typeof window.updateUI === 'function') window.updateUI();
         if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
     } catch (err) {
-        if (typeof window.showRoyalError === 'function') window.showRoyalError(t('checkin_failed', 'Daily check-in failed. Please retry.'));
+        if (typeof window.showRoyalError === 'function') {
+            window.showRoyalError(window.orxCore2Tr('checkin_failed', 'Daily check-in failed. Please retry.'));
+        }
     }
 };
