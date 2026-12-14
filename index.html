@@ -13,100 +13,50 @@
     <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body {
-            margin: 0; padding: 0 0 88px 0;
-            background: radial-gradient(circle at top, #111726 0%, #07090e 65%);
-            color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            min-height: 100vh; overflow-x: hidden;
-        }
+        body { margin: 0; padding: 0 0 88px 0; background: radial-gradient(circle at top, #111726 0%, #07090e 65%); color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; overflow-x: hidden; }
         .app-shell { max-width: 480px; margin: 0 auto; padding: 0 14px 12px 14px; }
-        .top-bar {
-            position: sticky; top: 0; z-index: 850;
-            background: rgba(8, 11, 19, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            padding: 10px 4px; margin: 0 -4px 12px -4px;
-            border-bottom: 1px solid rgba(245, 184, 46, 0.22);
-        }
+        .top-bar { position: sticky; top: 0; z-index: 850; background: rgba(8, 11, 19, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 4px; margin: 0 -4px 12px -4px; border-bottom: 1px solid rgba(245, 184, 46, 0.22); }
         .top-left-controls { display: flex; align-items: center; gap: 6px; position: relative; }
-        .icon-pill-btn {
-            background: rgba(16, 22, 36, 0.92); border: 1px solid rgba(245, 184, 46, 0.45);
-            color: #ffd970; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
-        }
-        .lang-dropdown {
-            position: absolute; top: 40px; left: 0; z-index: 999; width: 175px; max-height: 270px; overflow-y: auto;
-            background: #0e1320; border: 1px solid rgba(245, 184, 46, 0.55); border-radius: 14px; padding: 6px; display: none;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
-        }
+        .icon-pill-btn { background: rgba(16, 22, 36, 0.92); border: 1px solid rgba(245, 184, 46, 0.45); color: #ffd970; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .lang-dropdown { position: absolute; top: 40px; left: 0; z-index: 999; width: 175px; max-height: 270px; overflow-y: auto; background: #0e1320; border: 1px solid rgba(245, 184, 46, 0.55); border-radius: 14px; padding: 6px; display: none; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85); }
         body.rtl-mode .lang-dropdown { left: auto; right: 0; }
         .lang-dropdown.open { display: block; }
-        .lang-opt {
-            display: block; width: 100%; text-align: start; background: transparent; border: none; color: #e2e8f0;
-            padding: 7px 10px; border-radius: 8px; font-size: 12.5px; cursor: pointer;
-        }
+        .lang-opt { display: block; width: 100%; text-align: start; background: transparent; border: none; color: #e2e8f0; padding: 7px 10px; border-radius: 8px; font-size: 12.5px; cursor: pointer; }
         .lang-opt:hover { background: rgba(245, 184, 46, 0.16); color: #ffd970; }
-        .miner-chip {
-            display: flex; align-items: center; gap: 8px; background: rgba(16, 22, 36, 0.92);
-            border: 1px solid rgba(245, 184, 46, 0.42); border-radius: 999px; padding: 4px 12px 4px 6px; cursor: pointer;
-        }
+        .miner-chip { display: flex; align-items: center; gap: 8px; background: rgba(16, 22, 36, 0.92); border: 1px solid rgba(245, 184, 46, 0.42); border-radius: 999px; padding: 4px 12px 4px 6px; cursor: pointer; }
         .miner-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid #f5b82e; }
         .miner-chip span { font-size: 12px; font-weight: 700; color: #f8fafc; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .security-banner {
-            display: none; align-items: center; gap: 8px; background: rgba(239, 68, 68, 0.16);
-            border: 1px solid rgba(239, 68, 68, 0.55); color: #fca5a5; border-radius: 12px; padding: 9px 12px; font-size: 12px; margin-bottom: 10px;
-        }
+        .security-banner { display: none; align-items: center; gap: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.55); color: #fca5a5; border-radius: 12px; padding: 9px 12px; font-size: 12px; margin-bottom: 10px; }
         .tab-section { display: none; }
         .tab-section.active { display: block; }
-        .glass-card {
-            background: rgba(14, 19, 30, 0.82); border: 1px solid rgba(245, 184, 46, 0.34);
-            border-radius: 18px; padding: 15px; margin-bottom: 12px;
-        }
+        .glass-card { background: rgba(14, 19, 30, 0.82); border: 1px solid rgba(245, 184, 46, 0.34); border-radius: 18px; padding: 15px; margin-bottom: 12px; }
         .section-heading { margin: 0 0 8px 0; font-size: 15px; font-weight: 800; color: #ffd970; }
         .section-sub { margin: 0 0 10px 0; font-size: 12px; color: #94a3b8; line-height: 1.45; }
-        .royal-task-card, .ally-row-card {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            background: rgba(10, 14, 24, 0.78); border: 1px solid rgba(148, 163, 184, 0.18);
-            border-radius: 13px; padding: 10px 12px; margin-bottom: 8px;
-        }
+        .royal-task-card, .ally-row-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(10, 14, 24, 0.78); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 13px; padding: 10px 12px; margin-bottom: 8px; }
         .royal-task-info, .ally-row-left { display: flex; align-items: center; gap: 10px; }
         .royal-task-icon { font-size: 20px; }
         .royal-task-title, .ally-row-name { font-size: 13px; font-weight: 700; color: #f8fafc; }
         .royal-task-sub, .ally-row-sub { font-size: 11.5px; color: #94a3b8; }
-        .royal-task-btn {
-            border-radius: 10px; padding: 7px 12px; font-size: 11.5px; font-weight: 800; border: none; cursor: pointer; white-space: nowrap;
-        }
+        .royal-task-btn { border-radius: 10px; padding: 7px 12px; font-size: 11.5px; font-weight: 800; border: none; cursor: pointer; white-space: nowrap; }
         .royal-task-btn.ready { background: linear-gradient(135deg, #f5b82e, #d4941a); color: #090b10; }
         .royal-task-btn.claimed { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
         .royal-task-btn.locked { background: rgba(51, 65, 85, 0.55); color: #94a3b8; }
-        .gold-action-btn {
-            background: linear-gradient(135deg, #f5b82e, #d4941a); color: #090b10; border: none;
-            border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer;
-        }
-        .outline-gold-btn {
-            background: rgba(245, 184, 46, 0.12); color: #ffd970; border: 1px solid rgba(245, 184, 46, 0.5);
-            border-radius: 12px; padding: 10px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-        }
+        .gold-action-btn { background: linear-gradient(135deg, #f5b82e, #d4941a); color: #090b10; border: none; border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer; }
+        .outline-gold-btn { background: rgba(245, 184, 46, 0.12); color: #ffd970; border: 1px solid rgba(245, 184, 46, 0.5); border-radius: 12px; padding: 10px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
         .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 0; right: 0; z-index: 900; background: rgba(9, 12, 20, 0.97);
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border-top: 1px solid rgba(245, 184, 46, 0.35); display: grid; grid-template-columns: repeat(6, 1fr);
-            padding: 8px 4px 12px 4px; max-width: 480px; margin: 0 auto;
-        }
-        .nav-item {
-            background: transparent; border: none; color: #94a3b8; display: flex; flex-direction: column;
-            align-items: center; gap: 4px; font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 0;
-        }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 900; background: rgba(9, 12, 20, 0.97); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(245, 184, 46, 0.35); display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 4px 12px 4px; max-width: 480px; margin: 0 auto; }
+        .nav-item { background: transparent; border: none; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 0; }
         .nav-item.active { color: #ffd970; }
         .nav-item span.nav-ico { font-size: 19px; }
-        .royal-popup-overlay {
-            position: fixed; inset: 0; z-index: 99990; background: rgba(4, 6, 11, 0.85);
-            backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px;
-        }
+        .royal-popup-overlay { position: fixed; inset: 0; z-index: 99990; background: rgba(4, 6, 11, 0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; }
         .royal-popup-overlay.open { display: flex; }
-        .royal-popup-box {
-            width: 100%; max-width: 400px; background: #0d121e; border: 1px solid rgba(245, 184, 46, 0.5);
-            border-radius: 20px; padding: 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
-        }
+        .royal-popup-box { width: 100%; max-width: 400px; background: #0d121e; border: 1px solid rgba(245, 184, 46, 0.5); border-radius: 20px; padding: 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85); }
+        .profile-edit-row { display: flex; gap: 8px; margin-top: 12px; }
+        .profile-nick-input { flex: 1; background: rgba(9, 13, 22, 0.88); border: 1px solid rgba(245, 184, 46, 0.42); border-radius: 11px; padding: 9px 12px; color: #f8fafc; font-size: 13px; outline: none; }
+        .profile-nick-input:focus { border-color: #ffd970; }
+        .avatar-upload-label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(245, 184, 46, 0.14); border: 1px solid rgba(245, 184, 46, 0.45); color: #ffd970; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .vision-milestone-card { cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease; }
+        .vision-milestone-card:active { transform: scale(0.98); border-color: rgba(245, 184, 46, 0.7); }
     </style>
 </head>
 <body>
@@ -118,16 +68,16 @@
     <div class="gate-door gate-door-left"></div>
     <div class="gate-door gate-door-right"></div>
     <div class="gate-center-emblem">
-        <h2 style="margin:0 0 6px 0;color:#ffd970;font-size:18px;">ORXcoin ($ORX)</h2>
-        <p style="margin:0;color:#cbd5e1;font-size:12.5px;">Royal Protocol on TON</p>
-        <div class="gate-progress-bar"><div id="royalGateProgressFill" class="gate-progress-fill"></div></div>
-        <div id="royalGatePercent" class="ltr-num" style="font-size:12px;font-weight:700;color:#f5b82e;">0%</div>
+        <img src="logo.png.jpg?v=4.6" alt="ORXcoin" style="width:76px;height:76px;border-radius:50%;border:2px solid #f5b82e;margin-bottom:8px;">
+        <h2 style="margin:0 0 4px 0;color:#ffd970;font-size:18px;" dir="ltr">ORXcoin ($ORX)</h2>
+        <p style="margin:0;color:#cbd5e1;font-size:12.5px;" data-i18n="gate_subtitle">Royal Protocol on TON</p>
     </div>
 </div>
+
 <div class="app-shell">
     <div class="top-bar">
         <div class="top-left-controls">
-            <button class="icon-pill-btn" type="button" onclick="window.toggleLangMenu()"><span id="currentLangCode">EN</span> ▾</button>
+            <button class="icon-pill-btn" type="button" onclick="window.toggleLangMenu()"><span id="currentLangCode" dir="ltr">EN</span> ▾</button>
             <button id="audioToggleBtn" class="icon-pill-btn" type="button" title="Audio">🔊</button>
             <button class="icon-pill-btn" type="button" onclick="window.openLeaderboardModal()">🏆</button>
             <div id="langDropdownMenu" class="lang-dropdown">
@@ -160,7 +110,6 @@
             <span style="font-size:12px;color:#ffd970;font-weight:700;"><span class="ltr-num">LV <span id="userTierLevelDisplay">1</span></span> • <span data-i18n="current_tier_lbl">Your Current Tier</span></span>
             <span id="miningLiveBadge" class="royal-live-badge is-off ltr-num"><span class="off-dot"></span> OFF</span>
         </div>
-
         <div id="miningStageWrapper" class="mining-stage-wrapper mining-off">
             <img src="mining-stage.png?v=4.6" alt="ORX Mining Stage" class="mining-stage-bg">
             <div class="pillar-golden-aura"></div>
@@ -173,14 +122,12 @@
                 <span id="miningTimerDisplay" class="ltr-num" style="font-size:18px;font-weight:800;color:#ffffff;background:rgba(9,12,20,0.82);padding:4px 14px;border-radius:999px;border:1px solid rgba(245,184,46,0.35);">08:00:00</span>
             </div>
         </div>
-
         <div class="stage-controls-stack">
-            <button id="mainMiningBtn" class="royal-pill-btn start-state" type="button" onclick="window.handleMainMiningAction()">START MINING</button>
+            <button id="mainMiningBtn" class="royal-pill-btn start-state" type="button" onclick="window.handleMainMiningAction()" data-i18n="start_mining">START MINING</button>
             <button id="boostSpeedBtn" class="royal-boost-pill" type="button" onclick="window.triggerBoostAd()">
                 ⚡ <span data-i18n="boost_speed">Boost Speed (+1.5%)</span> <span class="ltr-num">[<span id="boostCountDisplay">0</span>/30]</span>
             </button>
         </div>
-
         <div class="glass-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;">
             <div>
                 <div class="section-heading" style="margin:0;font-size:14px;" data-i18n="vision_title">Royal Vision Reward</div>
@@ -200,9 +147,8 @@
                 </div>
             </div>
             <div id="dailySevenDaysGrid" class="daily-seven-days-grid"></div>
-            <button id="claimDailyCheckinBtn" class="gold-action-btn" type="button" style="width:100%;" onclick="window.claimDailyCheckIn()" data-i18n="claim">CLAIM</button>
+            <button id="dailyCheckInClaimBtn" class="gold-action-btn" type="button" style="width:100%;" onclick="window.claimDailyCheckIn()" data-i18n="claim">CLAIM</button>
         </div>
-
         <div class="glass-card">
             <h3 class="section-heading" data-i18n="tasks_daily_header">Daily HODL Tasks</h3>
             <div id="hodlQuestsList"></div>
@@ -245,7 +191,7 @@
     <section id="economyTab" class="tab-section">
         <div class="economy-donut-card">
             <h3 class="section-heading" data-i18n="economy_page_title">Economy &amp; Future Vision</h3>
-            <p class="section-sub" data-i18n="economy_chart_title">Proposed Token Allocation</p>
+            <p class="section-sub" data-i18n="economy_chart_title">Sovereign Token Allocation Framework</p>
             <div class="economy-donut-layout">
                 <svg width="180" height="180" viewBox="0 0 42 42">
                     <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#1e293b" stroke-width="5"></circle>
@@ -253,7 +199,7 @@
                     <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#38bdf8" stroke-width="5" stroke-dasharray="15 85" stroke-dashoffset="55"></circle>
                     <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#10b981" stroke-width="5" stroke-dasharray="10 90" stroke-dashoffset="40"></circle>
                     <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#a855f7" stroke-width="5" stroke-dasharray="5 95" stroke-dashoffset="30"></circle>
-                    <text x="21" y="22.5" text-anchor="middle" fill="#ffd970" font-size="4.6" font-weight="800">$ORX</text>
+                    <text x="21" y="22.5" text-anchor="middle" direction="ltr" unicode-bidi="isolate" fill="#ffd970" font-size="4.6" font-weight="800">$ORX</text>
                 </svg>
                 <div class="economy-legend-list">
                     <div class="eco-legend-item"><span class="eco-dot" style="background:#f5b82e;"></span><span data-i18n="eco_mining_pct">Community Mining (70%)</span></div>
@@ -262,13 +208,13 @@
                     <div class="eco-legend-item"><span class="eco-dot" style="background:#a855f7;"></span><span data-i18n="eco_mkt_pct">Marketing &amp; Partners (5%)</span></div>
                 </div>
             </div>
-            <p class="section-sub" style="margin-top:12px;color:#cbd5e1;" data-i18n="eco_disclaimer">Transparent Notice: This allocation is a proposed initial framework. Final supply and distribution will be verified on-chain upon official TON smart contract deployment.</p>
+            <p id="economyInstitutionalStatement" class="section-sub" style="margin-top:12px;color:#cbd5e1;">Sovereign Economic Governance: Every $ORX allocation tier is engineered for long-term ecosystem sustainability, transparent on-chain verification on TON, and fair pioneer distribution.</p>
         </div>
         <div class="vision-cards-grid">
-            <div class="vision-milestone-card"><h4 data-i18n="vis_1_title">1. ORX Mining (Current Foundation)</h4><p data-i18n="vis_1_desc">Active server-secured mining and reward system.</p></div>
-            <div class="vision-milestone-card"><h4 data-i18n="vis_2_title">2. ORX Token (Future Milestone)</h4><p data-i18n="vis_2_desc">Real verifiable Jetton token on the TON blockchain.</p></div>
-            <div class="vision-milestone-card"><h4 data-i18n="vis_3_title">3. ORX Transparency (Future Milestone)</h4><p data-i18n="vis_3_desc">Public dashboard for supply, wallets, and on-chain proofs.</p></div>
-            <div class="vision-milestone-card"><h4 data-i18n="vis_4_title">4. ORX Community (Future Milestone)</h4><p data-i18n="vis_4_desc">Decentralized governance, proposals, voting, and alliances.</p></div>
+            <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('mining_architecture')"><h4 data-i18n="vis_1_title">1. ORX Mining (Current Foundation)</h4><p data-i18n="vis_1_desc">Active server-secured mining and reward system.</p></div>
+            <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('tokenomics')"><h4 data-i18n="vis_2_title">2. ORX Token (Future Milestone)</h4><p data-i18n="vis_2_desc">Real verifiable Jetton token on the TON blockchain.</p></div>
+            <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('transparency_proofs')"><h4 data-i18n="vis_3_title">3. ORX Transparency (Future Milestone)</h4><p data-i18n="vis_3_desc">Public dashboard for supply, wallets, and on-chain proofs.</p></div>
+            <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('governance')"><h4 data-i18n="vis_4_title">4. ORX Community (Future Milestone)</h4><p data-i18n="vis_4_desc">Decentralized governance, proposals, voting, and alliances.</p></div>
         </div>
     </section>
 
@@ -295,31 +241,42 @@
             <div id="withdrawLockBanner" class="section-sub" style="color:#fca5a5;" data-i18n="withdraw_locked_msg">Locked: Connect your TON wallet and complete Sovereign Verification (0.05 TON) to unlock withdrawals.</div>
             <div style="display:flex;gap:8px;margin-bottom:8px;">
                 <input id="withdrawAmountInput" type="number" step="0.01" min="10" max="200" placeholder="10.00 - 200.00" dir="ltr" oninput="window.updateWithdrawPreview()" style="flex:1;background:#090d16;border:1px solid rgba(245,184,46,0.4);border-radius:10px;padding:9px 12px;color:#fff;font-size:14px;">
-                <button class="outline-gold-btn" type="button" onclick="window.setMaxWithdrawAmount()">MAX</button>
+                <button class="outline-gold-btn" type="button" onclick="window.setMaxWithdrawAmount()" data-i18n="max_btn">MAX</button>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;margin-bottom:10px;">
-                <span>Fee (<span class="ltr-num">5%</span>): <strong id="withdrawFeePreview" class="ltr-num" style="color:#fca5a5;">0.0000 $ORX</strong></span>
-                <span>Net: <strong id="withdrawNetPreview" class="ltr-num" style="color:#6ee7b7;">0.0000 $ORX</strong></span>
+                <span><span data-i18n="fee_lbl">Fee</span> (<span class="ltr-num">5%</span>): <strong id="withdrawFeePreview" class="ltr-num" style="color:#fca5a5;">0.0000 $ORX</strong></span>
+                <span><span data-i18n="net_lbl">Net</span>: <strong id="withdrawNetPreview" class="ltr-num" style="color:#6ee7b7;">0.0000 $ORX</strong></span>
             </div>
             <button id="requestWithdrawBtn" class="gold-action-btn" type="button" style="width:100%;" onclick="window.submitSovereignWithdrawal()" data-i18n="request_withdrawal">REQUEST WITHDRAWAL</button>
-            <div class="ltr-num" style="font-size:10.5px;color:#94a3b8;text-align:center;margin-top:8px;">Min: 10.00 $ORX | Max: 200.00 $ORX | Network Fee: 5% | Processing: Up to 24h</div>
+            <div style="font-size:10.5px;color:#94a3b8;text-align:center;margin-top:8px;" data-i18n="withdraw_limits_note">Min: 10.00 $ORX | Max: 200.00 $ORX | Network Fee: 5% | Processing: Up to 24h</div>
             <div id="withdrawHistoryList" style="margin-top:12px;"></div>
         </div>
     </section>
     <section id="profileTab" class="tab-section">
         <div class="glass-card" style="text-align:center;">
-            <img id="profileAvatarImg" src="logo.png.jpg?v=4.6" alt="Avatar" style="width:72px;height:72px;border-radius:50%;border:2px solid #f5b82e;object-fit:cover;margin-bottom:8px;">
-            <div id="profileNicknameDisplay" style="font-size:16px;font-weight:800;color:#ffffff;">Miner</div>
+            <img id="profileAvatarImg" src="logo.png.jpg?v=4.6" alt="Avatar" style="width:74px;height:74px;border-radius:50%;border:2px solid #f5b82e;object-fit:cover;margin-bottom:6px;">
+            <div>
+                <label for="profileAvatarFileInput" class="avatar-upload-label">
+                    <span>📷</span>
+                    <span data-i18n="change_avatar_btn">Change Avatar</span>
+                </label>
+                <input id="profileAvatarFileInput" type="file" accept="image/*" style="display:none;" onchange="window.handleRoyalAvatarUpload(event)">
+            </div>
+            <div id="profileNicknameDisplay" style="font-size:16px;font-weight:800;color:#ffffff;margin-top:8px;">Miner</div>
             <div id="profileTgIdDisplay" class="ltr-num" style="font-size:12px;color:#94a3b8;margin-top:3px;">ID: —</div>
-            <div style="font-size:12px;color:#ffd970;margin-top:5px;">HODL Bonus: <span class="ltr-num">+<span id="hodlMultiplierDisplay">0</span>%</span></div>
+            <div style="font-size:12px;color:#ffd970;margin-top:5px;"><span data-i18n="hodl_bonus_lbl">HODL Bonus</span>: <span class="ltr-num">+<span id="hodlMultiplierDisplay">0</span>%</span></div>
+            <div class="profile-edit-row">
+                <input id="profileNicknameInput" class="profile-nick-input" type="text" maxlength="24" placeholder="Enter nickname..." data-i18n-placeholder="nickname_placeholder">
+                <button id="saveNicknameBtn" class="gold-action-btn" type="button" onclick="window.saveRoyalNickname()" data-i18n="save_btn">Save</button>
+            </div>
         </div>
         <div class="glass-card">
             <h3 class="section-heading" data-i18n="docs_section_title">ORX Protocol Documentation</h3>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button class="outline-gold-btn" type="button" onclick="window.openProtocolDoc('whitepaper')" data-i18n="doc_whitepaper">Whitepaper</button>
-                <button class="outline-gold-btn" type="button" onclick="window.openProtocolDoc('roadmap')" data-i18n="doc_roadmap">Roadmap</button>
-                <button class="outline-gold-btn" type="button" onclick="window.openProtocolDoc('tokenomics')" data-i18n="doc_tokenomics">Tokenomics</button>
-                <button class="outline-gold-btn" type="button" onclick="window.openProtocolDoc('terms')" data-i18n="doc_terms">Terms &amp; Rules</button>
+                <button class="outline-gold-btn" type="button" onclick="window.openRoyalDocItem('whitepaper')" data-i18n="doc_whitepaper">Whitepaper</button>
+                <button class="outline-gold-btn" type="button" onclick="window.openRoyalDocItem('roadmap')" data-i18n="doc_roadmap">Roadmap</button>
+                <button class="outline-gold-btn" type="button" onclick="window.openRoyalDocItem('tokenomics')" data-i18n="doc_tokenomics">Tokenomics</button>
+                <button class="outline-gold-btn" type="button" onclick="window.openRoyalDocItem('terms')" data-i18n="doc_terms">Terms &amp; Rules</button>
             </div>
             <div id="orxDocsFullDirectory" style="margin-top:10px;"></div>
         </div>
@@ -341,7 +298,7 @@
             <h3 style="margin:0;color:#ffd970;font-size:15px;">🏆 <span data-i18n="leaderboard_title">Royal Leaderboard</span></h3>
             <button class="icon-pill-btn" type="button" onclick="window.closeLeaderboardModal()">✕</button>
         </div>
-        <div class="coming-soon-slot">قريباً... (Coming soon...)</div>
+        <div id="leaderboardComingSoonText" class="coming-soon-slot" data-i18n="coming_soon_dots">Coming soon...</div>
     </div>
 </div>
 
@@ -354,7 +311,6 @@
         <div id="orxDocBody" class="orx-doc-body"></div>
     </div>
 </div>
-
 <script src="i18n-langs-1.js?v=4.6"></script>
 <script src="i18n-langs-2.js?v=4.6"></script>
 <script src="i18n-langs-3.js?v=4.6"></script>
@@ -367,53 +323,67 @@
 <script src="security-gate.js?v=4.6"></script>
 <script src="wallet-profile.js?v=4.6"></script>
 <script src="wallet-profile-2.js?v=4.6"></script>
+<script src="wallet-profile-3.js?v=4.6"></script>
 <script src="wallet-withdraw.js?v=4.6"></script>
 <script src="mining-core.js?v=4.6"></script>
 <script src="mining-core-2.js?v=4.6"></script>
 <script>
+    window.ORX_ECO_STATEMENTS = {
+        en: 'Sovereign Economic Governance: Every <span dir="ltr">$ORX</span> allocation tier is engineered for long-term ecosystem sustainability, transparent on-chain verification on TON, and fair pioneer distribution.',
+        ar: 'الحوكمة الاقتصادية السيادية: تم تصميم كل شريحة من تخصيصات <span dir="ltr">$ORX</span> لضمان استدامة النظام البيئي، والتحقق الشفاف على شبكة TON، والتوزيع العادل للرواد.',
+        ru: 'Суверенное экономическое управление: Каждый уровень распределения <span dir="ltr">$ORX</span> разработан для устойчивости экосистемы, прозрачной проверки в сети TON и справедливого вознаграждения пионеров.',
+        fa: 'حاکمیت اقتصادی مستقل: هر بخش از تخصیص <span dir="ltr">$ORX</span> برای پایداری بلندمدت اکوسیستم، تأیید شفاف در شبکه TON و توزیع عادلانه بین پیشگامان طراحی شده است.',
+        tr: 'Egemen Ekonomik Yönetişim: Her <span dir="ltr">$ORX</span> tahsis dilimi, uzun vadeli ekosistem sürdürülebilirliği, TON üzerinde şeffaf zincir üstü doğrulama ve adil öncü dağıtımı için tasarlanmıştır.',
+        fr: 'Gouvernance économique souveraine : Chaque tranche d’allocation <span dir="ltr">$ORX</span> est conçue pour la pérennité de l’écosystème, la vérification transparente sur TON et une distribution équitable aux pionniers.',
+        es: 'Gobernanza Económica Soberana: Cada tramo de asignación de <span dir="ltr">$ORX</span> está diseñado para la sostenibilidad del ecosistema, la verificación transparente en TON y una distribución justa para los pioneros.',
+        de: 'Souveräne Wirtschaftsführung: Jede <span dir="ltr">$ORX</span>-Zuteilungsstufe ist auf langfristige Nachhaltigkeit, transparente On-Chain-Verifizierung auf TON und eine faire Pionierverteilung ausgelegt.',
+        hi: 'संप्रभु आर्थिक शासन: प्रत्येक <span dir="ltr">$ORX</span> आवंटन स्तर दीर्घकालिक पारिस्थितिकी स्थिरता, TON पर पारदर्शी ऑन-चेन सत्यापन और अग्रदूतों के निष्पक्ष वितरण के लिए तैयार किया गया है।',
+        zh: '主权经济治理：每一层 <span dir="ltr">$ORX</span> 分配均专为生态系统长期可持续发展、TON 链上透明验证以及先锋用户的公平分配而设计。',
+        pt: 'Governança Econômica Soberana: Cada camada de alocação <span dir="ltr">$ORX</span> foi projetada para sustentabilidade de longo prazo, verificação transparente na rede TON e distribuição justa aos pioneiros.'
+    };
+    window.syncDynamicLabelsByLang = function () {
+        const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+        const ecoEl = document.getElementById('economyInstitutionalStatement');
+        if (ecoEl) ecoEl.innerHTML = window.ORX_ECO_STATEMENTS[lang] || window.ORX_ECO_STATEMENTS.en;
+        const lbEl = document.getElementById('leaderboardComingSoonText');
+        if (lbEl) {
+            const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N.en) || {};
+            lbEl.textContent = dict.coming_soon_dots || 'Coming soon...';
+        }
+        const nickIn = document.getElementById('profileNicknameInput');
+        if (nickIn) {
+            const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N.en) || {};
+            nickIn.placeholder = dict.nickname_placeholder || 'Enter nickname...';
+        }
+    };
     window.switchTab = function (tabId) {
         document.querySelectorAll('.tab-section').forEach(function (sec) { sec.classList.remove('active'); });
         const target = document.getElementById(tabId);
         if (target) target.classList.add('active');
-        document.querySelectorAll('.nav-item').forEach(function (btn) {
-            btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
-        });
+        document.querySelectorAll('.nav-item').forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId); });
         if (tabId === 'earnTab' && typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
         if (tabId === 'friendsTab' && typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
         if (tabId === 'walletTab' && typeof window.loadWithdrawalHistory === 'function') window.loadWithdrawalHistory();
+        if (tabId === 'profileTab') {
+            if (typeof window.syncProfileInputsFromUser === 'function') window.syncProfileInputsFromUser();
+            if (typeof window.renderFullDocsDirectory === 'function') window.renderFullDocsDirectory();
+        }
     };
-    window.toggleLangMenu = function () {
-        const menu = document.getElementById('langDropdownMenu');
-        if (menu) menu.classList.toggle('open');
-    };
+    window.toggleLangMenu = function () { const menu = document.getElementById('langDropdownMenu'); if (menu) menu.classList.toggle('open'); };
     window.selectLangOption = function (code) {
         const menu = document.getElementById('langDropdownMenu');
         if (menu) menu.classList.remove('open');
         if (typeof window.setLanguage === 'function') window.setLanguage(code, true);
+        window.syncDynamicLabelsByLang();
     };
-    window.openLeaderboardModal = function () {
-        const modal = document.getElementById('leaderboardModal');
-        if (modal) modal.classList.add('open');
-    };
-    window.closeLeaderboardModal = function () {
-        const modal = document.getElementById('leaderboardModal');
-        if (modal) modal.classList.remove('open');
-    };
+    window.openLeaderboardModal = function () { window.syncDynamicLabelsByLang(); const m = document.getElementById('leaderboardModal'); if (m) m.classList.add('open'); };
+    window.closeLeaderboardModal = function () { const m = document.getElementById('leaderboardModal'); if (m) m.classList.remove('open'); };
     window.openProtocolDoc = function (docKey) {
-        const modal = document.getElementById('orxDocModal');
-        const titleEl = document.getElementById('orxDocTitle');
-        const bodyEl = document.getElementById('orxDocBody');
+        const modal = document.getElementById('orxDocModal'), titleEl = document.getElementById('orxDocTitle'), bodyEl = document.getElementById('orxDocBody');
         if (!modal || !titleEl || !bodyEl) return;
-        const lang = localStorage.getItem('orx_lang_chosen') || document.documentElement.lang || 'en';
+        const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
         const dir = (lang === 'ar' || lang === 'fa') ? 'rtl' : 'ltr';
-        let doc = null;
-        if (window.ORX_DOCS_LOCALIZED && window.ORX_DOCS_LOCALIZED[lang] && window.ORX_DOCS_LOCALIZED[lang][docKey]) {
-            doc = window.ORX_DOCS_LOCALIZED[lang][docKey];
-        } else if (window.ORX_DOCS_LOCALIZED && window.ORX_DOCS_LOCALIZED.en && window.ORX_DOCS_LOCALIZED.en[docKey]) {
-            doc = window.ORX_DOCS_LOCALIZED.en[docKey];
-        } else if (window.ORX_PROTOCOL_DOCS && window.ORX_PROTOCOL_DOCS[docKey]) {
-            doc = window.ORX_PROTOCOL_DOCS[docKey];
-        }
+        let doc = (window.ORX_DOCS_LOCALIZED && window.ORX_DOCS_LOCALIZED[lang] && window.ORX_DOCS_LOCALIZED[lang][docKey]) || (window.ORX_DOCS_LOCALIZED && window.ORX_DOCS_LOCALIZED.en && window.ORX_DOCS_LOCALIZED.en[docKey]) || (window.ORX_PROTOCOL_DOCS && window.ORX_PROTOCOL_DOCS[docKey]);
         if (doc) {
             titleEl.textContent = doc.title || docKey;
             titleEl.setAttribute('dir', dir);
@@ -423,13 +393,7 @@
             modal.classList.add('open');
         }
     };
-    window.closeProtocolDoc = function () {
-        const modal = document.getElementById('orxDocModal');
-        if (modal) {
-            modal.classList.remove('open');
-            modal.style.display = 'none';
-        }
-    };
+    window.closeProtocolDoc = function () { const m = document.getElementById('orxDocModal'); if (m) { m.classList.remove('open'); m.style.display = 'none'; } };
     window.updateUI = function () {
         const u = window.currentUser;
         if (!u) return;
@@ -443,13 +407,11 @@
         const profId = document.getElementById('profileTgIdDisplay');
         if (profId) profId.textContent = 'ID: ' + u.tg_id;
         if (u.avatar_url) {
-            const a1 = document.getElementById('topUserAvatar');
-            const a2 = document.getElementById('profileAvatarImg');
+            const a1 = document.getElementById('topUserAvatar'), a2 = document.getElementById('profileAvatarImg');
             if (a1) a1.src = u.avatar_url;
             if (a2) a2.src = u.avatar_url;
         }
-        const now = Date.now();
-        const boostReset = parseInt(u.boost_reset || 0, 10);
+        const now = Date.now(), boostReset = parseInt(u.boost_reset || 0, 10);
         const bCount = boostReset > now ? parseInt(u.boost_count || 0, 10) : 0;
         const bEl = document.getElementById('boostCountDisplay');
         if (bEl) bEl.textContent = String(bCount);
@@ -457,10 +419,13 @@
         const lvEl = document.getElementById('userTierLevelDisplay');
         if (lvEl) lvEl.textContent = String(Math.min(10, Math.floor(sessions / 5) + 1));
         const hodlEl = document.getElementById('hodlMultiplierDisplay');
-        if (hodlEl && typeof window.getHodlMultiplierPercent === 'function') {
-            hodlEl.textContent = String(window.getHodlMultiplierPercent(u));
-        }
+        if (hodlEl && typeof window.getHodlMultiplierPercent === 'function') hodlEl.textContent = String(window.getHodlMultiplierPercent(u));
+        window.syncDynamicLabelsByLang();
     };
+    document.addEventListener('DOMContentLoaded', function () {
+        window.syncDynamicLabelsByLang();
+        if (typeof window.renderFullDocsDirectory === 'function') window.renderFullDocsDirectory();
+    });
 </script>
 </body>
 </html>
