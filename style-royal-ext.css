@@ -1,249 +1,245 @@
-/* =========================================================================
-   ORXcoin ($ORX) - Royal Glassmorphism & Metaverse Stage Styles (v4.5 - Part 1)
-   Balanced Golden Pillar Glow + LIVE/OFF Badge + Sleek Pill Controls
-   ========================================================================= */
+/* ==========================================================================
+   ORXcoin ($ORX) — Royal Protocol Extended Stylesheet (v4.6)
+   ========================================================================== */
 
-:root {
-    --orx-bg-deep: #080a0f;
-    --orx-glass-bg: rgba(14, 19, 30, 0.78);
-    --orx-glass-strong: rgba(12, 16, 26, 0.88);
-    --orx-gold-main: #f5b82e;
-    --orx-gold-soft: #ffd970;
-    --orx-gold-border: rgba(245, 184, 46, 0.42);
-    --orx-cyan-cyber: #38bdf8;
-    --orx-live-green: #10b981;
-    --orx-off-red: #ef4444;
-    --orx-text-light: #f8fafc;
-    --orx-text-muted: #94a3b8;
+/* 1. Royal Double Gate (Full Screen Opening Doors) */
+#royalGateOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  overflow: hidden;
+  perspective: 1400px;
+  pointer-events: auto;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 
+#royalGateOverlay.gate-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gate-door {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background-color: #090b10;
+  background-image: url('royal-gate.png?v=4.6');
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.9);
+  transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.gate-door-left {
+  background-position: left center;
+  transform-origin: left center;
+  border-right: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.gate-door-right {
+  background-position: right center;
+  transform-origin: right center;
+  border-left: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+#royalGateOverlay.gate-doors-open .gate-door-left {
+  transform: translateX(-100%) rotateY(-38deg);
+}
+
+#royalGateOverlay.gate-doors-open .gate-door-right {
+  transform: translateX(100%) rotateY(38deg);
+}
+
+.gate-center-emblem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100000;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+#royalGateOverlay.gate-doors-open .gate-center-emblem {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+/* 2. Metaverse Mining Stage & Balanced Golden Pillars */
 .mining-stage-wrapper {
-    position: relative;
-    width: 100%;
-    border-radius: 22px;
-    overflow: hidden;
-    border: 1px solid var(--orx-gold-border);
-    background: #07090e;
-    transition: box-shadow 0.8s ease, border-color 0.8s ease;
+  position: relative;
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14), rgba(10, 14, 23, 0.96) 75%);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 .mining-stage-wrapper.mining-active {
-    border-color: rgba(245, 184, 46, 0.65);
-    box-shadow: 0 0 24px rgba(245, 184, 46, 0.16), inset 0 0 28px rgba(56, 189, 248, 0.10);
+  border-color: rgba(245, 197, 66, 0.6);
+  box-shadow: 0 0 28px rgba(212, 175, 55, 0.22), inset 0 0 24px rgba(212, 175, 55, 0.12);
 }
 
-.mining-stage-wrapper.mining-off {
-    border-color: rgba(148, 163, 184, 0.22);
-    box-shadow: none;
+.mining-stage-img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  filter: brightness(0.88) contrast(1.05);
+  transition: filter 0.5s ease, transform 0.6s ease;
 }
 
-.mining-stage-bg {
-    width: 100%;
-    height: auto;
-    display: block;
-    transition: filter 0.85s ease, opacity 0.85s ease;
+.mining-stage-wrapper.mining-active .mining-stage-img {
+  filter: brightness(1.06) contrast(1.08) saturate(1.12);
 }
 
-.mining-stage-wrapper.mining-active .mining-stage-bg {
-    filter: brightness(1.06) contrast(1.05) saturate(1.12);
-    opacity: 1;
+.mining-pillars-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.25;
+  background: linear-gradient(90deg, rgba(245, 197, 66, 0.18) 0%, transparent 22%, transparent 78%, rgba(245, 197, 66, 0.18) 100%);
+  transition: opacity 0.5s ease;
 }
 
-.mining-stage-wrapper.mining-off .mining-stage-bg {
-    filter: brightness(0.42) contrast(0.95) saturate(0.35);
-    opacity: 0.78;
+.mining-stage-wrapper.mining-active .mining-pillars-glow {
+  opacity: 0.85;
+  animation: royalPillarPulse 3.2s ease-in-out infinite;
 }
 
-.pillar-golden-aura {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-        radial-gradient(circle at 14% 48%, rgba(255, 217, 112, 0.18) 0%, transparent 34%),
-        radial-gradient(circle at 86% 48%, rgba(255, 217, 112, 0.18) 0%, transparent 34%),
-        radial-gradient(circle at 50% 52%, rgba(56, 189, 248, 0.14) 0%, transparent 48%);
-    opacity: 0;
-    transition: opacity 0.85s ease;
+@keyframes royalPillarPulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 0.95; }
+}
+/* 3. LIVE / OFF Status Badge & Glass Capsules */
+.mining-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  background: rgba(255, 77, 79, 0.14);
+  border: 1px solid rgba(255, 77, 79, 0.4);
+  color: #ff7875;
 }
 
-.mining-stage-wrapper.mining-active .pillar-golden-aura {
-    opacity: 1;
-    animation: balancedPillarPulse 4.5s ease-in-out infinite;
+.mining-status-badge.is-live {
+  background: rgba(46, 204, 113, 0.16);
+  border-color: rgba(46, 204, 113, 0.5);
+  color: #52c41a;
 }
 
-@keyframes balancedPillarPulse {
-    0%, 100% { opacity: 0.72; }
-    50% { opacity: 1; }
+.mining-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
 }
 
-.metaverse-globe-overlay {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 215px;
-    height: 215px;
-    transform: translate(-50%, -48%);
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0.15;
-    transition: opacity 0.8s ease;
-}
-
-.mining-stage-wrapper.mining-active .metaverse-globe-overlay {
-    opacity: 0.88;
-}
-
-.metaverse-ring-outer {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1px dashed rgba(56, 189, 248, 0.55);
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
-}
-
-.mining-stage-wrapper.mining-active .metaverse-ring-outer {
-    animation: spinMetaverseRing 18s linear infinite;
-}
-
-.metaverse-ring-inner {
-    position: absolute;
-    inset: 18px;
-    border-radius: 50%;
-    border: 1px solid rgba(245, 184, 46, 0.38);
-    background: repeating-radial-gradient(circle, transparent 0, transparent 14px, rgba(56, 189, 248, 0.08) 15px);
-}
-
-.mining-stage-wrapper.mining-active .metaverse-ring-inner {
-    animation: spinMetaverseRingReverse 12s linear infinite;
-}
-
-@keyframes spinMetaverseRing {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-@keyframes spinMetaverseRingReverse {
-    from { transform: rotate(360deg); }
-    to { transform: rotate(0deg); }
-}
-.royal-live-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition: all 0.35s ease;
-}
-
-.royal-live-badge.is-live {
-    background: rgba(16, 185, 129, 0.22);
-    border: 1px solid rgba(16, 185, 129, 0.75);
-    color: #6ee7b7;
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
-}
-
-.royal-live-badge.is-off {
-    background: rgba(239, 68, 68, 0.22);
-    border: 1px solid rgba(239, 68, 68, 0.75);
-    color: #fca5a5;
-    box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
-}
-
-.live-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 8px #10b981;
-    animation: liveDotBlink 1.4s infinite;
-}
-
-.off-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #ef4444;
-    box-shadow: 0 0 6px #ef4444;
+.mining-status-badge.is-live .mining-status-dot {
+  box-shadow: 0 0 8px #52c41a;
+  animation: liveDotBlink 1.5s infinite;
 }
 
 @keyframes liveDotBlink {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.82); }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
 }
 
-.stage-controls-stack {
-    position: relative;
-    z-index: 6;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 9px;
-    width: 88%;
-    max-width: 340px;
-    margin: -96px auto 12px auto;
+.stage-glass-capsules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 12px;
 }
 
-.royal-pill-btn {
-    width: 100%;
-    padding: 11px 18px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    color: #ffffff;
-    background: rgba(11, 15, 25, 0.86);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1.5px solid rgba(245, 184, 46, 0.72);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+.glass-capsule {
+  background: rgba(13, 18, 29, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 14px;
+  padding: 8px 12px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 
-.royal-pill-btn:active {
-    transform: scale(0.98);
+.glass-capsule-label {
+  font-size: 11px;
+  color: #a8b3cf;
+  margin-bottom: 3px;
 }
 
-.royal-pill-btn.start-state {
-    background: linear-gradient(135deg, rgba(245, 184, 46, 0.92), rgba(212, 148, 26, 0.94));
-    color: #090b10;
-    border-color: #ffe28a;
+.glass-capsule-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f5c542;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
-.royal-pill-btn.active-state {
-    background: rgba(11, 16, 28, 0.88);
-    border-color: rgba(245, 184, 46, 0.78);
-    color: #ffd970;
+/* 4. Seven-Day Royal Check-In Grid */
+.daily-seven-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 12px 0;
 }
 
-.royal-pill-btn.claim-state {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.95));
-    border-color: #6ee7b7;
-    color: #ffffff;
+.day-box {
+  background: rgba(16, 22, 34, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 10px;
+  padding: 7px 3px;
+  text-align: center;
+  transition: all 0.3s ease;
 }
 
-.royal-boost-pill {
-    width: 100%;
-    padding: 9px 16px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #e2e8f0;
-    background: rgba(13, 19, 33, 0.85);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(56, 189, 248, 0.58);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
-    cursor: pointer;
-    transition: all 0.2s ease;
+.day-box.day-completed {
+  background: rgba(46, 204, 113, 0.14);
+  border-color: rgba(46, 204, 113, 0.45);
+  color: #73d13d;
 }
 
-.royal-boost-pill:hover {
-    border-color: #7dd3fc;
-    color: #ffffff;
+.day-box.day-active {
+  background: linear-gradient(180deg, rgba(245, 197, 66, 0.25), rgba(212, 175, 55, 0.08));
+  border-color: #f5c542;
+  box-shadow: 0 0 12px rgba(245, 197, 66, 0.28);
+  transform: translateY(-2px);
+}
+
+.day-box-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.day-box-reward {
+  font-size: 10px;
+  font-weight: 700;
+  color: #f5c542;
+  direction: ltr;
+}
+
+/* 5. Coming Soon Slot */
+.coming-soon-slot {
+  padding: 18px 14px;
+  text-align: center;
+  border-radius: 14px;
+  background: rgba(15, 20, 32, 0.65);
+  border: 1px dashed rgba(212, 175, 55, 0.3);
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
 }
