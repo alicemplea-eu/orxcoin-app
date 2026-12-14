@@ -11,12 +11,28 @@ window.ORX_HODL_TIERS = [
     { id: 'hodl_5', req: 50, reward: 0.180, titleKey: 'hodl_t5', fallback: 'Hold 50.00 $ORX' }
 ];
 
-// Ready arrays for future real tasks (add task objects here anytime)
 window.ORX_PARTNER_TASKS = [];
 window.ORX_COMMUNITY_TASKS = [];
 
 window.orxCompletedTaskIds = new Set();
 window.orxClaimedHodlToday = new Set();
+
+window.orxTasksTr = function (key, fallbackEn) {
+    const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+    const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N['en']) || {};
+    if (dict[key]) return dict[key];
+    if (typeof window.t === 'function') {
+        const res = window.t(key, fallbackEn);
+        if (res && res !== key) return res;
+    }
+    return fallbackEn;
+};
+
+window.orxFormatTokenDir = function (str) {
+    return String(str || '').replace(/([+-]?\d+(?:\.\d+)?\s*)?\$ORX/g, function (match) {
+        return '<span dir="ltr">' + match + '</span>';
+    });
+};
 
 window.loadCompletedTasksFromDB = async function () {
     try {
@@ -63,19 +79,19 @@ window.renderDailyHodlTasks = function () {
 
     const user = window.currentUser || {};
     const bal = parseFloat(user.balance || 0);
-    const t = window.t || ((k, f) => f || k);
 
     let html = '';
     window.ORX_HODL_TIERS.forEach(function (tier) {
         const isEligible = bal >= tier.req;
         const claimedThisTier = window.orxClaimedHodlToday.has(tier.id);
-        const title = t(tier.titleKey, tier.fallback);
+        const rawTitle = window.orxTasksTr(tier.titleKey, tier.fallback);
+        const title = window.orxFormatTokenDir(rawTitle);
         let btnHtml = '';
 
         if (claimedThisTier) {
-            btnHtml = `<button class="royal-task-btn claimed" disabled>✓ ${t('claimed', 'Claimed')}</button>`;
+            btnHtml = `<button class="royal-task-btn claimed" disabled>✓ ${window.orxTasksTr('claimed', 'Claimed')}</button>`;
         } else if (isEligible) {
-            btnHtml = `<button class="royal-task-btn ready" onclick="window.claimSingleHodlTask('${tier.id}', ${tier.req}, ${tier.reward})">${t('claim', 'CLAIM')} <span dir="ltr">+${tier.reward.toFixed(3)}</span></button>`;
+            btnHtml = `<button class="royal-task-btn ready" onclick="window.claimSingleHodlTask('${tier.id}', ${tier.req}, ${tier.reward})">${window.orxTasksTr('claim', 'CLAIM')} <span dir="ltr">+${tier.reward.toFixed(3)}</span></button>`;
         } else {
             btnHtml = `<button class="royal-task-btn locked" disabled dir="ltr">${bal.toFixed(2)} / ${tier.req} $ORX</button>`;
         }
@@ -84,9 +100,9 @@ window.renderDailyHodlTasks = function () {
         <div class="royal-task-card">
             <div class="royal-task-info">
                 <span class="royal-task-icon">🪙</span>
-                <div>
+                <div class="royal-task-text-wrap">
                     <div class="royal-task-title">${title}</div>
-                    <div class="royal-task-sub"><span dir="ltr">+${tier.reward.toFixed(3)} $ORX</span> • ${t('daily_bonus', 'Daily Bonus')}</div>
+                    <div class="royal-task-sub"><span dir="ltr">+${tier.reward.toFixed(3)} $ORX</span> • ${window.orxTasksTr('daily_bonus', 'Daily Bonus')}</div>
                 </div>
             </div>
             <div class="royal-task-action">${btnHtml}</div>
@@ -99,27 +115,26 @@ window.renderPartnerTasks = function () {
     const container = document.getElementById('partnerTasksList');
     if (!container) return;
 
-    const t = window.t || ((k, f) => f || k);
     if (!Array.isArray(window.ORX_PARTNER_TASKS) || window.ORX_PARTNER_TASKS.length === 0) {
-        container.innerHTML = `<div class="coming-soon-slot">${t('coming_soon_dots', 'Coming soon...')}</div>`;
+        container.innerHTML = `<div class="coming-soon-slot">${window.orxTasksTr('coming_soon_dots', 'Coming soon...')}</div>`;
         return;
     }
 
     let html = '';
     window.ORX_PARTNER_TASKS.forEach(function (task) {
         const done = window.orxCompletedTaskIds.has(task.id);
-        const title = t(task.titleKey, task.fallback);
+        const title = window.orxFormatTokenDir(window.orxTasksTr(task.titleKey, task.fallback));
         const btnHtml = done
-            ? `<button class="royal-task-btn claimed" disabled>✓ ${t('completed', 'Done')}</button>`
-            : `<button class="royal-task-btn ready" onclick="window.executeSocialOrPartnerTask('${task.id}', ${task.reward}, '${task.url || ''}', '${task.action || ''}')">${t('start_task', 'GO')} <span dir="ltr">+${task.reward.toFixed(3)}</span></button>`;
+            ? `<button class="royal-task-btn claimed" disabled>✓ ${window.orxTasksTr('completed', 'Done')}</button>`
+            : `<button class="royal-task-btn ready" onclick="window.executeSocialOrPartnerTask('${task.id}', ${task.reward}, '${task.url || ''}', '${task.action || ''}')">${window.orxTasksTr('start_task', 'GO')} <span dir="ltr">+${task.reward.toFixed(3)}</span></button>`;
 
         html += `
         <div class="royal-task-card">
             <div class="royal-task-info">
                 <span class="royal-task-icon">${task.icon || '💎'}</span>
-                <div>
+                <div class="royal-task-text-wrap">
                     <div class="royal-task-title">${title}</div>
-                    <div class="royal-task-sub"><span dir="ltr">+${task.reward.toFixed(3)} $ORX</span> • ${t('partner_verified', 'Partner Task')}</div>
+                    <div class="royal-task-sub"><span dir="ltr">+${task.reward.toFixed(3)} $ORX</span> • ${window.orxTasksTr('partner_verified', 'Partner Task')}</div>
                 </div>
             </div>
             <div class="royal-task-action">${btnHtml}</div>
@@ -133,27 +148,26 @@ window.renderCommunityTasks = function () {
     const container = document.getElementById('communityTasksList');
     if (!container) return;
 
-    const t = window.t || ((k, f) => f || k);
     if (!Array.isArray(window.ORX_COMMUNITY_TASKS) || window.ORX_COMMUNITY_TASKS.length === 0) {
-        container.innerHTML = `<div class="coming-soon-slot">${t('coming_soon_dots', 'Coming soon...')}</div>`;
+        container.innerHTML = `<div class="coming-soon-slot">${window.orxTasksTr('coming_soon_dots', 'Coming soon...')}</div>`;
         return;
     }
 
     let html = '';
     window.ORX_COMMUNITY_TASKS.forEach(function (task) {
         const done = window.orxCompletedTaskIds.has(task.id);
-        const title = t(task.titleKey, task.fallback);
+        const title = window.orxFormatTokenDir(window.orxTasksTr(task.titleKey, task.fallback));
         const btnHtml = done
-            ? `<button class="royal-task-btn claimed" disabled>✓ ${t('completed', 'Done')}</button>`
-            : `<button class="royal-task-btn ready" onclick="window.executeSocialOrPartnerTask('${task.id}', ${task.reward}, '${task.url || ''}', '${task.action || ''}')">${t('start_task', 'GO')} <span dir="ltr">+${task.reward.toFixed(3)}</span></button>`;
+            ? `<button class="royal-task-btn claimed" disabled>✓ ${window.orxTasksTr('completed', 'Done')}</button>`
+            : `<button class="royal-task-btn ready" onclick="window.executeSocialOrPartnerTask('${task.id}', ${task.reward}, '${task.url || ''}', '${task.action || ''}')">${window.orxTasksTr('start_task', 'GO')} <span dir="ltr">+${task.reward.toFixed(3)}</span></button>`;
 
         html += `
         <div class="royal-task-card">
             <div class="royal-task-info">
                 <span class="royal-task-icon">${task.icon || '📢'}</span>
-                <div>
+                <div class="royal-task-text-wrap">
                     <div class="royal-task-title">${title}</div>
-                    <div class="royal-task-sub"><span dir="ltr">+${task.reward.toFixed(3)} $ORX</span> • ${t('community_task', 'Community')}</div>
+                    <div class="royal-task-sub"><span dir="ltr">+${task.reward.toFixed(3)} $ORX</span> • ${window.orxTasksTr('community_task', 'Community')}</div>
                 </div>
             </div>
             <div class="royal-task-action">${btnHtml}</div>
@@ -164,19 +178,18 @@ window.renderCommunityTasks = function () {
 };
 
 window.claimSingleHodlTask = async function (tierId, reqAmount, rewardAmount) {
-    const t = window.t || ((k, f) => f || k);
     try {
         if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
-            if (typeof window.showRoyalError === 'function') window.showRoyalError(t('task_conn_err', 'Connection error. Unable to verify task.'));
+            if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxTasksTr('task_conn_err', 'Connection error. Unable to verify task.'));
             return;
         }
         const bal = parseFloat(window.currentUser.balance || 0);
         if (bal < reqAmount) {
-            if (typeof window.showRoyalError === 'function') window.showRoyalError(t('task_insufficient_err', 'Insufficient $ORX balance for this task.'));
+            if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxFormatTokenDir(window.orxTasksTr('task_insufficient_err', 'Insufficient $ORX balance for this task.')));
             return;
         }
         if (window.orxClaimedHodlToday.has(tierId)) {
-            if (typeof window.showRoyalError === 'function') window.showRoyalError(t('task_already_claimed_err', 'This daily task was already claimed today.'));
+            if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxTasksTr('task_already_claimed_err', 'This daily task was already claimed today.'));
             return;
         }
 
@@ -202,19 +215,18 @@ window.claimSingleHodlTask = async function (tierId, reqAmount, rewardAmount) {
         if (typeof window.updateUI === 'function') window.updateUI();
         window.renderDailyHodlTasks();
     } catch (err) {
-        if (typeof window.showRoyalError === 'function') window.showRoyalError(t('task_failed_err', 'Failed to complete task. Please try again.'));
+        if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxTasksTr('task_failed_err', 'Failed to complete task. Please try again.'));
     }
 };
 
 window.executeSocialOrPartnerTask = async function (taskId, rewardAmount, url, action) {
-    const t = window.t || ((k, f) => f || k);
     try {
         if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
-            if (typeof window.showRoyalError === 'function') window.showRoyalError(t('task_conn_err', 'Connection error. Unable to verify task.'));
+            if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxTasksTr('task_conn_err', 'Connection error. Unable to verify task.'));
             return;
         }
         if (window.orxCompletedTaskIds.has(taskId)) {
-            if (typeof window.showRoyalError === 'function') window.showRoyalError(t('task_already_done_err', 'This task has already been completed.'));
+            if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxTasksTr('task_already_done_err', 'This task has already been completed.'));
             return;
         }
 
@@ -248,6 +260,6 @@ window.executeSocialOrPartnerTask = async function (taskId, rewardAmount, url, a
         window.renderPartnerTasks();
         window.renderCommunityTasks();
     } catch (err) {
-        if (typeof window.showRoyalError === 'function') window.showRoyalError(t('task_failed_err', 'Failed to complete task. Please try again.'));
+        if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxTasksTr('task_failed_err', 'Failed to complete task. Please try again.'));
     }
 };
