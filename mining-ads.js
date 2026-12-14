@@ -1,6 +1,6 @@
 // =========================================================================
-// ORXcoin ($ORX) - AdsGram (64453) & Instant Auto-Audio Engine (v4.6)
-// Zero-Touch Telegram Autoplay + Synchronized welcome.mp3 -> bgm.mp3 + i18n Errors
+// ORXcoin ($ORX) - AdsGram (64453) & Instant Auto-Audio Engine (v4.7)
+// Part 1: Audio Engine & Global Error Banner
 // =========================================================================
 
 window.ORX_ADSGRAM_BLOCK_ID = '64453';
@@ -17,6 +17,15 @@ window.getOrxAudioElements = function () {
     };
 };
 
+window.syncAudioToggleButton = function () {
+    const btn = document.getElementById('audioToggleBtn');
+    if (btn) {
+        btn.innerHTML = window.orxAudioMuted ? '🔇' : '🔊';
+        btn.classList.toggle('muted', window.orxAudioMuted);
+        btn.setAttribute('aria-pressed', window.orxAudioMuted ? 'false' : 'true');
+    }
+};
+
 window.initRoyalAudio = function () {
     try {
         const players = window.getOrxAudioElements();
@@ -24,6 +33,12 @@ window.initRoyalAudio = function () {
         players.bgm.loop = true;
         players.bgm.volume = 0.35;
         players.reward.volume = 0.90;
+
+        if (!window.orxAudioMuted) {
+            players.welcome.muted = false;
+            players.bgm.muted = false;
+            players.reward.muted = false;
+        }
 
         if (!players.welcome._orxBound) {
             players.welcome.addEventListener('ended', function () {
@@ -33,6 +48,7 @@ window.initRoyalAudio = function () {
             });
             players.welcome._orxBound = true;
         }
+        window.syncAudioToggleButton();
     } catch (e) {}
 };
 
@@ -84,7 +100,6 @@ window.playWelcomeSound = function () {
         window.orxWelcomePlaying = false;
     }
 };
-
 window.startBgmSafely = function () {
     window.initRoyalAudio();
     if (window.orxAudioMuted || window.orxWelcomePlaying) return;
@@ -93,7 +108,9 @@ window.startBgmSafely = function () {
         players.bgm.muted = false;
         players.bgm.volume = 0.35;
         if (players.bgm.paused) {
-            players.bgm.play().catch(function () {});
+            players.bgm.play().then(function () {
+                window.orxAudioUnlocked = true;
+            }).catch(function () {});
         }
     } catch (e) {}
 };
@@ -146,7 +163,7 @@ window.toggleRoyalAudio = function () {
     });
 
     if (!window.orxAudioMuted) {
-        if (!window.orxWelcomeFinished && !window.orxGateOpened) {
+        if (!window.orxWelcomeFinished) {
             window.playWelcomeSound();
         } else {
             window.startBgmSafely();
@@ -154,12 +171,9 @@ window.toggleRoyalAudio = function () {
         window.playTaskTone();
     }
 
-    const btn = document.getElementById('audioToggleBtn');
-    if (btn) {
-        btn.innerHTML = window.orxAudioMuted ? '🔇' : '🔊';
-        btn.classList.toggle('muted', window.orxAudioMuted);
-    }
+    window.syncAudioToggleButton();
 };
+
 window.showRoyalError = function (msg) {
     const t = window.t || ((k, f) => f || k);
     const text = msg || t('action_failed_error', 'Action could not be completed. Please try again.');
@@ -180,126 +194,3 @@ window.showRoyalError = function (msg) {
         banner.classList.remove('show');
     }, 4000);
 };
-
-window.triggerBoostAd = async function () {
-    const t = window.t || ((k, f) => f || k);
-    try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
-            window.showRoyalError(t('boost_failed', 'Boost ad failed to load. Please try again.'));
-            return;
-        }
-        const now = Date.now();
-        let boostCount = parseInt(window.currentUser.boost_count || 0, 10);
-        let boostReset = parseInt(window.currentUser.boost_reset || 0, 10);
-
-        if (boostReset <= now) {
-            boostCount = 0;
-            boostReset = now + (24 * 60 * 60 * 1000);
-        }
-        if (boostCount >= 30) {
-            window.showRoyalError(t('boost_limit_reached', 'Maximum 30 daily boosts reached.'));
-            return;
-        }
-        if (!window.Adsgram) {
-            window.showRoyalError(t('ad_unavailable', 'Sponsor ad service unavailable right now.'));
-            return;
-        }
-
-        const AdController = window.Adsgram.init({ blockId: window.ORX_ADSGRAM_BLOCK_ID });
-        const result = await AdController.show();
-
-        if (!result || !result.done) {
-            window.showRoyalError(t('boost_failed', 'Boost ad was not completed. No speed added.'));
-            return;
-        }
-
-        const nextCount = boostCount + 1;
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ boost_count: nextCount, boost_reset: boostReset })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'boost_speed',
-            amount: 1.5
-        });
-
-        window.currentUser.boost_count = nextCount;
-        window.currentUser.boost_reset = boostReset;
-        window.playRewardSound();
-        if (typeof window.updateUI === 'function') window.updateUI();
-    } catch (err) {
-        window.showRoyalError(t('boost_failed', 'Boost ad failed to load. Please try again.'));
-    }
-};
-
-window.triggerVisionAd = async function () {
-    const t = window.t || ((k, f) => f || k);
-    try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
-            window.showRoyalError(t('vision_failed', 'Sponsor message failed to load.'));
-            return;
-        }
-        const now = Date.now();
-        const adReset = parseInt(window.currentUser.ad_reward_reset || 0, 10);
-        if (adReset > now) {
-            window.showRoyalError(t('vision_cooldown', 'Royal Vision reward is on cooldown.'));
-            return;
-        }
-        if (!window.Adsgram) {
-            window.showRoyalError(t('ad_unavailable', 'Sponsor ad service unavailable right now.'));
-            return;
-        }
-
-        const AdController = window.Adsgram.init({ blockId: window.ORX_ADSGRAM_BLOCK_ID });
-        const result = await AdController.show();
-
-        if (!result || !result.done) {
-            window.showRoyalError(t('vision_failed', 'Sponsor message was skipped. Reward not granted.'));
-            return;
-        }
-
-        const reward = 0.01;
-        const nextReset = now + (60 * 60 * 1000);
-        const newBal = parseFloat((parseFloat(window.currentUser.balance || 0) + reward).toFixed(6));
-
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ balance: newBal, ad_reward_reset: nextReset })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'royal_vision',
-            amount: reward
-        });
-
-        window.currentUser.balance = newBal;
-        window.currentUser.ad_reward_reset = nextReset;
-        window.playRewardSound();
-        if (typeof window.updateUI === 'function') window.updateUI();
-    } catch (err) {
-        window.showRoyalError(t('vision_failed', 'Royal Vision ad failed to load. Please try again.'));
-    }
-};
-
-['pointerdown', 'touchstart', 'mousemove', 'keydown'].forEach(function (evtName) {
-    window.addEventListener(evtName, function () {
-        if (!window.orxAudioUnlocked && !window.orxAudioMuted) {
-            if (!window.orxWelcomeFinished && !window.orxGateOpened) {
-                window.playWelcomeSound();
-            } else {
-                window.startBgmSafely();
-            }
-        }
-    }, { once: true, passive: true });
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-    window.initRoyalAudio();
-    const audioBtn = document.getElementById('audioToggleBtn');
-    if (audioBtn) audioBtn.onclick = window.toggleRoyalAudio;
-});
