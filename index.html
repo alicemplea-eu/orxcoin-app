@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ORXcoin ($ORX) — Royal Protocol on TON</title>
-    <link rel="icon" type="image/jpeg" href="logo.png.jpg?v=4.7">
-    <link rel="stylesheet" href="style-royal-ext.css?v=4.7">
-    <link rel="stylesheet" href="style-royal-ext-2.css?v=4.6">
-    <link rel="stylesheet" href="style-royal-ext-3.css?v=4.7">
+    <link rel="icon" type="image/jpeg" href="logo.png.jpg?v=4.8">
+    <link rel="stylesheet" href="style-royal-ext.css?v=4.8">
+    <link rel="stylesheet" href="style-royal-ext-2.css?v=4.8">
+    <link rel="stylesheet" href="style-royal-ext-3.css?v=4.8">
+    <link rel="stylesheet" href="style-royal-ext-4.css?v=4.8">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
@@ -61,15 +62,14 @@
     </style>
 </head>
 <body>
-<audio id="welcomeAudio" src="welcome.mp3?v=4.7" preload="auto"></audio>
-<audio id="bgmAudio" src="bgm.mp3?v=4.7" preload="auto" loop></audio>
-<audio id="rewardAudio" src="reward.mp3?v=4.7" preload="auto"></audio>
+<audio id="bgmAudio" src="bgm.mp3?v=4.8" preload="auto" loop></audio>
+<audio id="rewardAudio" src="reward.mp3?v=4.8" preload="auto"></audio>
 
 <div id="royalGateOverlay" class="royal-gate-overlay">
     <div class="gate-door gate-door-left"></div>
     <div class="gate-door gate-door-right"></div>
     <div class="gate-center-emblem">
-        <img src="logo.png.jpg?v=4.7" alt="ORXcoin" style="width:76px;height:76px;border-radius:50%;border:2px solid #f5b82e;margin-bottom:8px;">
+        <img src="logo.png.jpg?v=4.8" alt="ORXcoin" style="width:76px;height:76px;border-radius:50%;border:2px solid #f5b82e;margin-bottom:8px;">
         <h2 style="margin:0 0 4px 0;color:#ffd970;font-size:18px;" dir="ltr">ORXcoin ($ORX)</h2>
         <p style="margin:0;color:#cbd5e1;font-size:12.5px;" data-i18n="gate_subtitle">Royal Protocol on TON</p>
     </div>
@@ -96,7 +96,7 @@
             </div>
         </div>
         <div class="miner-chip" onclick="window.switchTab('profileTab')">
-            <img id="topUserAvatar" src="logo.png.jpg?v=4.7" alt="Miner" onerror="this.src='logo.png.jpg?v=4.7'">
+            <img id="topUserAvatar" src="logo.png.jpg?v=4.8" alt="Miner" onerror="this.src='logo.png.jpg?v=4.8'">
             <span id="topUserName">Miner</span>
         </div>
     </div>
@@ -114,40 +114,39 @@
         <div style="position:relative;z-index:10;text-align:center;margin-bottom:6px;pointer-events:none;">
             <div data-i18n="session_output_lbl" style="font-size:11px;color:#cbd5e1;text-shadow:0 1px 4px #000;">Current Session Output</div>
             <div id="sessionOutputDisplay" class="ltr-num" style="font-size:26px;font-weight:900;color:#ffffff;text-shadow:0 2px 10px rgba(0,0,0,0.85);">0.000000</div>
-            <div id="hourlyRateDisplay" class="ltr-num" style="display:inline-block;background:rgba(10,14,24,0.84);border:1px solid rgba(245,184,46,0.55);border-radius:999px;padding:2px 12px;font-size:11.5px;font-weight:700;color:#ffd970;margin-top:2px;">0.0100 $ORX/h</div>
+            <div style="margin-top:2px;"><span id="hourlyRateDisplay" class="ltr-num" dir="ltr" style="display:inline-block;background:rgba(10,14,24,0.84);border:1px solid rgba(245,184,46,0.55);border-radius:999px;padding:2px 12px;font-size:11.5px;font-weight:700;color:#ffd970;">0.0100 $ORX/h</span></div>
         </div>
         <div id="miningStageWrapper" class="mining-stage-wrapper mining-off">
-            <img src="mining-stage.png?v=4.7" alt="ORX Mining Stage" class="mining-stage-bg">
+            <img src="mining-stage.png?v=4.8" alt="ORX Mining Stage" class="mining-stage-bg">
             <div class="metaverse-globe-layer"></div>
             <div class="energy-veins-layer"></div>
             <div class="pillar-golden-aura"></div>
             <div class="stage-floor-glow"></div>
-            <div style="position:absolute;bottom:104px;left:0;right:0;text-align:center;z-index:5;pointer-events:none;">
-                <span id="miningTimerDisplay" class="ltr-num" style="font-size:18px;font-weight:800;color:#ffffff;background:rgba(9,12,20,0.82);padding:4px 14px;border-radius:999px;border:1px solid rgba(245,184,46,0.35);">08:00:00</span>
-            </div>
         </div>
         <div class="stage-controls-stack">
+            <div style="text-align:center;margin-bottom:6px;">
+                <span id="miningTimerDisplay" class="ltr-num" dir="ltr" style="font-size:18px;font-weight:800;color:#ffffff;background:rgba(9,12,20,0.82);padding:4px 14px;border-radius:999px;border:1px solid rgba(245,184,46,0.35);">08:00:00</span>
+            </div>
             <button id="mainMiningBtn" class="royal-pill-btn start-state" type="button" onclick="window.handleMainMiningAction()" data-i18n="start_mining">START MINING</button>
             <button id="boostSpeedBtn" class="royal-boost-pill" type="button" onclick="window.triggerBoostAd()">
-                ⚡ <span data-i18n="boost_speed">Boost Speed (+1.5%)</span> <span class="ltr-num">[<span id="boostCountDisplay">0</span>/30]</span>
+                ⚡ <span data-i18n="boost_speed">Boost Speed (<span dir="ltr">+1.5%</span>)</span> <span class="ltr-num">[<span id="boostCountDisplay">0</span>/30]</span>
             </button>
         </div>
         <div class="glass-card" style="position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;">
             <div>
                 <div class="section-heading" style="margin:0;font-size:14px;" data-i18n="vision_title">Royal Vision Reward</div>
-                <div class="section-sub" style="margin:2px 0 0 0;" data-i18n="vision_sub">Watch a short sponsor message for +0.01 $ORX</div>
+                <div class="section-sub" style="margin:2px 0 0 0;" data-i18n="vision_sub">Watch a short sponsor message for <span dir="ltr">+0.01 $ORX</span></div>
             </div>
             <button class="outline-gold-btn" type="button" onclick="window.triggerVisionAd()" data-i18n="watch_earn">WATCH &amp; EARN</button>
         </div>
     </section>
-
     <section id="earnTab" class="tab-section">
         <div class="glass-card">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-                <img src="logo.png.jpg?v=4.7" alt="ORX" style="width:40px;height:40px;border-radius:50%;border:1px solid #f5b82e;">
+                <img src="logo.png.jpg?v=4.8" alt="ORX" style="width:40px;height:40px;border-radius:50%;border:1px solid #f5b82e;">
                 <div>
                     <div class="section-heading" style="margin:0;font-size:14px;" data-i18n="daily_checkin_title">Daily Royal Check-In</div>
-                    <div class="section-sub" style="margin:2px 0 0 0;" data-i18n="daily_checkin_sub">Claim consecutive daily $ORX rewards</div>
+                    <div class="section-sub" style="margin:2px 0 0 0;" data-i18n="daily_checkin_sub">Claim consecutive daily <span dir="ltr">$ORX</span> rewards</div>
                 </div>
             </div>
             <div id="dailySevenDaysGrid" class="daily-seven-days-grid"></div>
@@ -191,7 +190,6 @@
             <div id="invitedAlliesList"></div>
         </div>
     </section>
-
     <section id="economyTab" class="tab-section">
         <div class="economy-donut-card">
             <h3 class="section-heading" data-i18n="economy_page_title">Economy &amp; Future Vision</h3>
@@ -212,7 +210,7 @@
                     <div class="eco-legend-item"><span class="eco-dot" style="background:#a855f7;"></span><span data-i18n="eco_mkt_pct">Marketing &amp; Partners (5%)</span></div>
                 </div>
             </div>
-            <p id="economyInstitutionalStatement" class="section-sub" style="margin-top:12px;color:#cbd5e1;">Sovereign Economic Governance: Every <span dir="ltr">$ORX</span> allocation tier is engineered for long-term ecosystem sustainability, transparent on-chain verification on TON, and fair pioneer distribution.</p>
+            <p id="economyInstitutionalStatement" class="section-sub" style="margin-top:12px;color:#cbd5e1;"><span dir="ltr">ORXcoin</span> - مشروع رقمي بطموح عالمي</p>
         </div>
         <div class="vision-cards-grid">
             <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('mining_architecture')"><h4 data-i18n="vis_1_title">1. ORX Mining (Current Foundation)</h4><p data-i18n="vis_1_desc">Active server-secured mining and reward system.</p></div>
@@ -225,14 +223,14 @@
     <section id="walletTab" class="tab-section">
         <div class="glass-card">
             <div style="font-size:12px;color:#94a3b8;" data-i18n="confirmed_balance_lbl">Confirmed Stacked Balance</div>
-            <div id="walletBalanceDisplay" class="ltr-num" style="font-size:24px;font-weight:900;color:#ffd970;margin:4px 0;">0.000000 $ORX</div>
+            <div id="walletBalanceDisplay" class="ltr-num" dir="ltr" style="font-size:24px;font-weight:900;color:#ffd970;margin:4px 0;">0.000000 $ORX</div>
             <div style="font-size:11.5px;color:#94a3b8;" data-i18n="confirmed_balance_sub">Accumulated from completed mining sessions &amp; verified rewards</div>
         </div>
         <div class="glass-card">
             <h3 class="section-heading" data-i18n="sovereign_status_lbl">Sovereign Status</h3>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
                 <span id="sovereignStatusBadge" class="sovereign-badge unverified" data-i18n="unverified_pioneer">Unverified Pioneer</span>
-                <span id="connectedWalletDisplay" class="ltr-num" style="font-size:12px;color:#cbd5e1;font-family:monospace;">—</span>
+                <span id="connectedWalletDisplay" class="ltr-num" dir="ltr" style="font-size:12px;color:#cbd5e1;font-family:monospace;">—</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
                 <button id="connectWalletBtn" class="gold-action-btn" type="button" onclick="window.connectSovereignWallet()" data-i18n="connect_wallet">Connect TON Wallet</button>
@@ -241,15 +239,15 @@
             </div>
         </div>
         <div class="glass-card">
-            <h3 class="section-heading" data-i18n="sovereign_withdraw_title">Sovereign $ORX Withdrawal</h3>
+            <h3 class="section-heading" data-i18n="sovereign_withdraw_title">Sovereign <span dir="ltr">$ORX</span> Withdrawal</h3>
             <div id="withdrawLockBanner" class="section-sub" style="color:#fca5a5;" data-i18n="withdraw_locked_msg">Locked: Connect your TON wallet and complete Sovereign Verification (0.05 TON) to unlock withdrawals.</div>
             <div style="display:flex;gap:8px;margin-bottom:8px;">
                 <input id="withdrawAmountInput" type="number" step="0.01" min="10" max="200" placeholder="10.00 - 200.00" dir="ltr" oninput="window.updateWithdrawPreview()" style="flex:1;background:#090d16;border:1px solid rgba(245,184,46,0.4);border-radius:10px;padding:9px 12px;color:#fff;font-size:14px;">
                 <button class="outline-gold-btn" type="button" onclick="window.setMaxWithdrawAmount()" data-i18n="max_btn">MAX</button>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;margin-bottom:10px;">
-                <span><span data-i18n="fee_lbl">Fee</span> (<span class="ltr-num">5%</span>): <strong id="withdrawFeePreview" class="ltr-num" style="color:#fca5a5;">0.0000 $ORX</strong></span>
-                <span><span data-i18n="net_lbl">Net</span>: <strong id="withdrawNetPreview" class="ltr-num" style="color:#6ee7b7;">0.0000 $ORX</strong></span>
+                <span><span data-i18n="fee_lbl">Fee</span> (<span class="ltr-num">5%</span>): <strong id="withdrawFeePreview" class="ltr-num" dir="ltr" style="color:#fca5a5;">0.0000 $ORX</strong></span>
+                <span><span data-i18n="net_lbl">Net</span>: <strong id="withdrawNetPreview" class="ltr-num" dir="ltr" style="color:#6ee7b7;">0.0000 $ORX</strong></span>
             </div>
             <button id="requestWithdrawBtn" class="gold-action-btn" type="button" style="width:100%;" onclick="window.submitSovereignWithdrawal()" data-i18n="request_withdrawal">REQUEST WITHDRAWAL</button>
             <div style="font-size:10.5px;color:#94a3b8;text-align:center;margin-top:8px;" data-i18n="withdraw_limits_note">Min: 10.00 $ORX | Max: 200.00 $ORX | Network Fee: 5% | Processing: Up to 24h</div>
@@ -258,7 +256,7 @@
     </section>
     <section id="profileTab" class="tab-section">
         <div class="glass-card royal-profile-card" style="text-align:center;">
-            <img id="profileAvatarImg" src="logo.png.jpg?v=4.7" alt="Avatar" onerror="this.src='logo.png.jpg?v=4.7'" style="width:74px;height:74px;border-radius:50%;border:2px solid #f5b82e;object-fit:cover;margin-bottom:6px;">
+            <img id="profileAvatarImg" src="logo.png.jpg?v=4.8" alt="Avatar" onerror="this.src='logo.png.jpg?v=4.8'" style="width:74px;height:74px;border-radius:50%;border:2px solid #f5b82e;object-fit:cover;margin-bottom:6px;">
             <div>
                 <label for="profileAvatarFileInput" class="avatar-upload-label">
                     <span>📷</span>
@@ -267,8 +265,8 @@
                 <input id="profileAvatarFileInput" type="file" accept="image/*" style="display:none;" onchange="window.handleRoyalAvatarUpload(event)">
             </div>
             <div id="profileNicknameDisplay" style="font-size:16px;font-weight:800;color:#ffffff;margin-top:8px;">Miner</div>
-            <div id="profileTgIdDisplay" class="ltr-num" style="font-size:12px;color:#94a3b8;margin-top:3px;">ID: —</div>
-            <div style="font-size:12px;color:#ffd970;margin-top:5px;"><span data-i18n="hodl_bonus_lbl">HODL Bonus</span>: <span class="ltr-num">+<span id="hodlMultiplierDisplay">0</span>%</span></div>
+            <div id="profileTgIdDisplay" class="ltr-num" dir="ltr" style="font-size:12px;color:#94a3b8;margin-top:3px;">ID: —</div>
+            <div style="font-size:12px;color:#ffd970;margin-top:5px;"><span data-i18n="hodl_bonus_lbl">HODL Bonus</span>: <span class="ltr-num" dir="ltr">+<span id="hodlMultiplierDisplay">0</span>%</span></div>
             <div class="profile-edit-row">
                 <input id="profileNicknameInput" class="profile-nick-input" type="text" maxlength="24" placeholder="Enter nickname..." data-i18n-placeholder="nickname_placeholder">
                 <button id="saveNicknameBtn" class="gold-action-btn" type="button" onclick="window.saveRoyalNickname()" data-i18n="save_btn">Save</button>
@@ -314,36 +312,37 @@
         <div id="orxDocBody" class="orx-doc-body"></div>
     </div>
 </div>
-<script src="i18n-langs-1.js?v=4.6"></script>
-<script src="i18n-langs-2.js?v=4.6"></script>
-<script src="i18n-langs-3.js?v=4.6"></script>
-<script src="protocol-docs.js?v=4.7"></script>
-<script src="protocol-docs-2.js?v=4.6"></script>
-<script src="protocol-docs-3.js?v=4.6"></script>
-<script src="protocol-docs-i18n.js?v=4.6"></script>
-<script src="mining-tasks.js?v=4.6"></script>
-<script src="mining-ads.js?v=4.7"></script>
-<script src="mining-ads-2.js?v=4.7"></script>
-<script src="security-gate.js?v=4.6"></script>
-<script src="wallet-profile.js?v=4.6"></script>
-<script src="wallet-profile-2.js?v=4.6"></script>
-<script src="wallet-profile-3.js?v=4.6"></script>
-<script src="wallet-withdraw.js?v=4.6"></script>
-<script src="mining-core.js?v=4.6"></script>
-<script src="mining-core-2.js?v=4.6"></script>
+<script src="i18n-langs-1.js?v=4.8"></script>
+<script src="i18n-langs-2.js?v=4.8"></script>
+<script src="i18n-langs-3.js?v=4.8"></script>
+<script src="protocol-docs.js?v=4.8"></script>
+<script src="protocol-docs-2.js?v=4.8"></script>
+<script src="protocol-docs-3.js?v=4.8"></script>
+<script src="protocol-docs-i18n.js?v=4.8"></script>
+<script src="mining-tasks.js?v=4.8"></script>
+<script src="mining-ads.js?v=4.8"></script>
+<script src="mining-ads-2.js?v=4.8"></script>
+<script src="security-gate.js?v=4.8"></script>
+<script src="security-gate-2.js?v=4.8"></script>
+<script src="wallet-profile.js?v=4.8"></script>
+<script src="wallet-profile-2.js?v=4.8"></script>
+<script src="wallet-profile-3.js?v=4.8"></script>
+<script src="wallet-withdraw.js?v=4.8"></script>
+<script src="mining-core.js?v=4.8"></script>
+<script src="mining-core-2.js?v=4.8"></script>
 <script>
     window.ORX_ECO_STATEMENTS = {
-        en: 'Sovereign Economic Governance: Every <span dir="ltr">$ORX</span> allocation tier is engineered for long-term ecosystem sustainability, transparent on-chain verification on TON, and fair pioneer distribution.',
-        ar: 'الحوكمة الاقتصادية السيادية: تم تصميم كل شريحة من تخصيصات <span dir="ltr">$ORX</span> لضمان استدامة النظام البيئي، والتحقق الشفاف على شبكة TON، والتوزيع العادل للرواد.',
-        ru: 'Суверенное экономическое управление: Каждый уровень распределения <span dir="ltr">$ORX</span> разработан для устойчивости экосистемы, прозрачной проверки в сети TON и справедливого вознаграждения пионеров.',
-        fa: 'حاکمیت اقتصادی مستقل: هر بخش از تخصیص <span dir="ltr">$ORX</span> برای پایداری بلندمدت اکوسیستم، تأیید شفاف در شبکه TON و توزیع عادلانه بین پیشگامان طراحی شده است.',
-        tr: 'Egemen Ekonomik Yönetişim: Her <span dir="ltr">$ORX</span> tahsis dilimi, uzun vadeli ekosistem sürdürülebilirliği, TON üzerinde şeffaf zincir üstü doğrulama ve adil öncü dağıtımı için tasarlanmıştır.',
-        fr: 'Gouvernance économique souveraine : Chaque tranche d’allocation <span dir="ltr">$ORX</span> est conçue pour la pérennité de l’écosystème, la vérification transparente sur TON et une distribution équitable aux pionniers.',
-        es: 'Gobernanza Económica Soberana: Cada tramo de asignación de <span dir="ltr">$ORX</span> está diseñado para la sostenibilidad del ecosistema, la verificación transparente en TON y una distribución justa para los pioneros.',
-        de: 'Souveräne Wirtschaftsführung: Jede <span dir="ltr">$ORX</span>-Zuteilungsstufe ist auf langfristige Nachhaltigkeit, transparente On-Chain-Verifizierung auf TON und eine faire Pionierverteilung ausgelegt.',
-        hi: 'संप्रभु आर्थिक शासन: प्रत्येक <span dir="ltr">$ORX</span> आवंटन स्तर दीर्घकालिक पारिस्थितिकी स्थिरता, TON पर पारदर्शी ऑन-चेन सत्यापन और अग्रदूतों के निष्पक्ष वितरण के लिए तैयार किया गया है।',
-        zh: '主权经济治理：每一层 <span dir="ltr">$ORX</span> 分配均专为生态系统长期可持续发展、TON 链上透明验证以及先锋用户的公平分配而设计。',
-        pt: 'Governança Econômica Soberana: Cada camada de alocação <span dir="ltr">$ORX</span> foi conçue para sustentabilidade de longo prazo, verificação transparente na rede TON e distribuição justa aos pioneiros.'
+        en: '<span dir="ltr">ORXcoin</span> - A digital project with global ambition',
+        ar: '<span dir="ltr">ORXcoin</span> - مشروع رقمي بطموح عالمي',
+        ru: '<span dir="ltr">ORXcoin</span> - Цифровой проект с глобальными амбициями',
+        fa: '<span dir="ltr">ORXcoin</span> - پروژه دیجیتال با جاه‌طلبی جهانی',
+        tr: '<span dir="ltr">ORXcoin</span> - Küresel hedeflere sahip dijital bir proje',
+        fr: '<span dir="ltr">ORXcoin</span> - Un projet numérique à ambition mondiale',
+        es: '<span dir="ltr">ORXcoin</span> - Un proyecto digital con ambición global',
+        de: '<span dir="ltr">ORXcoin</span> - Ein digitales Projekt mit globalem Anspruch',
+        hi: '<span dir="ltr">ORXcoin</span> - वैश्विक महत्वाकांक्षा वाली एक डिजिटल परियोजना',
+        zh: '<span dir="ltr">ORXcoin</span> - 具有全球抱负的数字项目',
+        pt: '<span dir="ltr">ORXcoin</span> - Um projeto digital com ambição global'
     };
     window.syncDynamicLabelsByLang = function () {
         const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
