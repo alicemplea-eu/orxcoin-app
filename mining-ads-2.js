@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - AdsGram (64453) & Instant Auto-Audio Engine (v4.7)
+// ORXcoin ($ORX) - AdsGram (64453) & Instant Auto-Audio Engine (v4.8)
 // Part 2: AdsGram Handlers & Telegram WebApp Auto-Init
 // =========================================================================
 
@@ -56,6 +56,7 @@ window.triggerBoostAd = async function () {
         window.showRoyalError(t('boost_failed', 'Boost ad failed to load. Please try again.'));
     }
 };
+
 window.triggerVisionAd = async function () {
     const t = window.t || ((k, f) => f || k);
     try {
@@ -82,6 +83,11 @@ window.triggerVisionAd = async function () {
             return;
         }
 
+        if (typeof window.guardRoyalAction === 'function') {
+            const allowed = await window.guardRoyalAction('claim_reward');
+            if (!allowed) return;
+        }
+
         const reward = 0.01;
         const nextReset = now + (60 * 60 * 1000);
         const newBal = parseFloat((parseFloat(window.currentUser.balance || 0) + reward).toFixed(6));
@@ -106,12 +112,9 @@ window.triggerVisionAd = async function () {
         window.showRoyalError(t('vision_failed', 'Royal Vision ad failed to load. Please try again.'));
     }
 };
-
 window.startSmartRoyalAudio = function () {
     if (window.orxAudioMuted) return;
-    if (!window.orxWelcomeFinished) {
-        window.playWelcomeSound();
-    } else {
+    if (typeof window.startBgmSafely === 'function') {
         window.startBgmSafely();
     }
 };
@@ -134,6 +137,14 @@ document.addEventListener('DOMContentLoaded', function () {
         if (typeof tg.ready === 'function') tg.ready();
         if (typeof tg.enableClosingConfirmation === 'function') tg.enableClosingConfirmation();
         if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+        if (typeof tg.onEvent === 'function') {
+            tg.onEvent('activated', function () {
+                if (!window.orxAudioMuted) window.startSmartRoyalAudio();
+            });
+            tg.onEvent('viewportChanged', function () {
+                if (!window.orxAudioMuted) window.startSmartRoyalAudio();
+            });
+        }
     }
     window.startSmartRoyalAudio();
 });
