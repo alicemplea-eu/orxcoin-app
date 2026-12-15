@@ -94,7 +94,12 @@ window.ORX_I18N.en = {
     vision_failed: 'Sponsor message failed to load. Please try again.',
     vision_cooldown: 'Royal Vision reward is on cooldown.',
     checkin_already_done: 'Daily check-in already claimed today.',
-    checkin_failed: 'Daily check-in failed. Please retry.'
+    checkin_failed: 'Daily check-in failed. Please retry.',
+    change_avatar_btn: 'Change Avatar',
+    hodl_bonus_lbl: 'HODL Bonus',
+    save_btn: 'Save',
+    nickname_placeholder: 'Nickname',
+    docs_section_title: 'ORX Protocol Documentation'
 };
 window.ORX_I18N.ar = {
     nav_home: 'الرئيسية', nav_earn: 'المهام', nav_friends: 'الأصدقاء', nav_economy: 'الاقتصاد', nav_wallet: 'المحفظة', nav_profile: 'حسابي',
@@ -144,7 +149,12 @@ window.ORX_I18N.ar = {
     vision_failed: 'فشل تحميل رسالة الراعي. يرجى المحاولة مجدداً.',
     vision_cooldown: 'مكافأة الرؤية الملكية في فترة انتظار.',
     checkin_already_done: 'تم تسجيل الحضور اليومي بالفعل اليوم.',
-    checkin_failed: 'فشل تسجيل الحضور اليومي. يرجى المحاولة مجدداً.'
+    checkin_failed: 'فشل تسجيل الحضور اليومي. يرجى المحاولة مجدداً.',
+    change_avatar_btn: 'تغيير الصورة',
+    hodl_bonus_lbl: 'مكافأة HODL',
+    save_btn: 'حفظ',
+    nickname_placeholder: 'الاسم المستعار',
+    docs_section_title: 'وثائق بروتوكول ORX'
 };
 window.ORX_I18N.ru = {
     nav_home: 'Главная', nav_earn: 'Задания', nav_friends: 'Друзья', nav_economy: 'Экономика', nav_wallet: 'Кошелёк', nav_profile: 'Профиль',
@@ -172,9 +182,13 @@ window.ORX_I18N.ru = {
     conn_error: 'Ошибка подключения. Перезапустите в Telegram.',
     task_conn_err: 'Ошибка подключения. Не удалось проверить задание.',
     task_failed_err: 'Не удалось выполнить задание. Попробуйте снова.',
-    boost_failed: 'Не удалось загрузить рекламу ускорения.'
+    boost_failed: 'Не удалось загрузить рекламу ускорения.',
+    change_avatar_btn: 'Сменить аватар',
+    hodl_bonus_lbl: 'Бонус HODL',
+    save_btn: 'Сохранить',
+    nickname_placeholder: 'Псевдоним',
+    docs_section_title: 'Документация протокола ORX'
 };
-
 window.ORX_I18N.fa = {
     nav_home: 'خانه', nav_earn: 'وظایف', nav_friends: 'دوستان', nav_economy: 'اقتصاد', nav_wallet: 'کیف پول', nav_profile: 'پروفایل',
     current_tier_lbl: 'سطح فعلی شما', session_output_lbl: 'خروجی جلسه استخراج فعلی',
@@ -201,5 +215,10 @@ window.ORX_I18N.fa = {
     conn_error: 'خطا در اتصال. لطفاً برنامه را در تلگرام باز کنید.',
     task_conn_err: 'خطا در اتصال. امکان بررسی وظیفه وجود ندارد.',
     task_failed_err: 'انجام وظیفه ناموفق بود. دوباره تلاش کنید.',
-    boost_failed: 'بارگذاری تبلیغ افزایش سرعت ناموفق بود.'
+    boost_failed: 'بارگذاری تبلیغ افزایش سرعت ناموفق بود.',
+    change_avatar_btn: 'تغییر تصویر',
+    hodl_bonus_lbl: 'پاداش HODL',
+    save_btn: 'ذخیره',
+    nickname_placeholder: 'نام مستعار',
+    docs_section_title: 'اسناد پروتکل ORX'
 };
