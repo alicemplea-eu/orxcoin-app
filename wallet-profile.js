@@ -1,6 +1,6 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v4.6)
-// Persistent Disconnect in Supabase + Promise-Verified Invite Link Copy
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v4.8)
+// Persistent Disconnect in Supabase + Logo Badges + 7-Day Cycle Grid
 // =========================================================================
 
 window.ORX_TREASURY_WALLET = 'UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx';
@@ -126,6 +126,57 @@ window.saveConnectedWalletToDB = async function (address) {
         if (typeof window.updateUI === 'function') window.updateUI();
     } catch (err) {}
 };
+window.applyRoyalLogoBadges = function () {
+    const selectors = [
+        '#topBarLogoBadge',
+        '#profileAvatarFallback',
+        '.top-brand-logo',
+        '.profile-avatar-ring',
+        '.orx-letter-badge'
+    ];
+    selectors.forEach(function (sel) {
+        document.querySelectorAll(sel).forEach(function (el) {
+            const existingImg = el.querySelector('img');
+            const customAvatar = (window.currentUser && window.currentUser.avatar_url && sel === '#profileAvatarFallback')
+                ? window.currentUser.avatar_url
+                : 'logo.png.jpg';
+            if (existingImg) {
+                if (existingImg.getAttribute('src') !== customAvatar) {
+                    existingImg.setAttribute('src', customAvatar);
+                }
+                return;
+            }
+            if (el.textContent.trim().toUpperCase() === 'O' || el.children.length === 0) {
+                el.innerHTML = '<img src="' + customAvatar + '" alt="ORX" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />';
+            }
+        });
+    });
+};
+
+window.renderDailySevenDaysGrid = function () {
+    const grid = document.getElementById('dailySevenDaysGrid') || document.querySelector('.daily-seven-grid');
+    if (!grid) return;
+    const user = window.currentUser || {};
+    const rawStreak = parseInt(user.daily_streak || 0, 10);
+    const completedInCycle = rawStreak > 0 ? (rawStreak % 7 === 0 ? 7 : (rawStreak % 7)) : 0;
+    const rewards = ['0.01', '0.02', '0.03', '0.04', '0.05', '0.06', '0.10'];
+    const dayWord = window.orxWalletTr('day_word', 'Day');
+
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
+    grid.innerHTML = '';
+
+    for (let i = 1; i <= 7; i++) {
+        const isDone = i <= completedInCycle;
+        const cell = document.createElement('div');
+        cell.className = isDone ? 'daily-day-card day-completed day-dimmed' : 'daily-day-card day-lit';
+        cell.innerHTML =
+            '<div class="daily-day-label">' + dayWord + ' <span dir="ltr">' + i + '</span></div>' +
+            '<div class="daily-day-reward" dir="ltr">+' + rewards[i - 1] + ' $ORX</div>';
+        grid.appendChild(cell);
+    }
+};
+
 window.formatShortWallet = function (addr) {
     if (!addr || typeof addr !== 'string') return '—';
     return addr.length <= 14 ? addr : (addr.slice(0, 6) + '...' + addr.slice(-6));
@@ -161,8 +212,8 @@ window.renderWalletStatusUI = function () {
     if (verifyBtn) verifyBtn.style.display = (isConnected && !isVerified) ? 'inline-flex' : 'none';
     if (withdrawLockBanner) withdrawLockBanner.style.display = (isConnected && isVerified) ? 'none' : 'block';
     if (requestWithdrawBtn) requestWithdrawBtn.disabled = !(isConnected && isVerified);
+    window.applyRoyalLogoBadges();
 };
-
 window.verifySovereignIdentity = async function () {
     try {
         if (!window.currentUser || !window.currentUser.wallet_address) {
