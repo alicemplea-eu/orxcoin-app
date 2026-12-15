@@ -1,10 +1,17 @@
 // =========================================================================
-// ORXcoin ($ORX) - Double-Door Royal Gate & Anti-Sybil Security (v4.6)
-// Immediate Slow 8.5s Center-Split Gate Opening + Instant Welcome Audio
+// ORXcoin ($ORX) - Double-Door Royal Gate & Strict Anti-Farm Security (v4.8)
+// Part 1/2: Center-Split Gate + Device Hash + Anti-Sybil + Anti-Cheat
 // =========================================================================
 
-window.ORX_GATE_DURATION_MS = 8500;
+window.ORX_GATE_DURATION_MS = 2200;
 window.orxGateOpened = false;
+window.orxFarmBlocked = false;
+window.orxReferralRestricted = false;
+window.orxBootPerfMs = (window.performance && typeof window.performance.now === 'function')
+    ? window.performance.now()
+    : 0;
+window.orxBootEpochMs = Date.now();
+window.orxCaptchaCooldownUntil = 0;
 
 window.computeRoyalDeviceHash = async function () {
     try {
@@ -14,7 +21,9 @@ window.computeRoyalDeviceHash = async function () {
             screen.width + 'x' + screen.height,
             screen.colorDepth || '',
             Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-            navigator.hardwareConcurrency || '4'
+            navigator.hardwareConcurrency || '4',
+            navigator.deviceMemory || '0',
+            navigator.maxTouchPoints || '0'
         ].join('|');
 
         if (window.crypto && window.crypto.subtle) {
@@ -35,6 +44,18 @@ window.computeRoyalDeviceHash = async function () {
     }
 };
 
+window.logSecurityEvent = async function (eventType, details) {
+    try {
+        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
+        const devHash = await window.computeRoyalDeviceHash();
+        await window.sbClient.from('user_logs').insert({
+            tg_id: window.currentUser.tg_id,
+            action: eventType,
+            details: String(details || '') + ' | dev:' + devHash
+        });
+    } catch (e) {}
+};
+
 window.initTelegramEnvironment = function () {
     try {
         if (window.Telegram && window.Telegram.WebApp) {
@@ -42,41 +63,13 @@ window.initTelegramEnvironment = function () {
             tg.ready();
             if (typeof tg.expand === 'function') tg.expand();
             if (typeof tg.enableClosingConfirmation === 'function') tg.enableClosingConfirmation();
+            if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
             if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#06080d');
             if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#06080d');
         }
     } catch (e) {}
 };
 
-window.bootInstantWelcomeAudio = function () {
-    try {
-        const welcomeEl = document.getElementById('welcomeAudio');
-        if (!welcomeEl) return;
-        welcomeEl.muted = false;
-        welcomeEl.volume = 1.0;
-        welcomeEl.currentTime = 0;
-        window.orxWelcomePlaying = true;
-        window.orxWelcomeFinished = false;
-
-        const playPromise = welcomeEl.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(function () {
-                const unlockOnce = function () {
-                    if (!window.orxGateOpened && welcomeEl.paused) {
-                        welcomeEl.muted = false;
-                        welcomeEl.play().catch(function () {});
-                    }
-                    document.removeEventListener('touchstart', unlockOnce);
-                    document.removeEventListener('pointerdown', unlockOnce);
-                    document.removeEventListener('click', unlockOnce);
-                };
-                document.addEventListener('touchstart', unlockOnce, { passive: true });
-                document.addEventListener('pointerdown', unlockOnce, { passive: true });
-                document.addEventListener('click', unlockOnce, { passive: true });
-            });
-        }
-    } catch (e) {}
-};
 window.startRoyalGateSequence = function () {
     const gate = document.getElementById('royalGateOverlay');
 
@@ -84,11 +77,6 @@ window.startRoyalGateSequence = function () {
         window.orxGateOpened = true;
         if (typeof window.startBgmSafely === 'function') window.startBgmSafely();
         return;
-    }
-
-    window.bootInstantWelcomeAudio();
-    if (typeof window.playWelcomeSound === 'function') {
-        window.playWelcomeSound();
     }
 
     requestAnimationFrame(function () {
@@ -111,21 +99,31 @@ window.completeRoyalGateOpening = function () {
         gate.style.display = 'none';
     }
 
-    const welcomeEl = document.getElementById('welcomeAudio');
-    if (welcomeEl && !welcomeEl.paused) {
-        welcomeEl.pause();
-    }
-
-    window.orxWelcomePlaying = false;
-    window.orxWelcomeFinished = true;
     if (typeof window.startBgmSafely === 'function') {
         window.startBgmSafely();
     }
 };
 
+window.detectAutomationOrClockTamper = function () {
+    if (navigator.webdriver === true) {
+        return 'webdriver_detected';
+    }
+    if (window._phantom || window.__nightmare || window.callPhantom) {
+        return 'headless_browser_detected';
+    }
+    if (window.performance && typeof window.performance.now === 'function' && window.orxBootPerfMs > 0) {
+        const elapsedPerf = window.performance.now() - window.orxBootPerfMs;
+        const elapsedWall = Date.now() - window.orxBootEpochMs;
+        if (Math.abs(elapsedWall - elapsedPerf) > 120000) {
+            return 'clock_drift_detected';
+        }
+    }
+    return null;
+};
+
 window.checkMultiAccountSecurity = async function (userRecord) {
     try {
-        if (!window.sbClient || !userRecord || !userRecord.tg_id) return;
+        if (!window.sbClient || !userRecord || !userRecord.tg_id) return false;
         const devHash = await window.computeRoyalDeviceHash();
 
         if (!userRecord.device_hash || userRecord.device_hash !== devHash) {
@@ -142,38 +140,19 @@ window.checkMultiAccountSecurity = async function (userRecord) {
             .eq('device_hash', devHash);
 
         const noticeBox = document.getElementById('securityNoticeBanner');
-        if (!error && typeof count === 'number' && count > 2) {
+        if (!error && typeof count === 'number' && count > 1) {
+            window.orxFarmBlocked = true;
             window.orxReferralRestricted = true;
             if (noticeBox) noticeBox.style.display = 'flex';
-        } else {
-            window.orxReferralRestricted = false;
-            if (noticeBox) noticeBox.style.display = 'none';
+            await window.logSecurityEvent('multi_account_blocked', 'count=' + count);
+            return false;
         }
-    } catch (e) {}
+
+        window.orxFarmBlocked = false;
+        window.orxReferralRestricted = false;
+        if (noticeBox) noticeBox.style.display = 'none';
+        return true;
+    } catch (e) {
+        return false;
+    }
 };
-
-window.syncSavedUserLanguage = async function (userRecord) {
-    try {
-        const localLang = localStorage.getItem('orx_lang_chosen');
-        const dbLang = userRecord && userRecord.lang ? userRecord.lang : null;
-        const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe)
-            ? window.Telegram.WebApp.initDataUnsafe.user
-            : null;
-        const tgLang = tgUser && tgUser.language_code ? tgUser.language_code.slice(0, 2).toLowerCase() : null;
-
-        const chosen = localLang || dbLang || tgLang || 'en';
-        if (typeof window.setLanguage === 'function') {
-            await window.setLanguage(chosen, false);
-        }
-    } catch (e) {}
-};
-
-window.initTelegramEnvironment();
-
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-        window.startRoyalGateSequence();
-    });
-} else {
-    window.startRoyalGateSequence();
-}
