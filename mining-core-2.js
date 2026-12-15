@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Mining Session Actions & 7-Day Check-In (v4.6 - Part 2)
+// ORXcoin ($ORX) - Mining Session Actions & 7-Day Check-In (v4.9 - Part 2)
 // Sub-module for mining-core.js
 // =========================================================================
 
@@ -16,6 +16,46 @@ window.orxCore2Tr = function (key, fallbackEn) {
     return fallbackEn;
 };
 
+window.syncOrxLivingStage = function (isActive) {
+    const stageBox = document.getElementById('miningStageBox') || document.querySelector('.mining-stage-wrapper');
+    if (isActive) {
+        document.body.classList.add('mining-active');
+        if (stageBox) stageBox.classList.add('mining-active');
+    } else {
+        document.body.classList.remove('mining-active');
+        if (stageBox) stageBox.classList.remove('mining-active');
+    }
+};
+
+window.dispatchMiningFinishedNotification = async function () {
+    try {
+        if (!window.currentUser || !window.currentUser.tg_id) return;
+        if (window.currentUser.notified === true || window.endNotificationTriggered === true) return;
+        window.endNotificationTriggered = true;
+
+        await fetch('https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'apikey': 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ',
+                'Authorization': 'Bearer sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ'
+            },
+            body: JSON.stringify({
+                action: 'notify_mining_completed',
+                tg_id: Number(window.currentUser.tg_id)
+            })
+        });
+
+        if (window.sbClient) {
+            await window.sbClient
+                .from('users')
+                .update({ notified: true })
+                .eq('tg_id', window.currentUser.tg_id);
+        }
+        window.currentUser.notified = true;
+    } catch (e) {}
+};
+
 window.handleMainMiningAction = async function () {
     if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
         if (typeof window.showRoyalError === 'function') {
@@ -27,9 +67,21 @@ window.handleMainMiningAction = async function () {
     const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
     if (miningEnd > now) return;
     if (miningEnd > 0 && miningEnd <= now) {
-        await window.claimCompletedMiningSession();
+        if (typeof window.guardRoyalAction === 'function') {
+            window.guardRoyalAction('claim_mining', function () {
+                window.claimCompletedMiningSession();
+            });
+        } else {
+            await window.claimCompletedMiningSession();
+        }
     } else {
-        await window.startNewMiningSession();
+        if (typeof window.guardRoyalAction === 'function') {
+            window.guardRoyalAction('start_mining', function () {
+                window.startNewMiningSession();
+            });
+        } else {
+            await window.startNewMiningSession();
+        }
     }
 };
 
@@ -51,6 +103,7 @@ window.startNewMiningSession = async function () {
         window.currentUser.mining_end = newEnd;
         window.currentUser.notified = false;
         window.endNotificationTriggered = false;
+        window.syncOrxLivingStage(true);
         if (typeof window.playTaskTone === 'function') window.playTaskTone();
         if (typeof window.updateMiningStageVisuals === 'function') window.updateMiningStageVisuals(true, false);
         if (typeof window.updateUI === 'function') window.updateUI();
@@ -60,7 +113,6 @@ window.startNewMiningSession = async function () {
         }
     }
 };
-
 window.claimCompletedMiningSession = async function () {
     try {
         const hourlyRate = window.calculateHourlyMiningRate(window.currentUser);
@@ -84,6 +136,7 @@ window.claimCompletedMiningSession = async function () {
         window.currentUser.mining_end = 0;
         window.currentUser.notified = true;
         window.currentUser.completed_sessions = nextSessions;
+        window.syncOrxLivingStage(false);
         if (typeof window.playRewardSound === 'function') window.playRewardSound();
         if (typeof window.updateMiningStageVisuals === 'function') window.updateMiningStageVisuals(false, false);
         if (typeof window.updateUI === 'function') window.updateUI();
@@ -96,6 +149,7 @@ window.claimCompletedMiningSession = async function () {
         }
     }
 };
+
 window.renderDailySevenDaysGrid = function () {
     const grid = document.getElementById('dailySevenDaysGrid');
     const claimBtn = document.getElementById('dailyCheckInClaimBtn');
@@ -107,14 +161,16 @@ window.renderDailySevenDaysGrid = function () {
     const lastClaim = parseInt(user.last_claim || 0, 10);
     const claimedToday = lastClaim > 0 && (now - lastClaim) < dayMs;
     const streak = parseInt(user.daily_streak || 0, 10);
-    const activeDayIdx = claimedToday ? ((streak - 1) % 7) : (streak % 7);
+    const completedCount = claimedToday ? (((streak - 1) % 7) + 1) : (streak % 7);
 
     const dayLabelText = window.orxCore2Tr('day_word', 'Day');
     let html = '';
     window.ORX_SEVEN_DAY_REWARDS.forEach(function (rew, idx) {
-        const isDone = claimedToday ? (idx <= activeDayIdx) : (idx < activeDayIdx);
-        const isCurrent = !claimedToday && (idx === activeDayIdx);
-        const cls = isDone ? 'day-box done' : (isCurrent ? 'day-box current' : 'day-box');
+        const isCompleted = idx < completedCount;
+        const isCurrent = !claimedToday && (idx === completedCount);
+        const cls = isCompleted
+            ? 'day-box done day-completed day-dimmed'
+            : (isCurrent ? 'day-box current day-lit' : 'day-box day-lit');
         html += `<div class="${cls}"><div class="day-lbl">${dayLabelText} <span dir="ltr">${idx + 1}</span></div><div class="day-val" dir="ltr">+${rew.toFixed(3)} $ORX</div></div>`;
     });
     grid.innerHTML = html;
@@ -177,3 +233,17 @@ window.claimDailyCheckIn = async function () {
         }
     }
 };
+
+setInterval(function () {
+    if (!window.currentUser) return;
+    const now = Date.now();
+    const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
+    if (miningEnd > now) {
+        window.syncOrxLivingStage(true);
+    } else {
+        window.syncOrxLivingStage(false);
+        if (miningEnd > 0 && miningEnd <= now && !window.currentUser.notified) {
+            window.dispatchMiningFinishedNotification();
+        }
+    }
+}, 2000);
