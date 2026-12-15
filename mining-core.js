@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Core Mining Engine, LIVE/OFF & Server Sync (v4.6 - Part 1)
+// ORXcoin ($ORX) - Core Mining Engine, LIVE/OFF & Server Sync (v4.8 - Part 1)
 // Supabase Single Source of Truth + Instant End Notification Trigger
 // =========================================================================
 
@@ -169,6 +169,56 @@ window.updateMiningStageVisuals = function (isLive, isReadyToClaim) {
     }
 };
 
+window.handleMainMiningAction = async function () {
+    if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
+    const now = Date.now();
+    const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
+    if (miningEnd > now) return;
+
+    const isReadyToClaim = (miningEnd > 0 && miningEnd <= now);
+    const guardAction = isReadyToClaim ? 'claim_mining' : 'start_mining';
+    if (typeof window.guardRoyalAction === 'function') {
+        const allowed = await window.guardRoyalAction(guardAction);
+        if (!allowed) return;
+    }
+
+    if (isReadyToClaim) {
+        const hourlyRate = window.calculateHourlyMiningRate(window.currentUser);
+        const sessionTotal = parseFloat((hourlyRate * 8).toFixed(6));
+        const newBalance = parseFloat((parseFloat(window.currentUser.balance || 0) + sessionTotal).toFixed(6));
+        const newSessions = parseInt(window.currentUser.completed_sessions || 0, 10) + 1;
+        const { error } = await window.sbClient
+            .from('users')
+            .update({
+                balance: newBalance,
+                mining_end: 0,
+                notified: true,
+                completed_sessions: newSessions
+            })
+            .eq('tg_id', window.currentUser.tg_id);
+        if (!error) {
+            window.currentUser.balance = newBalance;
+            window.currentUser.mining_end = 0;
+            window.currentUser.notified = true;
+            window.currentUser.completed_sessions = newSessions;
+            if (typeof window.updateUI === 'function') window.updateUI();
+        }
+    } else {
+        const nextEnd = now + window.ORX_SESSION_DURATION_MS;
+        const { error } = await window.sbClient
+            .from('users')
+            .update({
+                mining_end: nextEnd,
+                notified: false
+            })
+            .eq('tg_id', window.currentUser.tg_id);
+        if (!error) {
+            window.currentUser.mining_end = nextEnd;
+            window.currentUser.notified = false;
+            window.endNotificationTriggered = false;
+        }
+    }
+};
 window.triggerServerMiningNotification = async function () {
     if (window.endNotificationTriggered) return;
     window.endNotificationTriggered = true;
@@ -206,10 +256,15 @@ window.startMiningTickerLoop = function () {
         const sessionTotal = parseFloat((hourlyRate * 8).toFixed(6));
 
         const rateEl = document.getElementById('hourlyRateDisplay');
-        if (rateEl) rateEl.textContent = hourlyRate.toFixed(4) + ' $ORX/h';
+        if (rateEl) {
+            rateEl.setAttribute('dir', 'ltr');
+            rateEl.textContent = hourlyRate.toFixed(4) + ' $ORX/h';
+        }
 
         const outputEl = document.getElementById('sessionOutputDisplay');
         const timerEl = document.getElementById('miningTimerDisplay');
+        if (outputEl) outputEl.setAttribute('dir', 'ltr');
+        if (timerEl) timerEl.setAttribute('dir', 'ltr');
 
         if (miningEnd > now) {
             window.endNotificationTriggered = false;
@@ -236,5 +291,11 @@ window.startMiningTickerLoop = function () {
 };
 
 document.addEventListener('DOMContentLoaded', function () {
+    const actionBtn = document.getElementById('mainMiningBtn');
+    if (actionBtn) {
+        actionBtn.addEventListener('click', function () {
+            window.handleMainMiningAction();
+        });
+    }
     window.bootOrxUserSession();
 });
