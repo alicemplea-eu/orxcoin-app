@@ -1,68 +1,70 @@
-/* ORXcoin ($ORX) - Royal Visual Override Part 1 (v4.9) */
+/* ORXcoin ($ORX) - Royal Gate & Living Mining Stage (v4.9 - Part 1) */
 :root {
   --orx-gold: #f5c342;
   --orx-gold-bright: #ffe07d;
-  --orx-gold-dim: rgba(245, 195, 66, 0.28);
   --orx-blue: #22b8ff;
-  --orx-blue-glow: rgba(34, 184, 255, 0.55);
   --orx-bg-deep: #040812;
-  --orx-card-glass: linear-gradient(160deg, rgba(12, 22, 44, 0.92), rgba(5, 10, 22, 0.96));
 }
 
 body {
   background: radial-gradient(circle at 50% 0%, #0b1c3d 0%, #050a18 55%, #02050c 100%) !important;
-  color: #ffffff !important;
+  color: #f8fafc !important;
   overflow-x: hidden !important;
 }
 
-/* 1. Royal Gate Full Smooth Split Opening */
-#royalGateOverlay {
+/* 1. Royal Gate Full Smooth Split Opening (2200ms) */
+#royalGateOverlay,
+.royal-gate-overlay {
   position: fixed !important;
   inset: 0 !important;
   z-index: 99999 !important;
   display: flex !important;
-  pointer-events: auto !important;
+  align-items: center !important;
+  justify-content: center !important;
   overflow: hidden !important;
   background: transparent !important;
   opacity: 1 !important;
   visibility: visible !important;
-  transition: opacity 0.45s ease 2.15s, visibility 0.45s ease 2.15s !important;
+  transition: opacity 0.4s ease 2.2s, visibility 0.4s ease 2.2s !important;
 }
 
-#royalGateOverlay .gate-left,
-#royalGateOverlay .gate-half-left,
-#royalGateOverlay [class*="left"] {
+#royalGateOverlay .gate-door-left {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   width: 50.2% !important;
   height: 100% !important;
-  background-image: url('royal-gate.png') !important;
+  background-image: url('royal-gate.png?v=4.9') !important;
   background-size: 200% 100% !important;
   background-position: left center !important;
   background-repeat: no-repeat !important;
   transform: translate3d(0, 0, 0) !important;
   transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
   will-change: transform !important;
-  box-shadow: 4px 0 28px rgba(0, 0, 0, 0.9) !important;
+  box-shadow: 4px 0 28px rgba(0, 0, 0, 0.92) !important;
 }
 
-#royalGateOverlay .gate-right,
-#royalGateOverlay .gate-half-right,
-#royalGateOverlay [class*="right"] {
+#royalGateOverlay .gate-door-right {
   position: absolute !important;
   top: 0 !important;
   right: 0 !important;
   width: 50.2% !important;
   height: 100% !important;
-  background-image: url('royal-gate.png') !important;
+  background-image: url('royal-gate.png?v=4.9') !important;
   background-size: 200% 100% !important;
   background-position: right center !important;
   background-repeat: no-repeat !important;
   transform: translate3d(0, 0, 0) !important;
   transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
   will-change: transform !important;
-  box-shadow: -4px 0 28px rgba(0, 0, 0, 0.9) !important;
+  box-shadow: -4px 0 28px rgba(0, 0, 0, 0.92) !important;
+}
+
+#royalGateOverlay .gate-center-emblem {
+  position: relative !important;
+  z-index: 2 !important;
+  text-align: center !important;
+  transition: opacity 0.45s ease, transform 0.55s ease !important;
 }
 
 #royalGateOverlay.gate-doors-open {
@@ -71,152 +73,151 @@ body {
   visibility: hidden !important;
 }
 
-#royalGateOverlay.gate-doors-open .gate-left,
-#royalGateOverlay.gate-doors-open .gate-half-left,
-#royalGateOverlay.gate-doors-open [class*="left"] {
+#royalGateOverlay.gate-doors-open .gate-door-left {
   transform: translate3d(-105%, 0, 0) !important;
 }
 
-#royalGateOverlay.gate-doors-open .gate-right,
-#royalGateOverlay.gate-doors-open .gate-half-right,
-#royalGateOverlay.gate-doors-open [class*="right"] {
+#royalGateOverlay.gate-doors-open .gate-door-right {
   transform: translate3d(105%, 0, 0) !important;
 }
 
-/* 2. Living Mining Stage & Metaverse Globe Animation */
-.mining-stage-wrapper,
-.stage-container,
-#miningStageBox {
+#royalGateOverlay.gate-doors-open .gate-center-emblem {
+  opacity: 0 !important;
+  transform: scale(0.85) !important;
+}
+
+/* 2. Living Mining Stage (#miningStageWrapper) */
+#miningStageWrapper.mining-stage-wrapper {
   position: relative !important;
   width: 100% !important;
   max-width: 440px !important;
-  margin: 4px auto 12px auto !important;
+  margin: 0 auto 10px auto !important;
   border-radius: 22px !important;
   overflow: hidden !important;
-  background: radial-gradient(circle at 50% 48%, rgba(16, 46, 92, 0.45), rgba(4, 9, 20, 0.95)) !important;
-  border: 1px solid rgba(245, 195, 66, 0.25) !important;
-  transition: filter 0.6s ease, box-shadow 0.6s ease !important;
+  background: radial-gradient(circle at 50% 48%, rgba(14, 42, 86, 0.45), rgba(4, 9, 20, 0.96)) !important;
+  border: 1.5px solid rgba(245, 195, 66, 0.25) !important;
+  transition: border-color 0.6s ease, box-shadow 0.6s ease !important;
 }
 
-.mining-stage-wrapper img,
-.stage-container img,
-img[src*="mining-stage.png"] {
+#miningStageWrapper .mining-stage-bg {
   width: 100% !important;
   height: auto !important;
-  max-height: 310px !important;
+  max-height: 315px !important;
   object-fit: contain !important;
   display: block !important;
   margin: 0 auto !important;
-  filter: brightness(0.62) saturate(0.75) !important;
-  transition: filter 0.6s ease, transform 0.6s ease !important;
+  filter: brightness(0.55) saturate(0.68) !important;
+  transition: filter 0.65s ease !important;
 }
-
-body.mining-active .mining-stage-wrapper,
-body.mining-active .stage-container,
-body.mining-active #miningStageBox,
-.mining-active .mining-stage-wrapper {
-  border-color: rgba(245, 195, 66, 0.72) !important;
-  box-shadow: 0 0 28px rgba(34, 184, 255, 0.35), inset 0 0 24px rgba(245, 195, 66, 0.28) !important;
-}
-
-body.mining-active img[src*="mining-stage.png"],
-.mining-active img[src*="mining-stage.png"] {
-  filter: brightness(1.18) contrast(1.12) saturate(1.38) drop-shadow(0 0 18px rgba(34, 184, 255, 0.55)) !important;
-  animation: orxStagePulse 3.6s ease-in-out infinite !important;
-}
-.mining-stage-wrapper::before,
-#miningStageBox::before {
-  content: "" !important;
+/* Stage Glow Layers - OFF by default */
+#miningStageWrapper .metaverse-globe-layer,
+#miningStageWrapper .energy-veins-layer,
+#miningStageWrapper .pillar-golden-aura,
+#miningStageWrapper .stage-floor-glow {
   position: absolute !important;
-  inset: 0 !important;
   pointer-events: none !important;
-  background:
-    radial-gradient(circle at 50% 48%, rgba(34, 184, 255, 0.38) 0%, rgba(245, 195, 66, 0.22) 28%, transparent 56%),
-    linear-gradient(90deg, rgba(245, 195, 66, 0.28) 0%, transparent 18%, transparent 82%, rgba(245, 195, 66, 0.28) 100%),
-    radial-gradient(ellipse at 50% 94%, rgba(245, 195, 66, 0.45) 0%, rgba(34, 184, 255, 0.3) 35%, transparent 70%) !important;
   opacity: 0 !important;
-  transition: opacity 0.6s ease !important;
-  z-index: 2 !important;
+  transition: opacity 0.65s ease !important;
 }
 
-.mining-stage-wrapper::after,
-#miningStageBox::after {
-  content: "" !important;
-  position: absolute !important;
+#miningStageWrapper .metaverse-globe-layer {
   top: 47% !important;
   left: 50% !important;
-  width: 175px !important;
-  height: 175px !important;
+  width: 178px !important;
+  height: 178px !important;
   transform: translate(-50%, -50%) !important;
   border-radius: 50% !important;
-  pointer-events: none !important;
-  background-image: url('mining-stage.png') !important;
+  background-image: url('mining-stage.png?v=4.9') !important;
   background-size: 235% auto !important;
   background-position: 50% 47% !important;
   -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 44%, rgba(0,0,0,0) 71%) !important;
   mask-image: radial-gradient(circle, rgba(0,0,0,1) 44%, rgba(0,0,0,0) 71%) !important;
   mix-blend-mode: screen !important;
-  opacity: 0 !important;
   z-index: 3 !important;
 }
 
-body.mining-active .mining-stage-wrapper::before,
-body.mining-active #miningStageBox::before,
-.mining-active .mining-stage-wrapper::before {
+#miningStageWrapper .pillar-golden-aura {
+  inset: 0 !important;
+  background:
+    linear-gradient(90deg, rgba(255, 224, 125, 0.36) 0%, rgba(245, 195, 66, 0.14) 16%, transparent 28%, transparent 72%, rgba(245, 195, 66, 0.14) 84%, rgba(255, 224, 125, 0.36) 100%) !important;
+  mix-blend-mode: screen !important;
+  z-index: 2 !important;
+}
+
+#miningStageWrapper .energy-veins-layer {
+  inset: 0 !important;
+  background:
+    radial-gradient(ellipse at 50% 88%, rgba(245, 195, 66, 0.52) 0%, rgba(34, 184, 255, 0.35) 38%, transparent 72%) !important;
+  mix-blend-mode: screen !important;
+  z-index: 2 !important;
+}
+
+#miningStageWrapper .stage-floor-glow {
+  bottom: 0 !important;
+  left: 10% !important;
+  right: 10% !important;
+  height: 28% !important;
+  background: radial-gradient(ellipse at 50% 100%, rgba(34, 184, 255, 0.45), transparent 75%) !important;
+  z-index: 2 !important;
+}
+
+/* Active Mining Lights & Metaverse Rotation */
+body.mining-active #miningStageWrapper,
+#miningStageWrapper.mining-active {
+  border-color: rgba(245, 195, 66, 0.78) !important;
+  box-shadow: 0 0 30px rgba(34, 184, 255, 0.38), inset 0 0 24px rgba(245, 195, 66, 0.28) !important;
+}
+
+body.mining-active #miningStageWrapper .mining-stage-bg,
+#miningStageWrapper.mining-active .mining-stage-bg {
+  filter: brightness(1.2) contrast(1.12) saturate(1.4) drop-shadow(0 0 18px rgba(34, 184, 255, 0.55)) !important;
+  animation: orxStageAlive 3.5s ease-in-out infinite !important;
+}
+
+body.mining-active #miningStageWrapper .metaverse-globe-layer,
+#miningStageWrapper.mining-active .metaverse-globe-layer {
+  opacity: 0.94 !important;
+  animation: orxMetaverseSpin 14s linear infinite !important;
+}
+
+body.mining-active #miningStageWrapper .pillar-golden-aura,
+#miningStageWrapper.mining-active .pillar-golden-aura,
+body.mining-active #miningStageWrapper .energy-veins-layer,
+#miningStageWrapper.mining-active .energy-veins-layer,
+body.mining-active #miningStageWrapper .stage-floor-glow,
+#miningStageWrapper.mining-active .stage-floor-glow {
   opacity: 1 !important;
-  animation: orxVeinEnergy 2.8s ease-in-out infinite alternate !important;
+  animation: orxAuraPulse 2.6s ease-in-out infinite alternate !important;
 }
 
-body.mining-active .mining-stage-wrapper::after,
-body.mining-active #miningStageBox::after,
-.mining-active .mining-stage-wrapper::after {
-  opacity: 0.92 !important;
-  animation: orxMetaverseGlobe 14s linear infinite !important;
+@keyframes orxStageAlive {
+  0%, 100% { filter: brightness(1.14) contrast(1.1) saturate(1.34) drop-shadow(0 0 14px rgba(34, 184, 255, 0.48)); }
+  50% { filter: brightness(1.28) contrast(1.16) saturate(1.5) drop-shadow(0 0 24px rgba(245, 195, 66, 0.65)); }
 }
 
-@keyframes orxStagePulse {
-  0%, 100% { filter: brightness(1.12) contrast(1.1) saturate(1.32) drop-shadow(0 0 14px rgba(34, 184, 255, 0.45)); }
-  50% { filter: brightness(1.26) contrast(1.16) saturate(1.48) drop-shadow(0 0 24px rgba(245, 195, 66, 0.6)); }
-}
-
-@keyframes orxVeinEnergy {
-  0% { opacity: 0.65; filter: hue-rotate(0deg); }
-  100% { opacity: 1; filter: hue-rotate(12deg); }
-}
-
-@keyframes orxMetaverseGlobe {
+@keyframes orxMetaverseSpin {
   0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); filter: brightness(1.2) drop-shadow(0 0 14px #22b8ff); }
-  50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.03); filter: brightness(1.38) drop-shadow(0 0 22px #f5c342); }
+  50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.03); filter: brightness(1.4) drop-shadow(0 0 22px #f5c342); }
   100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); filter: brightness(1.2) drop-shadow(0 0 14px #22b8ff); }
 }
 
-/* Mining Timer & Rate Controls Placement */
-#miningTimer,
-.mining-timer-pill {
-  position: relative !important;
-  z-index: 5 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 6px auto 10px auto !important;
-  padding: 6px 20px !important;
-  border-radius: 999px !important;
-  background: linear-gradient(180deg, rgba(10, 20, 42, 0.95), rgba(5, 10, 24, 0.98)) !important;
-  border: 1.5px solid rgba(245, 195, 66, 0.65) !important;
-  box-shadow: 0 0 18px rgba(34, 184, 255, 0.3) !important;
-  font-weight: 800 !important;
-  letter-spacing: 1px !important;
+@keyframes orxAuraPulse {
+  0% { opacity: 0.62; }
+  100% { opacity: 1; }
 }
 
-#miningRateDisplay,
-.mining-rate-badge {
-  display: inline-block !important;
-  margin-top: 6px !important;
-  padding: 4px 14px !important;
-  border-radius: 999px !important;
-  background: rgba(245, 195, 66, 0.14) !important;
-  border: 1px solid rgba(245, 195, 66, 0.5) !important;
-  color: var(--orx-gold-bright) !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
+/* Stage Controls Stack Below Globe */
+.stage-controls-stack {
+  position: relative !important;
+  z-index: 12 !important;
+  margin-top: 2px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+#miningTimerDisplay {
+  box-shadow: 0 0 16px rgba(34, 184, 255, 0.32) !important;
+  border-color: rgba(245, 195, 66, 0.65) !important;
 }
