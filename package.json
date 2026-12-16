@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node -e \"console.log('Static site ready')\"",
-    "lint": "node -e \"console.log('Static site lint ok')\""
+    "build": "node build.js",
+    "lint": "node -e \"const fs=require('fs'),cp=require('child_process'); for(const f of fs.readdirSync('.')){if(f.endsWith('.js'))cp.execFileSync(process.execPath,['--check',f]);} console.log('Static site lint ok')\""
   },
   "dependencies": {
     "express": "^4.21.2"
