@@ -1,16 +1,22 @@
-const path = require('path');
 const express = require('express');
+const path = require('path');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = '0.0.0.0';
 
-app.use(express.static(__dirname));
+app.use(express.static(__dirname, {
+  extensions: ['html']
+}));
 
-app.use((req, res) => {
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
+app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`ORXcoin server listening on http://${HOST}:${PORT}`);
+  console.log(`ORXcoin app listening on http://${HOST}:${PORT}`);
 });

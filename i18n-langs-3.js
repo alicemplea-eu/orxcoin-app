@@ -41,7 +41,15 @@ window.ORX_I18N.hi = {
     vis_1_title: '1. ORX Mining (वर्तमान आधार)', vis_1_desc: 'सर्वर-सुरक्षित वर्तमान माइनिंग और पुरस्कार प्रणाली।',
     vis_2_title: '2. ORX Token (भविष्य चरण)', vis_2_desc: 'TON ब्लॉकचेन पर वास्तविक सत्यापन योग्य टोकन।',
     vis_3_title: '3. ORX Transparency (भविष्य चरण)', vis_3_desc: 'आपूर्ति, वॉलेट और लेनदेन दिखाने वाला सार्वजनिक मंच।',
-    vis_4_title: '4. ORX Community (भविष्य चरण)', vis_4_desc: 'शासन, प्रस्ताव, मतदान, राजदूत और साझेदारी।'
+    vis_4_title: '4. ORX Community (भविष्य चरण)', vis_4_desc: 'शासन, प्रस्ताव, मतदान, राजदूत और साझेदारी।',
+    tasks_video_header: 'रॉयल वीडियो और बूस्ट कार्य',
+    boost_task_title: 'माइनिंग गति बढ़ाएँ',
+    boost_task_sub: 'माइनिंग गति बढ़ाने के लिए प्रायोजित वीडियो देखें (+1.5% प्रत्येक)',
+    task_status_available: 'उपलब्ध',
+    task_status_cooldown: 'प्रतीक्षा में',
+    task_status_completed: 'पूर्ण',
+    remaining_views_lbl: 'शेष',
+    watch_boost_btn: 'बूस्ट +1.5%'
 };
 
 window.ORX_I18N.zh = {
@@ -80,7 +88,15 @@ window.ORX_I18N.zh = {
     vis_1_title: '1. ORX Mining (当前基石)', vis_1_desc: '当前服务器安全保护的挖矿与奖励系统。',
     vis_2_title: '2. ORX Token (未来阶段)', vis_2_desc: '部署在 TON 区块链上的真实可验证代币。',
     vis_3_title: '3. ORX Transparency (未来阶段)', vis_3_desc: '公开展示供应量、分配、钱包与链上交易的透明平台。',
-    vis_4_title: '4. ORX Community (未来阶段)', vis_4_desc: '社区治理、提案投票、大使计划与生态合作。'
+    vis_4_title: '4. ORX Community (未来阶段)', vis_4_desc: '社区治理、提案投票、大使计划与生态合作。',
+    tasks_video_header: '皇家视频与加速任务',
+    boost_task_title: '提升挖矿速度',
+    boost_task_sub: '观看赞助视频提升挖矿速度（每次 +1.5%）',
+    task_status_available: '可用',
+    task_status_cooldown: '冷却中',
+    task_status_completed: '已完成',
+    remaining_views_lbl: '剩余次数',
+    watch_boost_btn: '加速 +1.5%'
 };
 window.ORX_I18N.pt = {
     nav_home: 'Início', nav_earn: 'Tarefas', nav_friends: 'Amigos', nav_economy: 'Economia', nav_wallet: 'Carteira', nav_profile: 'Perfil',
@@ -118,5 +134,13 @@ window.ORX_I18N.pt = {
     vis_1_title: '1. ORX Mining (Base Atual)', vis_1_desc: 'Sistema atual de mineração e recompensas protegido em servidor.',
     vis_2_title: '2. ORX Token (Futuro)', vis_2_desc: 'Token real verificável na blockchain TON.',
     vis_3_title: '3. ORX Transparency (Futuro)', vis_3_desc: 'Plataforma pública para exibir fornecimento, carteiras e transações.',
-    vis_4_title: '4. ORX Community (Futuro)', vis_4_desc: 'Governança, propostas, votações, embaixadores e parcerias.'
+    vis_4_title: '4. ORX Community (Futuro)', vis_4_desc: 'Governança, propostas, votações, embaixadores e parcerias.',
+    tasks_video_header: 'Tarefas Reais de Vídeo e Aceleração',
+    boost_task_title: 'Acelerar Velocidade de Mineração',
+    boost_task_sub: 'Assista vídeos patrocinados para acelerar a mineração (+1.5% cada)',
+    task_status_available: 'Disponível',
+    task_status_cooldown: 'Em espera',
+    task_status_completed: 'Concluído',
+    remaining_views_lbl: 'Restantes',
+    watch_boost_btn: 'Acelerar +1.5%'
 };

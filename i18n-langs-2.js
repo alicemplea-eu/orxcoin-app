@@ -41,7 +41,15 @@ window.ORX_I18N.tr = {
     vis_1_title: '1. ORX Mining (Mevcut Temel)', vis_1_desc: 'Sunucu güvenliğine sahip mevcut madencilik ve ödül sistemi.',
     vis_2_title: '2. ORX Token (Gelecek Aşama)', vis_2_desc: 'TON blokzincirinde doğrulanabilir gerçek token.',
     vis_3_title: '3. ORX Transparency (Gelecek Aşama)', vis_3_desc: 'Arz, dağılım, cüzdanlar ve işlemleri gösteren açık platform.',
-    vis_4_title: '4. ORX Community (Gelecek Aşama)', vis_4_desc: 'Yönetişim, öneriler, oylama, elçiler ve ortaklıklar.'
+    vis_4_title: '4. ORX Community (Gelecek Aşama)', vis_4_desc: 'Yönetişim, öneriler, oylama, elçiler ve ortaklıklar.',
+    tasks_video_header: 'Kraliyet Video ve Hızlandırma Görevleri',
+    boost_task_title: 'Madencilik Hızını Artır',
+    boost_task_sub: 'Madencilik hızını artırmak için sponsor videoları izle (her biri +%1.5)',
+    task_status_available: 'Müsait',
+    task_status_cooldown: 'Beklemede',
+    task_status_completed: 'Tamamlandı',
+    remaining_views_lbl: 'Kalan',
+    watch_boost_btn: 'Hızlandır +1.5%'
 };
 
 window.ORX_I18N.fr = {
@@ -80,7 +88,15 @@ window.ORX_I18N.fr = {
     vis_1_title: '1. ORX Mining (Base Actuelle)', vis_1_desc: 'Système actuel de minage et de récompenses sécurisé.',
     vis_2_title: '2. ORX Token (Futur)', vis_2_desc: 'Jeton réel vérifiable sur la blockchain TON.',
     vis_3_title: '3. ORX Transparency (Futur)', vis_3_desc: 'Plateforme publique affichant offre, portefeuilles et transactions.',
-    vis_4_title: '4. ORX Community (Futur)', vis_4_desc: 'Gouvernance, propositions, votes, ambassadeurs et partenariats.'
+    vis_4_title: '4. ORX Community (Futur)', vis_4_desc: 'Gouvernance, propositions, votes, ambassadeurs et partenariats.',
+    tasks_video_header: 'Tâches Vidéo & Boost Royal',
+    boost_task_title: 'Accélérer le Minage',
+    boost_task_sub: 'Regardez des vidéos sponsorisées pour accélérer le minage (+1.5% chacune)',
+    task_status_available: 'Disponible',
+    task_status_cooldown: 'Recharge',
+    task_status_completed: 'Terminé',
+    remaining_views_lbl: 'Restant',
+    watch_boost_btn: 'Boost +1.5%'
 };
 window.ORX_I18N.es = {
     nav_home: 'Inicio', nav_earn: 'Tareas', nav_friends: 'Amigos', nav_economy: 'Economía', nav_wallet: 'Billetera', nav_profile: 'Perfil',
@@ -118,7 +134,15 @@ window.ORX_I18N.es = {
     vis_1_title: '1. ORX Mining (Base Actual)', vis_1_desc: 'Sistema actual de minería y recompensas asegurado.',
     vis_2_title: '2. ORX Token (Futuro)', vis_2_desc: 'Token real verificable en la red TON.',
     vis_3_title: '3. ORX Transparency (Futuro)', vis_3_desc: 'Plataforma pública para ver suministro, billeteras y transacciones.',
-    vis_4_title: '4. ORX Community (Futuro)', vis_4_desc: 'Gobernanza, propuestas, votaciones, embajadores y alianzas.'
+    vis_4_title: '4. ORX Community (Futuro)', vis_4_desc: 'Gobernanza, propuestas, votaciones, embajadores y alianzas.',
+    tasks_video_header: 'Tareas Reales de Video y Aceleración',
+    boost_task_title: 'Acelerar Velocidad de Minería',
+    boost_task_sub: 'Mira videos patrocinados para acelerar la minería (+1.5% cada uno)',
+    task_status_available: 'Disponible',
+    task_status_cooldown: 'En espera',
+    task_status_completed: 'Completado',
+    remaining_views_lbl: 'Restantes',
+    watch_boost_btn: 'Acelerar +1.5%'
 };
 
 window.ORX_I18N.de = {
@@ -157,5 +181,13 @@ window.ORX_I18N.de = {
     vis_1_title: '1. ORX Mining (Aktuelle Basis)', vis_1_desc: 'Aktuelles servergesichertes Mining- und Belohnungssystem.',
     vis_2_title: '2. ORX Token (Zukunft)', vis_2_desc: 'Echter verifizierbarer Token auf der TON-Blockchain.',
     vis_3_title: '3. ORX Transparency (Zukunft)', vis_3_desc: 'Öffentliche Plattform für Angebot, Wallets und Transaktionen.',
-    vis_4_title: '4. ORX Community (Zukunft)', vis_4_desc: 'Governance, Vorschläge, Abstimmungen, Botschafter und Partner.'
+    vis_4_title: '4. ORX Community (Zukunft)', vis_4_desc: 'Governance, Vorschläge, Abstimmungen, Botschafter und Partner.',
+    tasks_video_header: 'Video- & Tempo-Boost-Aufgaben',
+    boost_task_title: 'Mining-Tempo erhöhen',
+    boost_task_sub: 'Sponsor-Videos ansehen, um das Mining-Tempo zu erhöhen (+1.5% pro Video)',
+    task_status_available: 'Verfügbar',
+    task_status_cooldown: 'Abklingzeit',
+    task_status_completed: 'Abgeschlossen',
+    remaining_views_lbl: 'Verbleibend',
+    watch_boost_btn: 'Boost +1.5%'
 };

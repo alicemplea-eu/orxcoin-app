@@ -52,6 +52,9 @@ window.bootOrxUserSession = async function () {
     const tgPayload = window.getTelegramUserPayload();
     if (!tgPayload || !tgPayload.tg_id) {
         window.updateMiningStageVisuals(false, false);
+        if (typeof window.renderDailySevenDaysGrid === 'function') window.renderDailySevenDaysGrid();
+        if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
+        if (typeof window.renderWalletStatusUI === 'function') window.renderWalletStatusUI();
         return;
     }
 

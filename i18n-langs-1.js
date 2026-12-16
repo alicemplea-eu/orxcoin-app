@@ -99,7 +99,15 @@ window.ORX_I18N.en = {
     hodl_bonus_lbl: 'HODL Bonus',
     save_btn: 'Save',
     nickname_placeholder: 'Nickname',
-    docs_section_title: 'ORX Protocol Documentation'
+    docs_section_title: 'ORX Protocol Documentation',
+    tasks_video_header: 'Royal Video & Boost Tasks',
+    boost_task_title: 'Boost Mining Speed',
+    boost_task_sub: 'Watch sponsor videos to boost mining speed (+1.5% each)',
+    task_status_available: 'Available',
+    task_status_cooldown: 'Cooldown',
+    task_status_completed: 'Completed',
+    remaining_views_lbl: 'Remaining',
+    watch_boost_btn: 'Boost +1.5%'
 };
 window.ORX_I18N.ar = {
     nav_home: 'الرئيسية', nav_earn: 'المهام', nav_friends: 'الأصدقاء', nav_economy: 'الاقتصاد', nav_wallet: 'المحفظة', nav_profile: 'حسابي',
@@ -154,7 +162,15 @@ window.ORX_I18N.ar = {
     hodl_bonus_lbl: 'مكافأة HODL',
     save_btn: 'حفظ',
     nickname_placeholder: 'الاسم المستعار',
-    docs_section_title: 'وثائق بروتوكول ORX'
+    docs_section_title: 'وثائق بروتوكول ORX',
+    tasks_video_header: 'مهام الفيديو والتسريع الملكية',
+    boost_task_title: 'تسريع التعدين (+1.5%)',
+    boost_task_sub: 'شاهد فيديوهات الراعي لرفع سرعة التعدين (+1.5% لكل مشاهدة)',
+    task_status_available: 'متاحة',
+    task_status_cooldown: 'فترة انتظار',
+    task_status_completed: 'مكتملة',
+    remaining_views_lbl: 'المتبقي',
+    watch_boost_btn: 'تسريع +1.5%'
 };
 window.ORX_I18N.ru = {
     nav_home: 'Главная', nav_earn: 'Задания', nav_friends: 'Друзья', nav_economy: 'Экономика', nav_wallet: 'Кошелёк', nav_profile: 'Профиль',
@@ -187,7 +203,15 @@ window.ORX_I18N.ru = {
     hodl_bonus_lbl: 'Бонус HODL',
     save_btn: 'Сохранить',
     nickname_placeholder: 'Псевдоним',
-    docs_section_title: 'Документация протокола ORX'
+    docs_section_title: 'Документация протокола ORX',
+    tasks_video_header: 'Видео и задания ускорения',
+    boost_task_title: 'Ускорить майнинг (+1.5%)',
+    boost_task_sub: 'Смотрите видео спонсора для ускорения майнинга (+1.5% за просмотр)',
+    task_status_available: 'Доступно',
+    task_status_cooldown: 'Ожидание',
+    task_status_completed: 'Завершено',
+    remaining_views_lbl: 'Осталось',
+    watch_boost_btn: 'Ускорить +1.5%'
 };
 window.ORX_I18N.fa = {
     nav_home: 'خانه', nav_earn: 'وظایف', nav_friends: 'دوستان', nav_economy: 'اقتصاد', nav_wallet: 'کیف پول', nav_profile: 'پروفایل',
@@ -220,5 +244,13 @@ window.ORX_I18N.fa = {
     hodl_bonus_lbl: 'پاداش HODL',
     save_btn: 'ذخیره',
     nickname_placeholder: 'نام مستعار',
-    docs_section_title: 'اسناد پروتکل ORX'
+    docs_section_title: 'اسناد پروتکل ORX',
+    tasks_video_header: 'وظایف ویدیویی و افزایش سرعت',
+    boost_task_title: 'افزایش سرعت استخراج (+1.5%)',
+    boost_task_sub: 'برای افزایش سرعت استخراج ویدیوهای حامی را تماشا کنید (+1.5% هر بار)',
+    task_status_available: 'در دسترس',
+    task_status_cooldown: 'زمان انتظار',
+    task_status_completed: 'تکمیل‌شده',
+    remaining_views_lbl: 'باقی‌مانده',
+    watch_boost_btn: 'افزایش +1.5%'
 };

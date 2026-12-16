@@ -170,22 +170,17 @@ window.syncSavedUserLanguage = async function (userRecord) {
 };
 
 window.ensureSmoothFullGateSequence = function () {
+    if (window.orxGateSequenceStarted || window.orxGateOpened) return;
     const gate = document.getElementById('royalGateOverlay');
     if (gate) {
         gate.style.display = 'flex';
         gate.style.opacity = '1';
         gate.style.visibility = 'visible';
+        gate.style.pointerEvents = 'none';
     }
     if (typeof window.startRoyalGateSequence === 'function') {
         window.startRoyalGateSequence();
     }
-    setTimeout(function () {
-        const g = document.getElementById('royalGateOverlay');
-        if (g) {
-            g.style.display = 'none';
-            g.style.pointerEvents = 'none';
-        }
-    }, 2500);
 };
 
 if (typeof window.initTelegramEnvironment === 'function') {

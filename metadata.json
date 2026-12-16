@@ -1,5 +1,8 @@
 {
-  "name": "ORXcoin ($ORX)",
-  "description": "ORXcoin ($ORX) — Royal Protocol on TON",
-  "requestFramePermissions": []
+  "name": "ORXcoin ($ORX) — Royal Protocol on TON",
+  "description": "ORXcoin ($ORX) community digital mining protocol and TON Mini App.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

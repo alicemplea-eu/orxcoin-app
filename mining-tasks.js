@@ -34,20 +34,190 @@ window.orxFormatTokenDir = function (str) {
     });
 };
 
+window.orxFormatTaskCountdown = function (ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    return [
+        String(hrs).padStart(2, '0'),
+        String(mins).padStart(2, '0'),
+        String(secs).padStart(2, '0')
+    ].join(':');
+};
+
+window.renderVideoBoostTasks = function () {
+    const container = document.getElementById('royalVideoTasksList');
+    if (!container) return;
+
+    const user = window.currentUser || {};
+    const serverNow = (typeof window.getOrxServerNowMs === 'function')
+        ? window.getOrxServerNowMs()
+        : Date.now();
+
+    // 1. Royal Vision Reward (+0.01 $ORX, 6h cooldown)
+    const visionResetAt = parseInt(user.ad_reward_reset || 0, 10);
+    const visionRemainingMs = Math.max(0, visionResetAt - serverNow);
+    const visionOnCooldown = visionRemainingMs > 0;
+    const visionStatusCls = visionOnCooldown ? 'status-cooldown' : 'status-available';
+    const visionStatusTxt = visionOnCooldown
+        ? window.orxTasksTr('task_status_cooldown', 'Cooldown')
+        : window.orxTasksTr('task_status_available', 'Available');
+    const visionSubText = window.orxFormatTokenDir(
+        window.orxTasksTr('vision_sub', 'Watch a short sponsor message for +0.01 $ORX')
+    );
+
+    const visionCountdownHtml = visionOnCooldown
+        ? `<div class="royal-task-meta-row"><span class="royal-task-timer-pill" id="visionTaskCountdown" dir="ltr">⏱ ${window.orxFormatTaskCountdown(visionRemainingMs)}</span></div>`
+        : '';
+
+    const visionBtnHtml = visionOnCooldown
+        ? `<button class="royal-task-btn locked" type="button" disabled id="visionTaskActionBtn">${window.orxTasksTr('task_status_cooldown', 'Cooldown')}</button>`
+        : `<button class="royal-task-btn ready" type="button" id="visionTaskActionBtn" onclick="window.triggerVisionAd()">${window.orxTasksTr('watch_earn', 'WATCH & EARN')}</button>`;
+
+    // 2. Boost Mining Speed (+1.5% per video, 30 views / 24h renewal)
+    const boostLimit = window.ORX_BOOST_DAILY_LIMIT || 30;
+    const boostResetAt = parseInt(user.boost_reset || 0, 10);
+    const boostWindowActive = boostResetAt > serverNow;
+    const boostCount = boostWindowActive ? Math.min(boostLimit, parseInt(user.boost_count || 0, 10)) : 0;
+    const boostLeft = Math.max(0, boostLimit - boostCount);
+    const boostCompleted = boostCount >= boostLimit;
+    const boostRemainingMs = boostWindowActive ? Math.max(0, boostResetAt - serverNow) : 0;
+    const boostPct = Math.min(100, Math.round((boostCount / boostLimit) * 100));
+
+    const boostStatusCls = boostCompleted ? 'status-completed' : 'status-available';
+    const boostStatusTxt = boostCompleted
+        ? window.orxTasksTr('task_status_completed', 'Completed')
+        : window.orxTasksTr('task_status_available', 'Available');
+
+    const boostCountdownHtml = (boostWindowActive && boostRemainingMs > 0 && boostCount > 0)
+        ? `<span class="royal-task-timer-pill" id="boostTaskCountdown" dir="ltr">⏱ ${window.orxFormatTaskCountdown(boostRemainingMs)}</span>`
+        : '';
+
+    const boostBtnHtml = boostCompleted
+        ? `<button class="royal-task-btn claimed" type="button" disabled>✓ ${window.orxTasksTr('completed', 'Done')}</button>`
+        : `<button class="royal-task-btn ready" type="button" onclick="window.triggerBoostAd()">${window.orxTasksTr('watch_boost_btn', 'Boost +1.5%')}</button>`;
+
+    const remainingLabel = window.orxTasksTr('remaining_views_lbl', 'Remaining');
+
+    container.innerHTML = `
+        <div class="royal-task-card royal-featured-task-card">
+            <div class="royal-task-head-row">
+                <div class="royal-task-info">
+                    <span class="royal-task-icon royal-task-icon-badge">🎬</span>
+                    <div class="royal-task-text-wrap">
+                        <div class="royal-task-title">${window.orxTasksTr('vision_title', 'Royal Vision Reward')}</div>
+                        <div class="royal-task-sub">${visionSubText}</div>
+                    </div>
+                </div>
+                <span class="royal-task-status ${visionStatusCls}">${visionStatusTxt}</span>
+            </div>
+            <div class="royal-task-foot-row">
+                <div class="royal-task-rewards-cluster">
+                    <span class="royal-reward-chip" dir="ltr">+0.01 $ORX</span>
+                    <span class="royal-cycle-chip" dir="ltr">6h</span>
+                    ${visionCountdownHtml}
+                </div>
+                <div class="royal-task-action">${visionBtnHtml}</div>
+            </div>
+        </div>
+
+        <div class="royal-task-card royal-featured-task-card">
+            <div class="royal-task-head-row">
+                <div class="royal-task-info">
+                    <span class="royal-task-icon royal-task-icon-badge">⚡</span>
+                    <div class="royal-task-text-wrap">
+                        <div class="royal-task-title">${window.orxTasksTr('boost_task_title', 'Boost Mining Speed')}</div>
+                        <div class="royal-task-sub">${window.orxTasksTr('boost_task_sub', 'Watch sponsor videos to boost mining speed (+1.5% each)')}</div>
+                    </div>
+                </div>
+                <span class="royal-task-status ${boostStatusCls}">${boostStatusTxt}</span>
+            </div>
+            <div class="royal-boost-progress-wrap">
+                <div class="royal-boost-progress-meta">
+                    <span class="ltr-num" dir="ltr">${boostCount}/${boostLimit}</span>
+                    <span>${remainingLabel}: <strong class="ltr-num" dir="ltr">${boostLeft}</strong></span>
+                </div>
+                <div class="royal-boost-progress-track">
+                    <div class="royal-boost-progress-fill" style="width:${boostPct}%"></div>
+                </div>
+            </div>
+            <div class="royal-task-foot-row">
+                <div class="royal-task-rewards-cluster">
+                    <span class="royal-reward-chip" dir="ltr">+1.5% / Ad</span>
+                    <span class="royal-cycle-chip" dir="ltr">24h</span>
+                    ${boostCountdownHtml}
+                </div>
+                <div class="royal-task-action">${boostBtnHtml}</div>
+            </div>
+        </div>
+    `;
+};
+
+window.startTasksCountdownTicker = function () {
+    if (window._orxTasksTickerId) return;
+    window._orxTasksTickerId = setInterval(function () {
+        const earnTab = document.getElementById('earnTab');
+        if (!earnTab || !earnTab.classList.contains('active') || document.hidden) return;
+        const user = window.currentUser;
+        if (!user) return;
+
+        const serverNow = (typeof window.getOrxServerNowMs === 'function')
+            ? window.getOrxServerNowMs()
+            : Date.now();
+
+        const visionEl = document.getElementById('visionTaskCountdown');
+        const visionResetAt = parseInt(user.ad_reward_reset || 0, 10);
+        if (visionEl) {
+            const rem = visionResetAt - serverNow;
+            if (rem <= 0) {
+                window.renderVideoBoostTasks();
+                return;
+            }
+            visionEl.textContent = '⏱ ' + window.orxFormatTaskCountdown(rem);
+        }
+
+        const boostEl = document.getElementById('boostTaskCountdown');
+        const boostResetAt = parseInt(user.boost_reset || 0, 10);
+        if (boostEl) {
+            const remB = boostResetAt - serverNow;
+            if (remB <= 0) {
+                if (typeof window.fetchServerAdTaskState === 'function') {
+                    window.fetchServerAdTaskState().then(function () {
+                        if (typeof window.updateUI === 'function') window.updateUI();
+                    });
+                } else {
+                    window.renderVideoBoostTasks();
+                }
+                return;
+            }
+            boostEl.textContent = '⏱ ' + window.orxFormatTaskCountdown(remB);
+        }
+    }, 1000);
+};
+
 window.loadCompletedTasksFromDB = async function () {
     try {
         if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
-        const { data, error } = await window.sbClient
-            .from('user_logs')
-            .select('action_type, created_at')
-            .eq('tg_id', window.currentUser.tg_id)
-            .order('created_at', { ascending: false })
-            .limit(100);
+        const [{ data, error }] = await Promise.all([
+            window.sbClient
+                .from('user_logs')
+                .select('action_type, created_at')
+                .eq('tg_id', window.currentUser.tg_id)
+                .order('created_at', { ascending: false })
+                .limit(100),
+            typeof window.fetchServerAdTaskState === 'function'
+                ? window.fetchServerAdTaskState()
+                : Promise.resolve(null)
+        ]);
 
         if (!error && Array.isArray(data)) {
             window.orxCompletedTaskIds.clear();
             window.orxClaimedHodlToday.clear();
-            const cutoffMs = Date.now() - (24 * 60 * 60 * 1000);
+            const serverNow = (typeof window.getOrxServerNowMs === 'function')
+                ? window.getOrxServerNowMs()
+                : Date.now();
+            const cutoffMs = serverNow - (24 * 60 * 60 * 1000);
 
             data.forEach(function (row) {
                 if (!row.action_type) return;
@@ -67,10 +237,21 @@ window.loadCompletedTasksFromDB = async function () {
 };
 
 window.renderAllRoyalTasks = async function () {
+    window.renderVideoBoostTasks();
+    window.startTasksCountdownTicker();
     await window.loadCompletedTasksFromDB();
+    window.renderVideoBoostTasks();
     window.renderDailyHodlTasks();
     window.renderPartnerTasks();
     window.renderCommunityTasks();
+    if (typeof window.updateUI === 'function') {
+        const bEl = document.getElementById('boostCountDisplay');
+        if (bEl && window.currentUser) {
+            const now = (typeof window.getOrxServerNowMs === 'function') ? window.getOrxServerNowMs() : Date.now();
+            const br = parseInt(window.currentUser.boost_reset || 0, 10);
+            bEl.textContent = String(br > now ? Math.min(30, parseInt(window.currentUser.boost_count || 0, 10)) : 0);
+        }
+    }
 };
 
 window.renderDailyHodlTasks = function () {

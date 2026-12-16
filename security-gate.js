@@ -3,8 +3,9 @@
 // Part 1/2: Center-Split Gate + Device Hash + Anti-Sybil + Anti-Cheat
 // =========================================================================
 
-window.ORX_GATE_DURATION_MS = 2200;
+window.ORX_GATE_DURATION_MS = 3850;
 window.orxGateOpened = false;
+window.orxGateSequenceStarted = false;
 window.orxFarmBlocked = false;
 window.orxReferralRestricted = false;
 window.orxBootPerfMs = (window.performance && typeof window.performance.now === 'function')
@@ -71,35 +72,63 @@ window.initTelegramEnvironment = function () {
 };
 
 window.startRoyalGateSequence = function () {
-    const gate = document.getElementById('royalGateOverlay');
+    if (window.orxGateSequenceStarted || window.orxGateOpened) return;
+    window.orxGateSequenceStarted = true;
 
+    const gate = document.getElementById('royalGateOverlay');
     if (!gate) {
         window.orxGateOpened = true;
-        if (typeof window.startBgmSafely === 'function') window.startBgmSafely();
+        if (typeof window.playRoyalGateAudioSequence === 'function') {
+            window.playRoyalGateAudioSequence();
+        } else if (typeof window.startBgmSafely === 'function') {
+            window.startBgmSafely();
+        }
         return;
     }
+
+    gate.style.pointerEvents = 'none';
+    gate.style.display = 'flex';
+    gate.style.opacity = '1';
+    gate.style.visibility = 'visible';
+
+    if (typeof window.playRoyalGateAudioSequence === 'function') {
+        window.playRoyalGateAudioSequence();
+    }
+
+    const reducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+    const totalMs = reducedMotion ? 550 : window.ORX_GATE_DURATION_MS;
 
     requestAnimationFrame(function () {
         requestAnimationFrame(function () {
             gate.classList.add('gate-doors-open');
+            window.orxGateOpened = true;
         });
     });
 
     setTimeout(function () {
+        document.body.classList.add('royal-gate-settled');
+    }, Math.max(400, totalMs - 200));
+
+    setTimeout(function () {
         window.completeRoyalGateOpening();
-    }, window.ORX_GATE_DURATION_MS);
+    }, totalMs);
 };
 
 window.completeRoyalGateOpening = function () {
-    if (window.orxGateOpened) return;
     window.orxGateOpened = true;
 
     const gate = document.getElementById('royalGateOverlay');
     if (gate) {
-        gate.style.display = 'none';
+        gate.classList.add('gate-doors-open');
+        gate.style.pointerEvents = 'none';
+        gate.setAttribute('aria-hidden', 'true');
     }
 
-    if (typeof window.startBgmSafely === 'function') {
+    if (typeof window.playRoyalGateAudioSequence === 'function' && !window.orxGateAudioPlayed) {
+        window.playRoyalGateAudioSequence();
+    } else if (typeof window.startBgmSafely === 'function') {
         window.startBgmSafely();
     }
 };

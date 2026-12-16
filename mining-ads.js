@@ -52,6 +52,9 @@ window.initRoyalAudio = function () {
     } catch (e) {}
 };
 
+window.orxGateAudioPlayed = false;
+window.orxAudioBlocked = false;
+
 window.unlockAudioContextSilently = function () {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -64,6 +67,87 @@ window.unlockAudioContextSilently = function () {
     } catch (e) {}
 };
 
+window.showAudioUnlockPrompt = function () {
+    if (window.orxAudioMuted || window.orxAudioUnlocked) return;
+    const bar = document.getElementById('royalAudioUnlockBar');
+    const lbl = document.getElementById('royalAudioUnlockLabel');
+    if (lbl) {
+        const isRtl = document.documentElement.dir === 'rtl';
+        lbl.textContent = isRtl ? 'اضغط لتفعيل الصوت الملكي' : 'Tap to enable Royal Sound';
+    }
+    if (bar) bar.classList.add('visible');
+};
+
+window.hideAudioUnlockPrompt = function () {
+    const bar = document.getElementById('royalAudioUnlockBar');
+    if (bar) bar.classList.remove('visible');
+};
+
+window.playRoyalGateDoorSound = function () {
+    if (window.orxAudioMuted) return;
+    try {
+        window.unlockAudioContextSilently();
+        const ctx = window._orxSharedCtx;
+        if (!ctx || ctx.state !== 'running') return;
+
+        const now = ctx.currentTime;
+
+        // Low resonant stone-and-bronze palace door slide
+        const oscLow = ctx.createOscillator();
+        const gainLow = ctx.createGain();
+        oscLow.type = 'triangle';
+        oscLow.frequency.setValueAtTime(68, now);
+        oscLow.frequency.exponentialRampToValueAtTime(42, now + 2.4);
+        gainLow.gain.setValueAtTime(0.001, now);
+        gainLow.gain.linearRampToValueAtTime(0.11, now + 0.25);
+        gainLow.gain.exponentialRampToValueAtTime(0.0001, now + 2.55);
+        oscLow.connect(gainLow);
+        gainLow.connect(ctx.destination);
+        oscLow.start(now);
+        oscLow.stop(now + 2.6);
+
+        // Soft warm brass harmonic shimmer synced with opening
+        [220, 329.63, 440].forEach(function (freq, i) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + 0.15 + i * 0.12);
+            g.gain.setValueAtTime(0.0005, now + 0.15 + i * 0.12);
+            g.gain.linearRampToValueAtTime(0.035, now + 0.55 + i * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 2.65);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + 0.15 + i * 0.12);
+            osc.stop(now + 2.7);
+        });
+    } catch (e) {}
+};
+
+window.playRoyalGateAudioSequence = function () {
+    if (window.orxGateAudioPlayed) return;
+    window.orxGateAudioPlayed = true;
+    window.initRoyalAudio();
+    if (window.orxAudioMuted) return;
+
+    window.playRoyalGateDoorSound();
+    window.playWelcomeSound();
+};
+
+window.unlockRoyalAudioFromPrompt = function () {
+    window.orxAudioMuted = false;
+    window.orxAudioBlocked = false;
+    window.unlockAudioContextSilently();
+    window.hideAudioUnlockPrompt();
+
+    if (!window.orxWelcomeFinished) {
+        window.playRoyalGateDoorSound();
+        window.playWelcomeSound();
+    } else {
+        window.startBgmSafely();
+    }
+    window.syncAudioToggleButton();
+};
+
 window.playWelcomeSound = function () {
     window.initRoyalAudio();
     if (window.orxAudioMuted || window.orxWelcomeFinished) return;
@@ -74,30 +158,25 @@ window.playWelcomeSound = function () {
     try {
         if (!players.bgm.paused) players.bgm.pause();
         players.welcome.muted = false;
-        players.welcome.volume = 0.85;
+        players.welcome.volume = 0.58;
 
         const playPromise = players.welcome.play();
         if (playPromise && typeof playPromise.then === 'function') {
             playPromise.then(function () {
                 window.orxWelcomePlaying = true;
                 window.orxAudioUnlocked = true;
+                window.orxAudioBlocked = false;
+                window.hideAudioUnlockPrompt();
             }).catch(function () {
-                players.welcome.muted = true;
-                players.welcome.play().then(function () {
-                    window.orxWelcomePlaying = true;
-                    setTimeout(function () {
-                        if (!window.orxAudioMuted) {
-                            players.welcome.muted = false;
-                            players.welcome.volume = 0.85;
-                        }
-                    }, 120);
-                }).catch(function () {
-                    window.orxWelcomePlaying = false;
-                });
+                window.orxWelcomePlaying = false;
+                window.orxAudioBlocked = true;
+                window.showAudioUnlockPrompt();
             });
         }
     } catch (e) {
         window.orxWelcomePlaying = false;
+        window.orxAudioBlocked = true;
+        window.showAudioUnlockPrompt();
     }
 };
 window.startBgmSafely = function () {
@@ -106,11 +185,16 @@ window.startBgmSafely = function () {
     const players = window.getOrxAudioElements();
     try {
         players.bgm.muted = false;
-        players.bgm.volume = 0.35;
+        players.bgm.volume = 0.26;
         if (players.bgm.paused) {
             players.bgm.play().then(function () {
                 window.orxAudioUnlocked = true;
-            }).catch(function () {});
+                window.orxAudioBlocked = false;
+                window.hideAudioUnlockPrompt();
+            }).catch(function () {
+                window.orxAudioBlocked = true;
+                window.showAudioUnlockPrompt();
+            });
         }
     } catch (e) {}
 };
@@ -121,6 +205,7 @@ window.playRewardSound = function () {
     const players = window.getOrxAudioElements();
     try {
         players.reward.muted = false;
+        players.reward.volume = 0.72;
         players.reward.currentTime = 0;
         players.reward.play().catch(function () {});
     } catch (e) {}
@@ -163,12 +248,15 @@ window.toggleRoyalAudio = function () {
     });
 
     if (!window.orxAudioMuted) {
+        window.hideAudioUnlockPrompt();
         if (!window.orxWelcomeFinished) {
             window.playWelcomeSound();
         } else {
             window.startBgmSafely();
         }
         window.playTaskTone();
+    } else {
+        window.hideAudioUnlockPrompt();
     }
 
     window.syncAudioToggleButton();
