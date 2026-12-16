@@ -4,18 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ORXcoin ($ORX) — Royal Protocol on TON</title>
-    <link rel="icon" type="image/jpeg" href="logo.png.jpg?v=4.8">
-    <link rel="stylesheet" href="style-royal-ext.css?v=4.8">
-    <link rel="stylesheet" href="style-royal-ext-2.css?v=4.8">
-    <link rel="stylesheet" href="style-royal-ext-3.css?v=4.8">
-    <link rel="stylesheet" href="style-royal-ext-4.css?v=4.8">
+    <link rel="icon" type="image/jpeg" href="logo.png.jpg?v=4.9">
+    <link rel="stylesheet" href="style-royal-ext.css?v=4.9">
+    <link rel="stylesheet" href="style-royal-ext-2.css?v=4.9">
+    <link rel="stylesheet" href="style-royal-ext-3.css?v=4.9">
+    <link rel="stylesheet" href="style-royal-ext-4.css?v=4.9">
+    <link rel="stylesheet" href="style-royal-ext-5.css?v=4.9">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { margin: 0; padding: 0 0 88px 0; background: radial-gradient(circle at top, #111726 0%, #07090e 65%); color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; overflow-x: hidden; }
+        body { margin: 0; padding: 0 0 92px 0; background: radial-gradient(circle at top, #111726 0%, #07090e 65%); color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; overflow-x: hidden; }
         .app-shell { max-width: 480px; margin: 0 auto; padding: 0 14px 12px 14px; }
         .top-bar { position: sticky; top: 0; z-index: 850; background: rgba(8, 11, 19, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 4px; margin: 0 -4px 12px -4px; border-bottom: 1px solid rgba(245, 184, 46, 0.22); }
         .top-left-controls { display: flex; align-items: center; gap: 6px; position: relative; }
@@ -62,14 +63,14 @@
     </style>
 </head>
 <body>
-<audio id="bgmAudio" src="bgm.mp3?v=4.8" preload="auto" loop></audio>
-<audio id="rewardAudio" src="reward.mp3?v=4.8" preload="auto"></audio>
+<audio id="bgmAudio" src="bgm.mp3?v=4.9" preload="auto" loop></audio>
+<audio id="rewardAudio" src="reward.mp3?v=4.9" preload="auto"></audio>
 
 <div id="royalGateOverlay" class="royal-gate-overlay">
     <div class="gate-door gate-door-left"></div>
     <div class="gate-door gate-door-right"></div>
     <div class="gate-center-emblem">
-        <img src="logo.png.jpg?v=4.8" alt="ORXcoin" style="width:76px;height:76px;border-radius:50%;border:2px solid #f5b82e;margin-bottom:8px;">
+        <img src="logo.png.jpg?v=4.9" alt="ORXcoin" style="width:76px;height:76px;border-radius:50%;border:2px solid #f5b82e;margin-bottom:8px;">
         <h2 style="margin:0 0 4px 0;color:#ffd970;font-size:18px;" dir="ltr">ORXcoin ($ORX)</h2>
         <p style="margin:0;color:#cbd5e1;font-size:12.5px;" data-i18n="gate_subtitle">Royal Protocol on TON</p>
     </div>
@@ -96,7 +97,7 @@
             </div>
         </div>
         <div class="miner-chip" onclick="window.switchTab('profileTab')">
-            <img id="topUserAvatar" src="logo.png.jpg?v=4.8" alt="Miner" onerror="this.src='logo.png.jpg?v=4.8'">
+            <img id="topUserAvatar" src="logo.png.jpg?v=4.9" alt="Miner" onerror="this.src='logo.png.jpg?v=4.9'">
             <span id="topUserName">Miner</span>
         </div>
     </div>
@@ -105,7 +106,6 @@
         <span>⚠️</span>
         <span data-i18n="security_notice_msg">Security Notice: Multiple accounts detected on this device/network. Referral rewards are restricted.</span>
     </div>
-
     <section id="homeTab" class="tab-section active">
         <div style="position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
             <span style="font-size:12px;color:#ffd970;font-weight:700;"><span class="ltr-num">LV <span id="userTierLevelDisplay">1</span></span> • <span data-i18n="current_tier_lbl">Your Current Tier</span></span>
@@ -117,7 +117,7 @@
             <div style="margin-top:2px;"><span id="hourlyRateDisplay" class="ltr-num" dir="ltr" style="display:inline-block;background:rgba(10,14,24,0.84);border:1px solid rgba(245,184,46,0.55);border-radius:999px;padding:2px 12px;font-size:11.5px;font-weight:700;color:#ffd970;">0.0100 $ORX/h</span></div>
         </div>
         <div id="miningStageWrapper" class="mining-stage-wrapper mining-off">
-            <img src="mining-stage.png?v=4.8" alt="ORX Mining Stage" class="mining-stage-bg">
+            <img src="mining-stage.png?v=4.9" alt="ORX Mining Stage" class="mining-stage-bg">
             <div class="metaverse-globe-layer"></div>
             <div class="energy-veins-layer"></div>
             <div class="pillar-golden-aura"></div>
@@ -140,10 +140,11 @@
             <button class="outline-gold-btn" type="button" onclick="window.triggerVisionAd()" data-i18n="watch_earn">WATCH &amp; EARN</button>
         </div>
     </section>
+
     <section id="earnTab" class="tab-section">
         <div class="glass-card">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-                <img src="logo.png.jpg?v=4.8" alt="ORX" style="width:40px;height:40px;border-radius:50%;border:1px solid #f5b82e;">
+                <img src="logo.png.jpg?v=4.9" alt="ORX" style="width:40px;height:40px;border-radius:50%;border:1px solid #f5b82e;">
                 <div>
                     <div class="section-heading" style="margin:0;font-size:14px;" data-i18n="daily_checkin_title">Daily Royal Check-In</div>
                     <div class="section-sub" style="margin:2px 0 0 0;" data-i18n="daily_checkin_sub">Claim consecutive daily <span dir="ltr">$ORX</span> rewards</div>
@@ -165,6 +166,7 @@
             <div id="communityTasksList"></div>
         </div>
     </section>
+
     <section id="friendsTab" class="tab-section">
         <div class="glass-card">
             <h3 class="section-heading" data-i18n="ambassador_title">Royal Ambassador Program</h3>
@@ -254,9 +256,10 @@
             <div id="withdrawHistoryList" style="margin-top:12px;"></div>
         </div>
     </section>
+
     <section id="profileTab" class="tab-section">
         <div class="glass-card royal-profile-card" style="text-align:center;">
-            <img id="profileAvatarImg" src="logo.png.jpg?v=4.8" alt="Avatar" onerror="this.src='logo.png.jpg?v=4.8'" style="width:74px;height:74px;border-radius:50%;border:2px solid #f5b82e;object-fit:cover;margin-bottom:6px;">
+            <img id="profileAvatarImg" src="logo.png.jpg?v=4.9" alt="Avatar" onerror="this.src='logo.png.jpg?v=4.9'" style="width:74px;height:74px;border-radius:50%;border:2px solid #f5b82e;object-fit:cover;margin-bottom:6px;">
             <div>
                 <label for="profileAvatarFileInput" class="avatar-upload-label">
                     <span>📷</span>
@@ -284,14 +287,14 @@
         </div>
     </section>
 </div>
-
 <nav class="bottom-nav">
-    <button class="nav-item active" type="button" data-tab="homeTab" onclick="window.switchTab('homeTab')"><span class="nav-ico">🏠</span><span data-i18n="nav_home">Home</span></button>
-    <button class="nav-item" type="button" data-tab="earnTab" onclick="window.switchTab('earnTab')"><span class="nav-ico">⭐</span><span data-i18n="nav_earn">Earn</span></button>
-    <button class="nav-item" type="button" data-tab="friendsTab" onclick="window.switchTab('friendsTab')"><span class="nav-ico">👥</span><span data-i18n="nav_friends">Friends</span></button>
-    <button class="nav-item" type="button" data-tab="economyTab" onclick="window.switchTab('economyTab')"><span class="nav-ico">📊</span><span data-i18n="nav_economy">Economy</span></button>
-    <button class="nav-item" type="button" data-tab="walletTab" onclick="window.switchTab('walletTab')"><span class="nav-ico">💳</span><span data-i18n="nav_wallet">Wallet</span></button>
-    <button class="nav-item" type="button" data-tab="profileTab" onclick="window.switchTab('profileTab')"><span class="nav-ico">👤</span><span data-i18n="nav_profile">Profile</span></button>
+    <button class="nav-item active" type="button" data-tab="homeTab" onclick="window.switchTab('homeTab')"><span class="nav-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3L21 10.5V20C21 20.55 20.55 21 20 21H15V14H9V21H4C3.45 21 3 20.55 3 20V10.5Z" fill="url(#orxGoldGrad)" stroke="#38bdf8" stroke-width="1.4"/></svg></span><span data-i18n="nav_home">Home</span></button>
+    <button class="nav-item" type="button" data-tab="earnTab" onclick="window.switchTab('earnTab')"><span class="nav-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="7" rx="7" ry="3" fill="#ffe07d" stroke="#f5b82e" stroke-width="1.3"/><path d="M5 7V12C5 13.66 8.13 15 12 15C15.87 15 19 13.66 19 12V7" fill="#f5b82e" stroke="#38bdf8" stroke-width="1.3"/><path d="M5 12V17C5 18.66 8.13 20 12 20C15.87 20 19 18.66 19 17V12" fill="#d4941a" stroke="#38bdf8" stroke-width="1.3"/></svg></span><span data-i18n="nav_earn">Earn</span></button>
+    <button class="nav-item" type="button" data-tab="friendsTab" onclick="window.switchTab('friendsTab')"><span class="nav-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" fill="#38bdf8" stroke="#ffe07d" stroke-width="1.2"/><circle cx="16" cy="9" r="2.8" fill="#0284c7" stroke="#f5b82e" stroke-width="1.2"/><path d="M3 19C3 15.69 5.69 13 9 13C12.31 13 15 15.69 15 19" fill="#38bdf8" stroke="#ffe07d" stroke-width="1.2"/><path d="M14 19C14 16.5 15.8 14.5 18.2 14.5C20.2 14.5 21.5 16.2 21.5 19" fill="#0284c7" stroke="#f5b82e" stroke-width="1.2"/></svg></span><span data-i18n="nav_friends">Friends</span></button>
+    <button class="nav-item" type="button" data-tab="economyTab" onclick="window.switchTab('economyTab')"><span class="nav-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="13" width="3.5" height="7" rx="1" fill="#38bdf8"/><rect x="10.2" y="9" width="3.5" height="11" rx="1" fill="#38bdf8"/><rect x="16.5" y="5" width="3.5" height="15" rx="1" fill="#f5b82e"/><path d="M4 11L10 6.5L14.5 8.5L20 3.5" stroke="#ffe07d" stroke-width="1.8" stroke-linecap="round"/></svg></span><span data-i18n="nav_economy">Economy</span></button>
+    <button class="nav-item" type="button" data-tab="walletTab" onclick="window.switchTab('walletTab')"><span class="nav-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="3" fill="#0f172a" stroke="#f5b82e" stroke-width="1.5"/><path d="M15 11H21V14H15C14.17 14 13.5 13.33 13.5 12.5C13.5 11.67 14.17 11 15 11Z" fill="#f5b82e"/><circle cx="15.5" cy="12.5" r="1" fill="#38bdf8"/></svg></span><span data-i18n="nav_wallet">Wallet</span></button>
+    <button class="nav-item" type="button" data-tab="profileTab" onclick="window.switchTab('profileTab')"><span class="nav-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" fill="#f5b82e" stroke="#38bdf8" stroke-width="1.3"/><path d="M4.5 20C4.5 15.86 7.86 13 12 13C16.14 13 19.5 15.86 19.5 20" fill="#d4941a" stroke="#38bdf8" stroke-width="1.3"/></svg></span><span data-i18n="nav_profile">Profile</span></button>
+    <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="orxGoldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe07d"/><stop offset="100%" stop-color="#d4941a"/></linearGradient></defs></svg>
 </nav>
 
 <div id="leaderboardModal" class="royal-popup-overlay" onclick="if(event.target===this)window.closeLeaderboardModal()">
@@ -312,24 +315,24 @@
         <div id="orxDocBody" class="orx-doc-body"></div>
     </div>
 </div>
-<script src="i18n-langs-1.js?v=4.8"></script>
-<script src="i18n-langs-2.js?v=4.8"></script>
-<script src="i18n-langs-3.js?v=4.8"></script>
-<script src="protocol-docs.js?v=4.8"></script>
-<script src="protocol-docs-2.js?v=4.8"></script>
-<script src="protocol-docs-3.js?v=4.8"></script>
-<script src="protocol-docs-i18n.js?v=4.8"></script>
-<script src="mining-tasks.js?v=4.8"></script>
-<script src="mining-ads.js?v=4.8"></script>
-<script src="mining-ads-2.js?v=4.8"></script>
-<script src="security-gate.js?v=4.8"></script>
-<script src="security-gate-2.js?v=4.8"></script>
-<script src="wallet-profile.js?v=4.8"></script>
-<script src="wallet-profile-2.js?v=4.8"></script>
-<script src="wallet-profile-3.js?v=4.8"></script>
-<script src="wallet-withdraw.js?v=4.8"></script>
-<script src="mining-core.js?v=4.8"></script>
-<script src="mining-core-2.js?v=4.8"></script>
+<script src="i18n-langs-1.js?v=4.9"></script>
+<script src="i18n-langs-2.js?v=4.9"></script>
+<script src="i18n-langs-3.js?v=4.9"></script>
+<script src="protocol-docs.js?v=4.9"></script>
+<script src="protocol-docs-2.js?v=4.9"></script>
+<script src="protocol-docs-3.js?v=4.9"></script>
+<script src="protocol-docs-i18n.js?v=4.9"></script>
+<script src="mining-tasks.js?v=4.9"></script>
+<script src="mining-ads.js?v=4.9"></script>
+<script src="mining-ads-2.js?v=4.9"></script>
+<script src="security-gate.js?v=4.9"></script>
+<script src="security-gate-2.js?v=4.9"></script>
+<script src="wallet-profile.js?v=4.9"></script>
+<script src="wallet-profile-2.js?v=4.9"></script>
+<script src="wallet-profile-3.js?v=4.9"></script>
+<script src="wallet-withdraw.js?v=4.9"></script>
+<script src="mining-core.js?v=4.9"></script>
+<script src="mining-core-2.js?v=4.9"></script>
 <script>
     window.ORX_ECO_STATEMENTS = {
         en: '<span dir="ltr">ORXcoin</span> - A digital project with global ambition',
