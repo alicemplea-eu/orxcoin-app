@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="style-royal-ext-4.css?v=4.8">
     <link rel="stylesheet" href="style-royal-nav.css?v=5.2">
     <link rel="stylesheet" href="style-royal-metaverse.css?v=5.2">
+    <link rel="stylesheet" href="style-royal-economy-notify.css?v=5.3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -91,6 +92,7 @@
             <button id="langMenuBtn" class="icon-pill-btn" type="button" onclick="window.toggleLangMenu(event)"><span id="currentLangCode" dir="ltr">EN</span> ▾</button>
             <button id="audioToggleBtn" class="icon-pill-btn" type="button" title="Audio">🔊</button>
             <button class="icon-pill-btn" type="button" onclick="window.openLeaderboardModal()">🏆</button>
+            <button id="notificationBellBtn" class="icon-pill-btn notif-bell-btn" type="button" onclick="window.openNotificationSettingsModal()" title="Notifications">🔔<span id="notifBellDot" class="notif-bell-dot"></span></button>
             <div id="langDropdownMenu" class="lang-dropdown">
                 <button class="lang-opt" type="button" onclick="window.selectLangOption('en')">🇺🇸 English (EN)</button>
                 <button class="lang-opt" type="button" onclick="window.selectLangOption('ar')">🇸🇦 العربية (AR)</button>
@@ -222,32 +224,197 @@
         </div>
     </section>
     <section id="economyTab" class="tab-section">
-        <div class="economy-donut-card">
-            <h3 class="section-heading" data-i18n="economy_page_title">Economy &amp; Future Vision</h3>
-            <p class="section-sub" data-i18n="economy_chart_title">Sovereign Token Allocation Framework</p>
-            <div class="economy-donut-layout">
-                <svg width="180" height="180" viewBox="0 0 42 42">
-                    <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#1e293b" stroke-width="5"></circle>
-                    <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#f5b82e" stroke-width="5" stroke-dasharray="70 30" stroke-dashoffset="25"></circle>
-                    <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#38bdf8" stroke-width="5" stroke-dasharray="15 85" stroke-dashoffset="55"></circle>
-                    <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#10b981" stroke-width="5" stroke-dasharray="10 90" stroke-dashoffset="40"></circle>
-                    <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#a855f7" stroke-width="5" stroke-dasharray="5 95" stroke-dashoffset="30"></circle>
-                    <text x="21" y="22.5" text-anchor="middle" direction="ltr" unicode-bidi="isolate" fill="#ffd970" font-size="4.6" font-weight="800">$ORX</text>
+        <div class="economy-cyber-backdrop" aria-hidden="true">
+            <svg class="economy-cyber-globe-svg" viewBox="0 0 420 240" fill="none">
+                <defs>
+                    <radialGradient id="ecoGlobeHalo" cx="50%" cy="56%" r="48%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+                        <stop offset="55%" stop-color="#0284c7" stop-opacity="0.14"/>
+                        <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="ecoArcGold" x1="0%" y1="50%" x2="100%" y2="50%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+                        <stop offset="22%" stop-color="#38bdf8" stop-opacity="0.85"/>
+                        <stop offset="50%" stop-color="#fde047" stop-opacity="0.95"/>
+                        <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.85"/>
+                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="210" cy="128" r="108" fill="url(#ecoGlobeHalo)"/>
+                <circle cx="210" cy="128" r="96" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="2 3"/>
+                <ellipse cx="210" cy="128" rx="96" ry="34" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="0.9"/>
+                <ellipse cx="210" cy="128" rx="96" ry="64" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="0.8"/>
+                <ellipse cx="210" cy="128" rx="56" ry="96" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="0.8"/>
+                <ellipse cx="210" cy="128" rx="26" ry="96" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="0.8"/>
+                <path d="M10,165 C105,105 315,105 410,165" stroke="url(#ecoArcGold)" stroke-width="1.6"/>
+                <path d="M22,102 C120,152 300,152 398,102" stroke="url(#ecoArcGold)" stroke-width="1.1" stroke-opacity="0.72"/>
+                <circle cx="88" cy="132" r="3" fill="#7dd3fc"/>
+                <circle cx="332" cy="132" r="3" fill="#fde047"/>
+                <circle cx="210" cy="34" r="2.2" fill="#7dd3fc"/>
+            </svg>
+        </div>
+
+        <div class="economy-donut-card economy-royal-hero">
+            <div class="economy-hero-head">
+                <h3 class="section-heading" data-i18n="economy_page_title">Economy &amp; Future Vision</h3>
+                <p class="section-sub" data-i18n="economy_chart_title">Sovereign Token Allocation Framework</p>
+            </div>
+
+            <div class="economy-ring-wrap">
+                <svg class="economy-ring-svg" viewBox="0 0 120 120">
+                    <defs>
+                        <linearGradient id="ecoSegGold" x1="15%" y1="0%" x2="85%" y2="100%">
+                            <stop offset="0%" stop-color="#fff099"/>
+                            <stop offset="45%" stop-color="#f5b82e"/>
+                            <stop offset="100%" stop-color="#b4690e"/>
+                        </linearGradient>
+                        <linearGradient id="ecoSegCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#7dd3fc"/>
+                            <stop offset="55%" stop-color="#0ea5e9"/>
+                            <stop offset="100%" stop-color="#0369a1"/>
+                        </linearGradient>
+                        <linearGradient id="ecoSegEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#0284c7"/>
+                        </linearGradient>
+                        <linearGradient id="ecoSegViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#60a5fa"/>
+                            <stop offset="100%" stop-color="#1d4ed8"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(15, 23, 42, 0.9)" stroke-width="15"/>
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="url(#ecoSegGold)" stroke-width="14.5" stroke-dasharray="202.3 289.03" stroke-dashoffset="72.26" stroke-linecap="butt"/>
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="url(#ecoSegCyan)" stroke-width="14.5" stroke-dasharray="43.35 289.03" stroke-dashoffset="-130.04" stroke-linecap="butt"/>
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="url(#ecoSegEmerald)" stroke-width="14.5" stroke-dasharray="28.90 289.03" stroke-dashoffset="-173.39" stroke-linecap="butt"/>
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="url(#ecoSegViolet)" stroke-width="14.5" stroke-dasharray="14.45 289.03" stroke-dashoffset="-202.29" stroke-linecap="butt"/>
+                    <circle cx="60" cy="60" r="53.5" fill="none" stroke="rgba(255, 240, 179, 0.45)" stroke-width="0.9"/>
+                    <circle cx="60" cy="60" r="38.5" fill="none" stroke="rgba(56, 189, 248, 0.45)" stroke-width="0.9"/>
                 </svg>
-                <div class="economy-legend-list">
-                    <div class="eco-legend-item"><span class="eco-dot" style="background:#f5b82e;"></span><span data-i18n="eco_mining_pct">Community Mining (70%)</span></div>
-                    <div class="eco-legend-item"><span class="eco-dot" style="background:#38bdf8;"></span><span data-i18n="eco_liq_pct">Liquidity &amp; Markets (15%)</span></div>
-                    <div class="eco-legend-item"><span class="eco-dot" style="background:#10b981;"></span><span data-i18n="eco_dev_pct">Development &amp; Security (10%)</span></div>
-                    <div class="eco-legend-item"><span class="eco-dot" style="background:#a855f7;"></span><span data-i18n="eco_mkt_pct">Marketing &amp; Partners (5%)</span></div>
+                <div class="economy-ring-center">
+                    <span class="economy-ring-symbol ltr-num" dir="ltr">$ORX</span>
                 </div>
             </div>
-            <p id="economyInstitutionalStatement" class="section-sub" style="margin-top:12px;color:#cbd5e1;"><span dir="ltr">ORXcoin</span> - مشروع رقمي بطموح عالمي</p>
+
+            <div class="economy-legend-list">
+                <div class="eco-legend-item">
+                    <span class="eco-pill-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="9.5" cy="8.5" r="3.2" fill="#f5b82e"/>
+                            <path d="M4,18.5 C4,15 6.5,13 9.5,13 C12.5,13 15,15 15,18.5 Z" fill="#f5b82e"/>
+                            <circle cx="16.2" cy="9.5" r="2.5" fill="#fde047"/>
+                            <path d="M13.5,18.5 C13.8,15.8 15.2,14.2 17,14.2 C19,14.2 20.5,15.6 20.8,18.5 Z" fill="#d97706"/>
+                        </svg>
+                    </span>
+                    <span data-i18n="eco_mining_pct">Community Mining (70%)</span>
+                </div>
+                <div class="eco-legend-item">
+                    <span class="eco-pill-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2.5C12 2.5 6 10.2 6 14.5C6 17.8 8.7 20.5 12 20.5C15.3 20.5 18 17.8 18 14.5C18 10.2 12 2.5 12 2.5Z" fill="#38bdf8"/>
+                            <path d="M9.5 14.2C9.5 16 10.6 17.4 12 17.8" stroke="#e0f2fe" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span data-i18n="eco_liq_pct">Liquidity &amp; Markets (15%)</span>
+                </div>
+                <div class="eco-legend-item">
+                    <span class="eco-pill-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3L4.5 6.2V11.8C4.5 16.5 7.7 20.5 12 21.8C16.3 20.5 19.5 16.5 19.5 11.8V6.2L12 3Z" fill="#10b981"/>
+                            <path d="M9 12.2L11 14.2L15.5 9.6" stroke="#ecfdf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span data-i18n="eco_dev_pct">Development &amp; Security (10%)</span>
+                </div>
+                <div class="eco-legend-item">
+                    <span class="eco-pill-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 12.5L8.2 8.2L11.8 10.8L15.6 8.2L20 12.5L16.5 16.5L12 14.5L7.5 16.5L4 12.5Z" fill="#a855f7" stroke="#e9d5ff" stroke-width="1.1" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span data-i18n="eco_mkt_pct">Marketing &amp; Partners (5%)</span>
+                </div>
+            </div>
+
+            <div class="economy-statement-banner">
+                <span class="eco-statement-info-badge" aria-hidden="true">i</span>
+                <p id="economyInstitutionalStatement" class="eco-statement-copy"><span dir="ltr">ORXcoin</span> - مشروع رقمي بطموح عالمي</p>
+                <svg class="eco-statement-chart-art" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="ecoStmtBarGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#60a5fa"/>
+                            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.35"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="6" y="34" width="7" height="14" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
+                    <rect x="17" y="29" width="7" height="19" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
+                    <rect x="28" y="23" width="7" height="25" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
+                    <rect x="39" y="17" width="7" height="31" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
+                    <rect x="50" y="11" width="7" height="37" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
+                    <path d="M8 29C22 25 36 17 51 6" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M46 6H52.5V12.5" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
         </div>
+
         <div class="vision-cards-grid">
-            <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('mining_architecture')"><h4 data-i18n="vis_1_title">1. ORX Mining (Current Foundation)</h4><p data-i18n="vis_1_desc">Active server-secured mining and reward system.</p></div>
-            <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('tokenomics')"><h4 data-i18n="vis_2_title">2. ORX Token (Future Milestone)</h4><p data-i18n="vis_2_desc">Real verifiable Jetton token on the TON blockchain.</p></div>
-            <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('transparency_proofs')"><h4 data-i18n="vis_3_title">3. ORX Transparency (Future Milestone)</h4><p data-i18n="vis_3_desc">Public dashboard for supply, wallets, and on-chain proofs.</p></div>
-            <div class="vision-milestone-card" onclick="window.openEconomyMilestoneCard('governance')"><h4 data-i18n="vis_4_title">4. ORX Community (Future Milestone)</h4><p data-i18n="vis_4_desc">Decentralized governance, proposals, voting, and alliances.</p></div>
+            <div class="vision-milestone-card eco-milestone-pill" onclick="window.openEconomyMilestoneCard('mining_architecture')">
+                <span class="eco-milestone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none">
+                        <path d="M9 10C15 7 22 9 27 14" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M22 11L11 26" stroke="#f5b82e" stroke-width="2.8" stroke-linecap="round"/>
+                        <polygon points="18,28 24,22 29,26 27,30 19,30" fill="#64748b"/>
+                    </svg>
+                </span>
+                <div class="eco-milestone-body">
+                    <h4 data-i18n="vis_1_title">1. ORX Mining (Current Foundation)</h4>
+                    <p data-i18n="vis_1_desc">Active server-secured mining and reward system.</p>
+                </div>
+                <span class="eco-milestone-chevron" aria-hidden="true">›</span>
+            </div>
+
+            <div class="vision-milestone-card eco-milestone-pill" onclick="window.openEconomyMilestoneCard('tokenomics')">
+                <span class="eco-milestone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none">
+                        <path d="M7 10.5H29L18 28.5L7 10.5Z" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round"/>
+                        <path d="M18 10.5V28.5" stroke="#7dd3fc" stroke-width="1.8"/>
+                    </svg>
+                </span>
+                <div class="eco-milestone-body">
+                    <h4 data-i18n="vis_2_title">2. ORX Token (Future Milestone)</h4>
+                    <p data-i18n="vis_2_desc">Real verifiable Jetton token on the TON blockchain.</p>
+                </div>
+                <span class="eco-milestone-chevron" aria-hidden="true">›</span>
+            </div>
+
+            <div class="vision-milestone-card eco-milestone-pill" onclick="window.openEconomyMilestoneCard('transparency_proofs')">
+                <span class="eco-milestone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none">
+                        <path d="M18 5.5L8 9.8V17.4C8 23.6 12.2 28.8 18 30.6C23.8 28.8 28 23.6 28 17.4V9.8L18 5.5Z" fill="rgba(14,165,233,0.22)" stroke="#38bdf8" stroke-width="2.2"/>
+                        <path d="M13.5 18L16.5 21L23 14.5" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <div class="eco-milestone-body">
+                    <h4 data-i18n="vis_3_title">3. ORX Transparency (Future Milestone)</h4>
+                    <p data-i18n="vis_3_desc">Public dashboard for supply, wallets, and on-chain proofs.</p>
+                </div>
+                <span class="eco-milestone-chevron" aria-hidden="true">›</span>
+            </div>
+
+            <div class="vision-milestone-card eco-milestone-pill" onclick="window.openEconomyMilestoneCard('governance')">
+                <span class="eco-milestone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none">
+                        <circle cx="14" cy="13" r="4.2" fill="#38bdf8"/>
+                        <path d="M6.5 26C6.5 21.5 9.8 19 14 19C18.2 19 21.5 21.5 21.5 26Z" fill="#0ea5e9"/>
+                        <circle cx="24" cy="14" r="3.4" fill="#fde047"/>
+                        <path d="M20 26C20.3 22.5 22.2 20.5 25 20.5C27.8 20.5 29.7 22.5 30 26Z" fill="#f5b82e"/>
+                    </svg>
+                </span>
+                <div class="eco-milestone-body">
+                    <h4 data-i18n="vis_4_title">4. ORX Community (Future Milestone)</h4>
+                    <p data-i18n="vis_4_desc">Decentralized governance, proposals, voting, and alliances.</p>
+                </div>
+                <span class="eco-milestone-chevron" aria-hidden="true">›</span>
+            </div>
         </div>
     </section>
 
@@ -302,6 +469,23 @@
                 <input id="profileNicknameInput" class="profile-nick-input" type="text" maxlength="24" placeholder="Enter nickname..." data-i18n-placeholder="nickname_placeholder">
                 <button id="saveNicknameBtn" class="gold-action-btn" type="button" onclick="window.saveRoyalNickname()" data-i18n="save_btn">Save</button>
             </div>
+        </div>
+        <div id="profileNotificationCard" class="glass-card notify-settings-card">
+            <h3 class="section-heading">🔔 <span data-i18n="notify_settings_title">Smart Notifications</span></h3>
+            <div class="notify-channel-row">
+                <div class="notify-channel-info">
+                    <div class="notify-channel-title" data-i18n="notify_push_title">Phone Push Notifications</div>
+                    <span id="profilePushStatusBadge" class="notify-pill is-off" data-i18n="notify_status_off">Disabled</span>
+                </div>
+                <button id="profileTogglePushBtn" class="gold-action-btn notify-toggle-btn" type="button" onclick="window.togglePushNotificationPref()" data-i18n="notify_turn_on">Enable</button>
+            </div>
+            <div class="notify-channel-row">
+                <div class="notify-channel-info">
+                    <div class="notify-channel-title" data-i18n="notify_tg_title">Telegram Bot Messages</div>
+                </div>
+                <button id="profileToggleTgBtn" class="gold-action-btn notify-toggle-btn" type="button" onclick="window.toggleTelegramNotificationPref()">✓ Active</button>
+            </div>
+            <p class="notify-hint-note" data-i18n="notify_channels_hint">Receive instant alerts for 8h mining completion, referrals, and withdrawals.</p>
         </div>
         <div class="glass-card">
             <h3 class="section-heading" data-i18n="docs_section_title">ORX Protocol Documentation</h3>
@@ -645,6 +829,28 @@
         <div id="leaderboardComingSoonText" class="coming-soon-slot" data-i18n="coming_soon_dots">Coming soon...</div>
     </div>
 </div>
+<div id="notificationSettingsModal" class="royal-popup-overlay" onclick="if(event.target===this)window.closeNotificationSettingsModal()">
+    <div class="royal-popup-box notify-settings-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h3 style="margin:0;color:#ffd970;font-size:15px;">🔔 <span data-i18n="notify_settings_title">Smart Notifications</span></h3>
+            <button class="icon-pill-btn" type="button" onclick="window.closeNotificationSettingsModal()">✕</button>
+        </div>
+        <div class="notify-channel-row">
+            <div class="notify-channel-info">
+                <div class="notify-channel-title" data-i18n="notify_push_title">Phone Push Notifications</div>
+                <span id="pushDeviceStatusBadge" class="notify-pill is-off" data-i18n="notify_status_off">Disabled</span>
+            </div>
+            <button id="togglePushNotifyBtn" class="gold-action-btn notify-toggle-btn" type="button" onclick="window.togglePushNotificationPref()" data-i18n="notify_turn_on">Enable</button>
+        </div>
+        <div class="notify-channel-row">
+            <div class="notify-channel-info">
+                <div class="notify-channel-title" data-i18n="notify_tg_title">Telegram Bot Messages</div>
+            </div>
+            <button id="toggleTgNotifyBtn" class="gold-action-btn notify-toggle-btn" type="button" onclick="window.toggleTelegramNotificationPref()">✓ Active</button>
+        </div>
+        <p id="notifyPermissionHint" class="notify-hint-note" data-i18n="notify_channels_hint">Receive instant alerts for 8h mining completion, referrals, and withdrawals.</p>
+    </div>
+</div>
 <div id="orxDocModal" class="orx-doc-modal">
     <div class="orx-doc-dialog">
         <div class="orx-doc-header">
@@ -671,8 +877,9 @@
 <script src="wallet-profile-3.js?v=4.8"></script>
 <script src="wallet-withdraw.js?v=4.8"></script>
 <script src="mining-core.js?v=4.8"></script>
-<script src="mining-core-2.js?v=4.8"></script>
+<script src="mining-core-2.js?v=5.3"></script>
 <script src="royal-metaverse-fx.js?v=5.2"></script>
+<script src="notifications-client.js?v=5.3"></script>
 <script>
     window.ORX_ECO_STATEMENTS = {
         en: '<span dir="ltr">ORXcoin</span> - A digital project with global ambition',
@@ -715,6 +922,7 @@
         if (tabId === 'profileTab') {
             if (typeof window.syncProfileInputsFromUser === 'function') window.syncProfileInputsFromUser();
             if (typeof window.renderFullDocsDirectory === 'function') window.renderFullDocsDirectory();
+            if (typeof window.renderNotificationSettingsUI === 'function') window.renderNotificationSettingsUI();
         }
     };
     window.toggleLangMenu = function (ev) {

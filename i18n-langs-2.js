@@ -49,7 +49,23 @@ window.ORX_I18N.tr = {
     task_status_cooldown: 'Beklemede',
     task_status_completed: 'Tamamlandı',
     remaining_views_lbl: 'Kalan',
-    watch_boost_btn: 'Hızlandır +1.5%'
+    watch_boost_btn: 'Hızlandır +1.5%',
+    notify_settings_title: 'Akıllı Bildirimler',
+    notify_push_title: 'Telefon Anlık Bildirimleri',
+    notify_tg_title: 'Telegram Bot Mesajları',
+    notify_status_active: 'Aktif',
+    notify_status_off: 'Devre Dışı',
+    notify_status_blocked: 'Tarayıcıda Engelli',
+    notify_status_unsupported: 'Sadece Telegram',
+    notify_turn_on: 'Etkinleştir',
+    notify_turn_off: 'Devre Dışı Bırak',
+    notify_channels_hint: '8 saatlik madencilik tamamlanması, referanslar ve çekimler için anlık uyarılar alın.',
+    notify_denied_msg: 'Tarayıcı ayarlarında bildirimler engellendi. Lütfen site ayarlarından izin verin.',
+    notify_unsupported_msg: 'Bu WebView push bildirimlerini desteklemiyor; Telegram Bot mesajları aktif kalır.',
+    notify_setup_pending: 'Push servis anahtarları henüz sunucuda yapılandırılmadı.',
+    notify_enable_failed: 'Cihaz bildirimleri etkinleştirilemedi. Tekrar deneyin.',
+    withdraw_ref_lbl: 'Ref',
+    withdraw_reason_lbl: 'Neden'
 };
 
 window.ORX_I18N.fr = {
@@ -96,7 +112,23 @@ window.ORX_I18N.fr = {
     task_status_cooldown: 'Recharge',
     task_status_completed: 'Terminé',
     remaining_views_lbl: 'Restant',
-    watch_boost_btn: 'Boost +1.5%'
+    watch_boost_btn: 'Boost +1.5%',
+    notify_settings_title: 'Notifications Intelligentes',
+    notify_push_title: 'Notifications Push Téléphone',
+    notify_tg_title: 'Messages du Bot Telegram',
+    notify_status_active: 'Actif',
+    notify_status_off: 'Désactivé',
+    notify_status_blocked: 'Bloqué dans le navigateur',
+    notify_status_unsupported: 'Telegram Uniquement',
+    notify_turn_on: 'Activer',
+    notify_turn_off: 'Désactiver',
+    notify_channels_hint: 'Recevez des alertes instantanées pour la fin du minage (8h), les parrainages et les retraits.',
+    notify_denied_msg: 'Les notifications sont bloquées par le navigateur. Autorisez-les dans les paramètres du site.',
+    notify_unsupported_msg: 'Les notifications Push ne sont pas supportées ici ; le Bot Telegram reste actif.',
+    notify_setup_pending: 'Les clés du service Push ne sont pas encore configurées sur le serveur.',
+    notify_enable_failed: 'Impossible d’activer les notifications sur cet appareil. Veuillez réessayer.',
+    withdraw_ref_lbl: 'Réf',
+    withdraw_reason_lbl: 'Raison'
 };
 window.ORX_I18N.es = {
     nav_home: 'Inicio', nav_earn: 'Tareas', nav_friends: 'Amigos', nav_economy: 'Economía', nav_wallet: 'Billetera', nav_profile: 'Perfil',
@@ -142,7 +174,23 @@ window.ORX_I18N.es = {
     task_status_cooldown: 'En espera',
     task_status_completed: 'Completado',
     remaining_views_lbl: 'Restantes',
-    watch_boost_btn: 'Acelerar +1.5%'
+    watch_boost_btn: 'Acelerar +1.5%',
+    notify_settings_title: 'Notificaciones Inteligentes',
+    notify_push_title: 'Notificaciones Push del Teléfono',
+    notify_tg_title: 'Mensajes del Bot de Telegram',
+    notify_status_active: 'Activo',
+    notify_status_off: 'Desactivado',
+    notify_status_blocked: 'Bloqueado en el navegador',
+    notify_status_unsupported: 'Solo Telegram',
+    notify_turn_on: 'Activar',
+    notify_turn_off: 'Desactivar',
+    notify_channels_hint: 'Recibe alertas instantáneas de ciclos de 8h, referidos y retiros.',
+    notify_denied_msg: 'Las notificaciones están bloqueadas en el navegador. Permítelas en la configuración del sitio.',
+    notify_unsupported_msg: 'Las notificaciones Push no están disponibles en este WebView; Telegram Bot sigue activo.',
+    notify_setup_pending: 'Las claves del servicio Push aún no están configuradas en el servidor.',
+    notify_enable_failed: 'No se pudieron activar las notificaciones del dispositivo. Inténtalo de nuevo.',
+    withdraw_ref_lbl: 'Ref',
+    withdraw_reason_lbl: 'Motivo'
 };
 
 window.ORX_I18N.de = {
@@ -189,5 +237,21 @@ window.ORX_I18N.de = {
     task_status_cooldown: 'Abklingzeit',
     task_status_completed: 'Abgeschlossen',
     remaining_views_lbl: 'Verbleibend',
-    watch_boost_btn: 'Boost +1.5%'
+    watch_boost_btn: 'Boost +1.5%',
+    notify_settings_title: 'Smarte Benachrichtigungen',
+    notify_push_title: 'Handy-Push-Benachrichtigungen',
+    notify_tg_title: 'Telegram-Bot-Nachrichten',
+    notify_status_active: 'Aktiv',
+    notify_status_off: 'Deaktiviert',
+    notify_status_blocked: 'Im Browser blockiert',
+    notify_status_unsupported: 'Nur Telegram',
+    notify_turn_on: 'Aktivieren',
+    notify_turn_off: 'Deaktivieren',
+    notify_channels_hint: 'Erhalte sofortige Hinweise zu 8h-Mining, Empfehlungen und Auszahlungen.',
+    notify_denied_msg: 'Benachrichtigungen sind im Browser blockiert. Bitte in den Website-Einstellungen erlauben.',
+    notify_unsupported_msg: 'Push-Benachrichtigungen werden in diesem WebView nicht unterstützt; Telegram-Bot bleibt aktiv.',
+    notify_setup_pending: 'Push-Schlüssel sind auf dem Server noch nicht konfiguriert.',
+    notify_enable_failed: 'Gerätebenachrichtigungen konnten nicht aktiviert werden. Bitte erneut versuchen.',
+    withdraw_ref_lbl: 'Ref',
+    withdraw_reason_lbl: 'Grund'
 };

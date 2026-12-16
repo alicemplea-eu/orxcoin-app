@@ -36,6 +36,7 @@ window.setLanguage = async function (langCode, persistToServer) {
     if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
     if (typeof window.renderWalletStatusUI === 'function') window.renderWalletStatusUI();
     if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
+    if (typeof window.renderNotificationSettingsUI === 'function') window.renderNotificationSettingsUI();
     if (typeof window.updateUI === 'function') window.updateUI();
 
     if (persistToServer !== false && window.sbClient && window.currentUser && window.currentUser.tg_id) {
@@ -107,7 +108,23 @@ window.ORX_I18N.en = {
     task_status_cooldown: 'Cooldown',
     task_status_completed: 'Completed',
     remaining_views_lbl: 'Remaining',
-    watch_boost_btn: 'Boost +1.5%'
+    watch_boost_btn: 'Boost +1.5%',
+    notify_settings_title: 'Smart Notifications',
+    notify_push_title: 'Phone Push Notifications',
+    notify_tg_title: 'Telegram Bot Messages',
+    notify_status_active: 'Active',
+    notify_status_off: 'Disabled',
+    notify_status_blocked: 'Blocked in Browser',
+    notify_status_unsupported: 'Telegram Only',
+    notify_turn_on: 'Enable',
+    notify_turn_off: 'Disable',
+    notify_channels_hint: 'Receive instant alerts for 8h mining completion, referrals, and withdrawals.',
+    notify_denied_msg: 'Notifications are blocked in browser settings. Please allow them from site settings.',
+    notify_unsupported_msg: 'Push notifications are unavailable inside this WebView; Telegram Bot notifications stay active.',
+    notify_setup_pending: 'Push service keys are not configured on server yet.',
+    notify_enable_failed: 'Could not activate device notifications. Please try again.',
+    withdraw_ref_lbl: 'Ref',
+    withdraw_reason_lbl: 'Reason'
 };
 window.ORX_I18N.ar = {
     nav_home: 'الرئيسية', nav_earn: 'المهام', nav_friends: 'الأصدقاء', nav_economy: 'الاقتصاد', nav_wallet: 'المحفظة', nav_profile: 'حسابي',
@@ -170,7 +187,23 @@ window.ORX_I18N.ar = {
     task_status_cooldown: 'فترة انتظار',
     task_status_completed: 'مكتملة',
     remaining_views_lbl: 'المتبقي',
-    watch_boost_btn: 'تسريع +1.5%'
+    watch_boost_btn: 'تسريع +1.5%',
+    notify_settings_title: 'الإشعارات الذكية',
+    notify_push_title: 'إشعارات الهاتف الفورية (Push)',
+    notify_tg_title: 'رسائل بوت تليجرام',
+    notify_status_active: 'مفعّل',
+    notify_status_off: 'متوقف',
+    notify_status_blocked: 'محظور من المتصفح',
+    notify_status_unsupported: 'تليجرام فقط',
+    notify_turn_on: 'تفعيل',
+    notify_turn_off: 'إيقاف',
+    notify_channels_hint: 'استقبل تنبيهات فورية لانتهاء دورة التعدين (8 ساعات)، الإحالات، وحالات السحب.',
+    notify_denied_msg: 'تم رفض إذن الإشعارات في المتصفح. يرجى تفعيله من إعدادات الموقع.',
+    notify_unsupported_msg: 'إشعارات المتصفح غير مدعومة في هذه النافذة؛ ستستمر رسائل بوت تليجرام بالعمل تلقائياً.',
+    notify_setup_pending: 'مفاتيح خدمة الإشعارات غير مهيأة على الخادم بعد.',
+    notify_enable_failed: 'تعذّر تفعيل إشعارات الجهاز. يرجى المحاولة مجدداً.',
+    withdraw_ref_lbl: 'المرجع',
+    withdraw_reason_lbl: 'السبب'
 };
 window.ORX_I18N.ru = {
     nav_home: 'Главная', nav_earn: 'Задания', nav_friends: 'Друзья', nav_economy: 'Экономика', nav_wallet: 'Кошелёк', nav_profile: 'Профиль',
@@ -211,7 +244,23 @@ window.ORX_I18N.ru = {
     task_status_cooldown: 'Ожидание',
     task_status_completed: 'Завершено',
     remaining_views_lbl: 'Осталось',
-    watch_boost_btn: 'Ускорить +1.5%'
+    watch_boost_btn: 'Ускорить +1.5%',
+    notify_settings_title: 'Умные уведомления',
+    notify_push_title: 'Push-уведомления на телефон',
+    notify_tg_title: 'Сообщения бота Telegram',
+    notify_status_active: 'Активно',
+    notify_status_off: 'Отключено',
+    notify_status_blocked: 'Заблокировано в браузере',
+    notify_status_unsupported: 'Только Telegram',
+    notify_turn_on: 'Включить',
+    notify_turn_off: 'Выключить',
+    notify_channels_hint: 'Мгновенные оповещения о 8ч майнинге, рефералах и выводах средств.',
+    notify_denied_msg: 'Уведомления заблокированы в настройках браузера. Разрешите их в настройках сайта.',
+    notify_unsupported_msg: 'Push-уведомления не поддерживаются в этом WebView; уведомления в Telegram продолжают работать.',
+    notify_setup_pending: 'Ключи Push-сервиса ещё не настроены на сервере.',
+    notify_enable_failed: 'Не удалось включить уведомления на устройстве. Попробуйте снова.',
+    withdraw_ref_lbl: 'ID',
+    withdraw_reason_lbl: 'Причина'
 };
 window.ORX_I18N.fa = {
     nav_home: 'خانه', nav_earn: 'وظایف', nav_friends: 'دوستان', nav_economy: 'اقتصاد', nav_wallet: 'کیف پول', nav_profile: 'پروفایل',
@@ -252,5 +301,21 @@ window.ORX_I18N.fa = {
     task_status_cooldown: 'زمان انتظار',
     task_status_completed: 'تکمیل‌شده',
     remaining_views_lbl: 'باقی‌مانده',
-    watch_boost_btn: 'افزایش +1.5%'
+    watch_boost_btn: 'افزایش +1.5%',
+    notify_settings_title: 'اعلان‌های هوشمند',
+    notify_push_title: 'اعلان‌های فوری گوشی (Push)',
+    notify_tg_title: 'پیام‌های ربات تلگرام',
+    notify_status_active: 'فعال',
+    notify_status_off: 'غیرفعال',
+    notify_status_blocked: 'مسدود در مرورگر',
+    notify_status_unsupported: 'فقط تلگرام',
+    notify_turn_on: 'فعال‌سازی',
+    notify_turn_off: 'غیرفعال‌سازی',
+    notify_channels_hint: 'دریافت هشدارهای فوری پایان دوره ۸ ساعته استخراج، زیرمجموعه‌ها و برداشت‌ها.',
+    notify_denied_msg: 'مجوز اعلان در مرورگر مسدود شده است. لطفاً از تنظیمات سایت آن را فعال کنید.',
+    notify_unsupported_msg: 'اعلان Push در این مرورگر پشتیبانی نمی‌شود؛ پیام‌های ربات تلگرام همچنان فعال هستند.',
+    notify_setup_pending: 'کلیدهای سرویس Push هنوز روی سرور تنظیم نشده‌اند.',
+    notify_enable_failed: 'فعال‌سازی اعلان دستگاه انجام نشد. دوباره تلاش کنید.',
+    withdraw_ref_lbl: 'مرجع',
+    withdraw_reason_lbl: 'دلیل'
 };

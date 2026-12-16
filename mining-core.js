@@ -119,6 +119,7 @@ window.bootOrxUserSession = async function () {
         if (typeof window.updateUI === 'function') window.updateUI();
         if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
         if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
+        if (typeof window.initRoyalNotifications === 'function') window.initRoyalNotifications();
     } catch (err) {
         console.error('bootOrxUserSession error:', err);
     }
@@ -224,9 +225,13 @@ window.handleMainMiningAction = async function () {
 };
 window.triggerServerMiningNotification = async function () {
     if (window.endNotificationTriggered) return;
+    if (!window.currentUser || !window.currentUser.tg_id) return;
+    const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
+    if (!miningEnd || miningEnd > Date.now() || window.currentUser.notified === true) return;
     window.endNotificationTriggered = true;
     try {
-        await fetch(window.ORX_HYPER_WORKER_URL, {
+        const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+        const res = await fetch(window.ORX_HYPER_WORKER_URL, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -234,11 +239,25 @@ window.triggerServerMiningNotification = async function () {
                 'Authorization': 'Bearer ' + window.SUPABASE_ANON_KEY
             },
             body: JSON.stringify({
+                action: 'notify_mining_completed',
                 source: 'client_mining_completed',
-                tg_id: window.currentUser ? window.currentUser.tg_id : null
+                tg_id: Number(window.currentUser.tg_id),
+                initData: initData
             })
         });
-    } catch (e) {}
+        if (!res.ok) {
+            window.endNotificationTriggered = false;
+            return;
+        }
+        const payload = await res.json().catch(function () { return null; });
+        if (payload && payload.ok && !payload.too_early) {
+            window.currentUser.notified = true;
+        } else {
+            window.endNotificationTriggered = false;
+        }
+    } catch (e) {
+        window.endNotificationTriggered = false;
+    }
 };
 
 window.formatCountdownMs = function (ms) {

@@ -30,10 +30,13 @@ window.syncOrxLivingStage = function (isActive) {
 window.dispatchMiningFinishedNotification = async function () {
     try {
         if (!window.currentUser || !window.currentUser.tg_id) return;
+        const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
+        if (!miningEnd || miningEnd > Date.now()) return;
         if (window.currentUser.notified === true || window.endNotificationTriggered === true) return;
         window.endNotificationTriggered = true;
 
-        await fetch('https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker', {
+        const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+        const res = await fetch('https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -42,18 +45,24 @@ window.dispatchMiningFinishedNotification = async function () {
             },
             body: JSON.stringify({
                 action: 'notify_mining_completed',
-                tg_id: Number(window.currentUser.tg_id)
+                tg_id: Number(window.currentUser.tg_id),
+                initData: initData
             })
         });
 
-        if (window.sbClient) {
-            await window.sbClient
-                .from('users')
-                .update({ notified: true })
-                .eq('tg_id', window.currentUser.tg_id);
+        if (!res.ok) {
+            window.endNotificationTriggered = false;
+            return;
         }
-        window.currentUser.notified = true;
-    } catch (e) {}
+        const data = await res.json().catch(function () { return null; });
+        if (data && data.ok && !data.too_early) {
+            window.currentUser.notified = true;
+        } else {
+            window.endNotificationTriggered = false;
+        }
+    } catch (e) {
+        window.endNotificationTriggered = false;
+    }
 };
 
 window.handleMainMiningAction = async function () {

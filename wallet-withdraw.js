@@ -136,14 +136,20 @@ window.submitSovereignWithdrawal = async function () {
     }
 };
 window.loadWithdrawalHistory = async function () {
-    const container = document.getElementById('withdrawalHistoryList');
+    const container = document.getElementById('withdrawHistoryList') || document.getElementById('withdrawalHistoryList');
     if (!container || !window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
 
     const t = window.t || ((k, f) => f || k);
+    const esc = function (v) {
+        return String(v || '').replace(/[&<>"']/g, function (c) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+    };
+
     try {
         const { data, error } = await window.sbClient
             .from('withdrawals')
-            .select('id, gross_amount, fee_amount, net_amount, status, created_at')
+            .select('*')
             .eq('tg_id', window.currentUser.tg_id)
             .order('created_at', { ascending: false })
             .limit(15);
@@ -159,19 +165,26 @@ window.loadWithdrawalHistory = async function () {
         let html = '';
         rows.forEach(function (row) {
             const st = String(row.status || 'PENDING').toUpperCase();
-            const badgeClass = st === 'COMPLETED' ? 'is-verified' : (st === 'REJECTED' || st === 'CANCELLED' ? 'is-rejected' : 'is-pending');
+            const isSuccess = st === 'COMPLETED' || st === 'CONFIRMED' || st === 'SUCCESS';
+            const isError = st === 'REJECTED' || st === 'CANCELLED' || st === 'FAILED' || st === 'ERROR';
+            const badgeClass = isSuccess ? 'is-verified' : (isError ? 'is-rejected' : 'is-pending');
             const dateStr = row.created_at ? new Date(row.created_at).toLocaleDateString() : '';
+            const refCode = row.reference_code || (row.id ? ('ORX-' + String(row.id).slice(0, 8).toUpperCase()) : '');
+            const reasonLine = (isError && row.failure_reason)
+                ? `<div class="ally-row-sub" style="color:#fca5a5;">${esc(t('withdraw_reason_lbl', 'Reason'))}: ${esc(row.failure_reason)}</div>`
+                : '';
 
             html += `
             <div class="ally-row-card">
                 <div class="ally-row-left">
                     <span class="royal-task-icon">💸</span>
                     <div>
-                        <div class="ally-row-name">${parseFloat(row.net_amount || 0).toFixed(4)} $ORX</div>
-                        <div class="ally-row-sub">${t('gross_label', 'Gross')}: ${parseFloat(row.gross_amount || 0).toFixed(2)} • ${dateStr}</div>
+                        <div class="ally-row-name ltr-num" dir="ltr">${parseFloat(row.net_amount || 0).toFixed(4)} $ORX</div>
+                        <div class="ally-row-sub">${t('gross_label', 'Gross')}: <span dir="ltr">${parseFloat(row.gross_amount || 0).toFixed(2)}</span>${refCode ? ' • <span dir="ltr">#' + esc(refCode) + '</span>' : ''}${dateStr ? ' • ' + esc(dateStr) : ''}</div>
+                        ${reasonLine}
                     </div>
                 </div>
-                <div class="ally-row-badge ${badgeClass}">${st}</div>
+                <div class="ally-row-badge ${badgeClass}">${esc(st)}</div>
             </div>`;
         });
 

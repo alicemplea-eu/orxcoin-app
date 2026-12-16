@@ -1,0 +1,402 @@
+/* ==========================================================================
+   ORXcoin ($ORX) — Royal Economy Cyber-Globe Design & Notification Settings UI
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Top-Bar Bell Indicator
+   -------------------------------------------------------------------------- */
+.notif-bell-btn {
+  position: relative;
+}
+
+.notif-bell-dot {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  box-shadow: 0 0 0 1.5px rgba(7, 13, 28, 0.9);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.notif-bell-dot.is-active {
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.85), 0 0 0 1.5px rgba(7, 13, 28, 0.95);
+}
+
+.notif-bell-dot.is-attention {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.9), 0 0 0 1.5px rgba(7, 13, 28, 0.95);
+}
+
+/* --------------------------------------------------------------------------
+   2. Economy Tab (#economyTab) — Cyber Earth + 3D Gold/Cyan Donut + Pills
+   -------------------------------------------------------------------------- */
+#economyTab.tab-section.active {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 12px 10px 18px 10px;
+  background: radial-gradient(ellipse 100% 55% at 50% 18%, #0a2554 0%, #051129 48%, #030712 100%);
+  box-shadow: inset 0 0 40px rgba(0, 128, 255, 0.14);
+}
+
+.economy-cyber-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.economy-cyber-backdrop::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -36px;
+  width: 148%;
+  height: 330px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(1.2px 1.2px at 18% 24%, rgba(186, 230, 253, 0.78), transparent),
+    radial-gradient(1px 1px at 82% 20%, rgba(255, 232, 160, 0.75), transparent),
+    radial-gradient(1.3px 1.3px at 31% 14%, rgba(125, 211, 252, 0.68), transparent),
+    radial-gradient(1.2px 1.2px at 69% 16%, rgba(125, 211, 252, 0.68), transparent),
+    radial-gradient(ellipse 48% 58% at 50% 58%, rgba(56, 189, 248, 0.28) 0%, rgba(14, 116, 144, 0.14) 48%, transparent 74%),
+    radial-gradient(ellipse 80% 12% at 50% 62%, rgba(245, 195, 66, 0.25) 0%, rgba(56, 189, 248, 0.18) 38%, transparent 72%);
+}
+
+.economy-cyber-globe-svg {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: min(100%, 420px);
+  height: 240px;
+  transform: translateX(-50%);
+  opacity: 0.72;
+}
+
+#economyTab > *:not(.economy-cyber-backdrop) {
+  position: relative;
+  z-index: 2;
+}
+
+#economyTab .economy-donut-card.economy-royal-hero {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 2px 0 4px 0 !important;
+  margin-bottom: 10px !important;
+  box-shadow: none !important;
+}
+
+.economy-hero-head {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.economy-hero-head .section-heading {
+  margin: 0 0 2px 0;
+  font-size: 14px;
+  color: #ffe28a;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.economy-hero-head .section-sub {
+  margin: 0;
+  font-size: 11px;
+  color: #bae6fd;
+  opacity: 0.88;
+}
+
+.economy-ring-wrap {
+  position: relative;
+  width: 198px;
+  height: 198px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px auto 6px auto;
+}
+
+.economy-ring-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.25));
+}
+
+.economy-ring-center {
+  position: absolute;
+  inset: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, rgba(8, 28, 60, 0.72) 0%, rgba(3, 8, 20, 0.88) 100%);
+  border: 1.5px solid rgba(245, 195, 66, 0.42);
+  box-shadow: inset 0 0 22px rgba(56, 189, 248, 0.28);
+  pointer-events: none;
+}
+
+.economy-ring-symbol {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #fff5be 0%, #f5c342 52%, #c9860c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(245, 195, 66, 0.55));
+}
+
+/* 2x2 Glossy Allocation Pills */
+#economyTab .economy-legend-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  width: 100%;
+}
+
+#economyTab .eco-legend-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 44px;
+  padding: 8px 10px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, rgba(11, 20, 40, 0.92) 0%, rgba(4, 8, 18, 0.96) 100%) !important;
+  border: 1px solid rgba(245, 195, 66, 0.5) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 228, 138, 0.14) !important;
+  color: #f8fafc !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+}
+
+.eco-pill-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eco-pill-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+/* Institutional Statement Glowing Gold Pill Banner */
+.economy-statement-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0 14px 0 !important;
+  padding: 13px 14px;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 65% 95% at 50% 50%, rgba(16, 44, 92, 0.85) 0%, rgba(6, 14, 32, 0.96) 75%),
+    #040a18;
+  border: 1.6px solid rgba(245, 195, 66, 0.88);
+  box-shadow:
+    0 0 22px rgba(245, 195, 66, 0.28),
+    0 10px 26px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 240, 179, 0.38),
+    inset 0 0 18px rgba(56, 189, 248, 0.18);
+  overflow: hidden;
+}
+
+.eco-statement-info-badge {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: 900;
+  color: #ffe270;
+  background: radial-gradient(circle at 40% 35%, rgba(18, 36, 72, 0.95), rgba(4, 9, 22, 0.98));
+  border: 2px solid #f5c342;
+  box-shadow: 0 0 14px rgba(245, 195, 66, 0.45), inset 0 0 8px rgba(245, 195, 66, 0.25);
+  z-index: 2;
+}
+
+#economyInstitutionalStatement.eco-statement-copy {
+  flex: 1 1 auto;
+  margin: 0 !important;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #f8fafc !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  z-index: 2;
+}
+
+.eco-statement-chart-art {
+  width: 56px;
+  height: 46px;
+  flex-shrink: 0;
+  opacity: 0.92;
+  z-index: 1;
+}
+
+/* Clickable Milestone Cards */
+#economyTab .vision-cards-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  margin-top: 0 !important;
+}
+
+#economyTab .vision-milestone-card.eco-milestone-pill {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, rgba(10, 22, 48, 0.94) 0%, rgba(4, 9, 22, 0.97) 100%) !important;
+  border: 1.3px solid rgba(245, 195, 66, 0.72) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 232, 160, 0.24) !important;
+}
+
+.eco-milestone-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(20, 48, 96, 0.7), rgba(5, 11, 24, 0.9));
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+}
+
+.eco-milestone-icon svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.eco-milestone-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#economyTab .vision-milestone-card.eco-milestone-pill h4 {
+  margin: 0 0 3px 0 !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: #ffe28a !important;
+  line-height: 1.3;
+}
+
+#economyTab .vision-milestone-card.eco-milestone-pill p {
+  margin: 0 !important;
+  font-size: 11.5px !important;
+  color: #cbd5e1 !important;
+  line-height: 1.4;
+}
+
+.eco-milestone-chevron {
+  flex-shrink: 0;
+  color: #f5c342;
+  font-size: 18px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+body.rtl-mode .eco-milestone-chevron {
+  transform: scaleX(-1);
+}
+
+/* --------------------------------------------------------------------------
+   3. Notification Settings Card & Modal
+   -------------------------------------------------------------------------- */
+.notify-settings-card {
+  border-color: rgba(245, 195, 66, 0.44) !important;
+}
+
+.notify-channel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(7, 12, 24, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  margin-bottom: 8px;
+}
+
+.notify-channel-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.notify-channel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 3px;
+}
+
+.notify-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.notify-pill.is-on {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.notify-pill.is-off {
+  background: rgba(100, 116, 139, 0.18);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.notify-pill.is-warn {
+  background: rgba(245, 195, 66, 0.15);
+  color: #ffd970;
+  border: 1px solid rgba(245, 195, 66, 0.45);
+}
+
+.notify-pill.is-blocked {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.notify-toggle-btn {
+  flex-shrink: 0;
+  min-width: 82px;
+  padding: 7px 12px !important;
+  font-size: 11.5px !important;
+  border-radius: 10px !important;
+}
+
+.notify-hint-note {
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.45;
+  margin: 4px 0 0 0;
+}
