@@ -1,18 +1,17 @@
 // =========================================================================
-// ORXcoin ($ORX) - AdsGram (64453), Server-Verified Tasks & Audio Init (v5.2)
+// ORXcoin ($ORX) - AdsGram (64453) Server-Ticket Claims & Clock Sync (v6.3)
 // Royal Vision Reward (6h Cooldown) + Boost Mining Speed (30/24h)
 // =========================================================================
 
 window.ORX_VISION_REWARD_AMOUNT = 0.01;
-window.ORX_VISION_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 hours (21600000 ms)
+window.ORX_VISION_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 window.ORX_BOOST_DAILY_LIMIT = 30;
-window.ORX_BOOST_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+window.ORX_BOOST_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 window._orxServerClockOffsetMs = 0;
 window._orxLastServerClockSyncAt = 0;
 window._orxBoostAdInFlight = false;
 window._orxVisionAdInFlight = false;
-window._orxConsumedWatchTokens = new Set();
 
 window.getOrxServerNowMs = function () {
     return Date.now() + (window._orxServerClockOffsetMs || 0);
@@ -23,22 +22,14 @@ window.syncOrxServerClock = async function (force) {
         if (!force && (Date.now() - (window._orxLastServerClockSyncAt || 0)) < 25000) {
             return window.getOrxServerNowMs();
         }
-        const baseUrl = window.SUPABASE_URL || (window.ORX_CONFIG && window.ORX_CONFIG.SUPABASE_URL);
-        const apiKey = window.SUPABASE_ANON_KEY || (window.ORX_CONFIG && window.ORX_CONFIG.SUPABASE_KEY);
-        if (!baseUrl || !apiKey) return window.getOrxServerNowMs();
-
-        const res = await fetch(baseUrl + '/rest/v1/', {
-            method: 'HEAD',
-            headers: { apikey: apiKey },
-            cache: 'no-store'
-        });
-        const dateHeader = res && res.headers ? res.headers.get('date') : null;
-        if (dateHeader) {
-            const parsed = Date.parse(dateHeader);
-            if (!isNaN(parsed) && parsed > 1700000000000) {
-                window._orxServerClockOffsetMs = parsed - Date.now();
-                window._orxLastServerClockSyncAt = Date.now();
-            }
+        const initData = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
+        if (!initData || typeof window.orxInvokeWorker !== 'function') {
+            return window.getOrxServerNowMs();
+        }
+        const res = await window.orxInvokeWorker('get_tasks_state', {});
+        if (res.ok && res.data && Number.isFinite(Number(res.data.server_now_ms))) {
+            window._orxServerClockOffsetMs = Number(res.data.server_now_ms) - Date.now();
+            window._orxLastServerClockSyncAt = Date.now();
         }
     } catch (e) {}
     return window.getOrxServerNowMs();
@@ -46,76 +37,27 @@ window.syncOrxServerClock = async function (force) {
 
 window.fetchServerAdTaskState = async function () {
     try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
+        if (!window.currentUser || !window.currentUser.tg_id || typeof window.orxInvokeWorker !== 'function') {
             return null;
         }
-        const serverNow = await window.syncOrxServerClock(true);
-        const tgId = window.currentUser.tg_id;
+        const res = await window.orxInvokeWorker('get_tasks_state', {});
+        if (!res.ok || !res.data) return null;
 
-        const [{ data: freshUser }, { data: logs }] = await Promise.all([
-            window.sbClient
-                .from('users')
-                .select('balance, ad_reward_reset, boost_count, boost_reset')
-                .eq('tg_id', tgId)
-                .maybeSingle(),
-            window.sbClient
-                .from('user_logs')
-                .select('action_type, created_at')
-                .eq('tg_id', tgId)
-                .in('action_type', ['royal_vision', 'boost_speed'])
-                .order('created_at', { ascending: false })
-                .limit(60)
-        ]);
+        const d = res.data;
+        const serverNow = Number(d.server_now_ms || window.getOrxServerNowMs());
+        const visionResetAt = parseInt(d.ad_reward_reset || 0, 10);
+        const boostResetAt = parseInt(d.boost_reset || 0, 10);
+        const activeBoostCount = boostResetAt > serverNow
+            ? Math.min(window.ORX_BOOST_DAILY_LIMIT, parseInt(d.boost_count || 0, 10))
+            : 0;
 
-        if (freshUser) {
-            window.currentUser.balance = freshUser.balance;
-            window.currentUser.ad_reward_reset = freshUser.ad_reward_reset;
-            window.currentUser.boost_count = freshUser.boost_count;
-            window.currentUser.boost_reset = freshUser.boost_reset;
-        }
-
-        let latestVisionLogMs = 0;
-        const recentBoostTimestamps = [];
-        const cutoff24h = serverNow - window.ORX_BOOST_WINDOW_MS;
-
-        if (Array.isArray(logs)) {
-            logs.forEach(function (row) {
-                const ts = row && row.created_at ? new Date(row.created_at).getTime() : 0;
-                if (!ts || isNaN(ts)) return;
-                if (row.action_type === 'royal_vision' && ts > latestVisionLogMs) {
-                    latestVisionLogMs = ts;
-                } else if (row.action_type === 'boost_speed' && ts > cutoff24h) {
-                    recentBoostTimestamps.push(ts);
-                }
-            });
-        }
-
-        const dbVisionReset = parseInt(window.currentUser.ad_reward_reset || 0, 10);
-        const logVisionReset = latestVisionLogMs > 0 ? (latestVisionLogMs + window.ORX_VISION_COOLDOWN_MS) : 0;
-        const visionResetAt = Math.max(dbVisionReset, logVisionReset);
-
-        let dbBoostCount = parseInt(window.currentUser.boost_count || 0, 10);
-        let dbBoostReset = parseInt(window.currentUser.boost_reset || 0, 10);
-        let activeBoostCount = 0;
-        let activeBoostReset = 0;
-
-        if (dbBoostReset > serverNow) {
-            const windowStart = dbBoostReset - window.ORX_BOOST_WINDOW_MS;
-            const logsInWindow = recentBoostTimestamps.filter(function (ts) {
-                return ts >= (windowStart - 5000);
-            }).length;
-            activeBoostCount = Math.min(window.ORX_BOOST_DAILY_LIMIT, Math.max(dbBoostCount, logsInWindow));
-            activeBoostReset = dbBoostReset;
-        } else if (recentBoostTimestamps.length > 0) {
-            recentBoostTimestamps.sort(function (a, b) { return a - b; });
-            activeBoostCount = Math.min(window.ORX_BOOST_DAILY_LIMIT, recentBoostTimestamps.length);
-            activeBoostReset = recentBoostTimestamps[0] + window.ORX_BOOST_WINDOW_MS;
-        }
-
-        // Sync local user view with server-verified values
         window.currentUser.ad_reward_reset = visionResetAt;
         window.currentUser.boost_count = activeBoostCount;
-        window.currentUser.boost_reset = activeBoostReset;
+        window.currentUser.boost_reset = boostResetAt > serverNow ? boostResetAt : 0;
+        window.ORX_HODL_CONTRACT_PENDING = Boolean(d.contract_pending);
+        if (Number.isFinite(Number(d.onchain_balance))) {
+            window.ORX_ONCHAIN_BALANCE = Number(d.onchain_balance);
+        }
 
         return {
             serverNow: serverNow,
@@ -123,8 +65,8 @@ window.fetchServerAdTaskState = async function () {
             visionRemainingMs: Math.max(0, visionResetAt - serverNow),
             boostCount: activeBoostCount,
             boostLimit: window.ORX_BOOST_DAILY_LIMIT,
-            boostResetAt: activeBoostReset,
-            boostRemainingMs: activeBoostReset > serverNow ? (activeBoostReset - serverNow) : 0
+            boostResetAt: window.currentUser.boost_reset,
+            boostRemainingMs: window.currentUser.boost_reset > serverNow ? (window.currentUser.boost_reset - serverNow) : 0
         };
     } catch (e) {
         return null;
@@ -132,28 +74,13 @@ window.fetchServerAdTaskState = async function () {
 };
 
 window.triggerBoostAd = async function () {
-    const t = window.t || ((k, f) => f || k);
+    const t = window.t || function (k, f) { return f || k; };
     if (window._orxBoostAdInFlight) return;
     window._orxBoostAdInFlight = true;
 
     try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
+        if (!window.currentUser || !window.currentUser.tg_id || typeof window.orxInvokeWorker !== 'function') {
             window.showRoyalError(t('boost_failed', 'Boost ad failed to load. Please try again.'));
-            return;
-        }
-
-        const preState = await window.fetchServerAdTaskState();
-        const serverNow = preState ? preState.serverNow : window.getOrxServerNowMs();
-        let boostCount = preState ? preState.boostCount : 0;
-        let boostReset = preState ? preState.boostResetAt : 0;
-
-        if (boostReset <= serverNow) {
-            boostCount = 0;
-            boostReset = serverNow + window.ORX_BOOST_WINDOW_MS;
-        }
-        if (boostCount >= window.ORX_BOOST_DAILY_LIMIT) {
-            window.showRoyalError(t('boost_limit_reached', 'Maximum 30 daily boosts reached.'));
-            if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
             return;
         }
         if (!window.Adsgram) {
@@ -161,49 +88,48 @@ window.triggerBoostAd = async function () {
             return;
         }
 
-        const watchNonce = 'boost_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
-        const AdController = window.Adsgram.init({ blockId: window.ORX_ADSGRAM_BLOCK_ID });
+        const ticketRes = await window.orxInvokeWorker('create_ad_ticket', {
+            ad_type: 'boost_speed'
+        });
+
+        if (!ticketRes.ok || !ticketRes.data || !ticketRes.data.ticket_id) {
+            const code = ticketRes.data && ticketRes.data.code;
+            if (code === 'BOOST_LIMIT_REACHED') {
+                window.showRoyalError(t('boost_limit_reached', 'Maximum 30 daily boosts reached.'));
+                if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
+            } else {
+                window.showRoyalError(t('boost_failed', 'Boost ad failed to load. Please try again.'));
+            }
+            return;
+        }
+
+        const ticketId = ticketRes.data.ticket_id;
+        const blockId = String(ticketRes.data.block_id || window.ORX_ADSGRAM_BLOCK_ID);
+        const AdController = window.Adsgram.init({ blockId: blockId });
         const result = await AdController.show();
 
         if (!result || !result.done) {
             window.showRoyalError(t('boost_failed', 'Boost ad was not completed. No speed added.'));
             return;
         }
-        if (window._orxConsumedWatchTokens.has(watchNonce)) {
-            return;
-        }
-        window._orxConsumedWatchTokens.add(watchNonce);
 
-        // Re-verify server state after ad completion to prevent duplicate/bypass claims
-        const postState = await window.fetchServerAdTaskState();
-        const verifiedNow = postState ? postState.serverNow : window.getOrxServerNowMs();
-        let verifiedCount = postState ? postState.boostCount : boostCount;
-        let verifiedReset = postState ? postState.boostResetAt : boostReset;
-
-        if (verifiedReset <= verifiedNow) {
-            verifiedCount = 0;
-            verifiedReset = verifiedNow + window.ORX_BOOST_WINDOW_MS;
-        }
-        if (verifiedCount >= window.ORX_BOOST_DAILY_LIMIT) {
-            window.showRoyalError(t('boost_limit_reached', 'Maximum 30 daily boosts reached.'));
-            return;
-        }
-
-        const nextCount = verifiedCount + 1;
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ boost_count: nextCount, boost_reset: verifiedReset })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'boost_speed',
-            amount: 1.5
+        const claimRes = await window.orxInvokeWorker('claim_boost_ad', {
+            ticket_id: ticketId
         });
 
-        window.currentUser.boost_count = nextCount;
-        window.currentUser.boost_reset = verifiedReset;
+        if (!claimRes.ok || !claimRes.data) {
+            const errCode = claimRes.data && claimRes.data.code;
+            if (errCode === 'BOOST_LIMIT_REACHED') {
+                window.showRoyalError(t('boost_limit_reached', 'Maximum 30 daily boosts reached.'));
+            } else {
+                window.showRoyalError((claimRes.data && claimRes.data.error) || t('boost_failed', 'Boost ad failed to load. Please try again.'));
+            }
+            return;
+        }
+
+        window.currentUser.boost_count = parseInt(claimRes.data.boost_count || 0, 10);
+        window.currentUser.boost_reset = parseInt(claimRes.data.boost_reset || 0, 10);
+
         if (typeof window.playRewardSound === 'function') window.playRewardSound();
         if (typeof window.updateUI === 'function') window.updateUI();
         if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
@@ -215,23 +141,13 @@ window.triggerBoostAd = async function () {
 };
 
 window.triggerVisionAd = async function () {
-    const t = window.t || ((k, f) => f || k);
+    const t = window.t || function (k, f) { return f || k; };
     if (window._orxVisionAdInFlight) return;
     window._orxVisionAdInFlight = true;
 
     try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
+        if (!window.currentUser || !window.currentUser.tg_id || typeof window.orxInvokeWorker !== 'function') {
             window.showRoyalError(t('vision_failed', 'Sponsor message failed to load.'));
-            return;
-        }
-
-        const preState = await window.fetchServerAdTaskState();
-        const serverNow = preState ? preState.serverNow : window.getOrxServerNowMs();
-        const visionResetAt = preState ? preState.visionResetAt : parseInt(window.currentUser.ad_reward_reset || 0, 10);
-
-        if (visionResetAt > serverNow) {
-            window.showRoyalError(t('vision_cooldown', 'Royal Vision reward is on cooldown.'));
-            if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
             return;
         }
         if (!window.Adsgram) {
@@ -239,52 +155,63 @@ window.triggerVisionAd = async function () {
             return;
         }
 
-        const watchNonce = 'vision_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
-        const AdController = window.Adsgram.init({ blockId: window.ORX_ADSGRAM_BLOCK_ID });
+        const ticketRes = await window.orxInvokeWorker('create_ad_ticket', {
+            ad_type: 'royal_vision'
+        });
+
+        if (!ticketRes.ok || !ticketRes.data || !ticketRes.data.ticket_id) {
+            const code = ticketRes.data && ticketRes.data.code;
+            if (code === 'VISION_COOLDOWN_ACTIVE') {
+                if (ticketRes.data.ad_reward_reset) {
+                    window.currentUser.ad_reward_reset = parseInt(ticketRes.data.ad_reward_reset, 10);
+                }
+                window.showRoyalError(t('vision_cooldown', 'Royal Vision reward is on cooldown.'));
+                if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
+            } else {
+                window.showRoyalError(t('vision_failed', 'Royal Vision ad failed to load. Please try again.'));
+            }
+            return;
+        }
+
+        const ticketId = ticketRes.data.ticket_id;
+        const blockId = String(ticketRes.data.block_id || window.ORX_ADSGRAM_BLOCK_ID);
+        const AdController = window.Adsgram.init({ blockId: blockId });
         const result = await AdController.show();
 
         if (!result || !result.done) {
             window.showRoyalError(t('vision_failed', 'Sponsor message was skipped. Reward not granted.'));
             return;
         }
-        if (window._orxConsumedWatchTokens.has(watchNonce)) {
-            return;
-        }
-        window._orxConsumedWatchTokens.add(watchNonce);
 
         if (typeof window.guardRoyalAction === 'function') {
             const allowed = await window.guardRoyalAction('claim_reward');
             if (!allowed) return;
         }
 
-        // Re-verify server state before crediting reward
-        const postState = await window.fetchServerAdTaskState();
-        const verifiedNow = postState ? postState.serverNow : window.getOrxServerNowMs();
-        const verifiedResetAt = postState ? postState.visionResetAt : visionResetAt;
-        if (verifiedResetAt > verifiedNow) {
-            window.showRoyalError(t('vision_cooldown', 'Royal Vision reward is on cooldown.'));
-            if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
+        const captchaProof = typeof window.orxConsumeCaptchaProof === 'function'
+            ? window.orxConsumeCaptchaProof()
+            : null;
+
+        const claimRes = await window.orxInvokeWorker('claim_vision_ad', {
+            ticket_id: ticketId,
+            captcha_proof: captchaProof
+        });
+
+        if (!claimRes.ok || !claimRes.data) {
+            const errCode = claimRes.data && claimRes.data.code;
+            if (errCode === 'VISION_COOLDOWN_ACTIVE') {
+                window.showRoyalError(t('vision_cooldown', 'Royal Vision reward is on cooldown.'));
+            } else {
+                window.showRoyalError((claimRes.data && claimRes.data.error) || t('vision_failed', 'Royal Vision ad failed to load. Please try again.'));
+            }
             return;
         }
 
-        const reward = window.ORX_VISION_REWARD_AMOUNT; // Preserved 0.01 $ORX
-        const nextReset = verifiedNow + window.ORX_VISION_COOLDOWN_MS; // 6 hours
-        const newBal = parseFloat((parseFloat(window.currentUser.balance || 0) + reward).toFixed(6));
+        if (Number.isFinite(Number(claimRes.data.new_balance))) {
+            window.currentUser.balance = parseFloat(Number(claimRes.data.new_balance).toFixed(6));
+        }
+        window.currentUser.ad_reward_reset = parseInt(claimRes.data.ad_reward_reset || 0, 10);
 
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ balance: newBal, ad_reward_reset: nextReset })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'royal_vision',
-            amount: reward
-        });
-
-        window.currentUser.balance = newBal;
-        window.currentUser.ad_reward_reset = nextReset;
         if (typeof window.playRewardSound === 'function') window.playRewardSound();
         if (typeof window.updateUI === 'function') window.updateUI();
         if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
@@ -296,16 +223,8 @@ window.triggerVisionAd = async function () {
 };
 
 window.startSmartRoyalAudio = function () {
-    if (window.orxAudioMuted) return;
-    if (!window.orxWelcomeFinished) {
-        const sinceGateMs = window.orxGateStartedAt ? (Date.now() - window.orxGateStartedAt) : 0;
-        if (sinceGateMs <= 7000 && typeof window.playRoyalGateDoorSound === 'function') {
-            window.playRoyalGateDoorSound();
-        }
-        if (typeof window.playWelcomeSound === 'function') {
-            window.playWelcomeSound();
-        }
-    } else if (typeof window.startBgmSafely === 'function') {
+    if (window.orxAudioMuted || !window.orxGateOpened) return;
+    if (typeof window.startBgmSafely === 'function') {
         window.startBgmSafely();
     }
 };
@@ -335,9 +254,16 @@ document.addEventListener('DOMContentLoaded', function () {
     if (audioBtn) audioBtn.onclick = window.toggleRoyalAudio;
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
+        const supports = function (ver) {
+            return typeof tg.isVersionAtLeast === 'function' && tg.isVersionAtLeast(ver);
+        };
         if (typeof tg.ready === 'function') tg.ready();
-        if (typeof tg.enableClosingConfirmation === 'function') tg.enableClosingConfirmation();
-        if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+        if (supports('6.2') && typeof tg.enableClosingConfirmation === 'function') {
+            tg.enableClosingConfirmation();
+        }
+        if (supports('7.7') && typeof tg.disableVerticalSwipes === 'function') {
+            tg.disableVerticalSwipes();
+        }
         if (typeof tg.onEvent === 'function') {
             tg.onEvent('activated', function () {
                 if (window.orxGateOpened && !window.orxAudioMuted) window.startSmartRoyalAudio();

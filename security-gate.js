@@ -1,9 +1,9 @@
 // =========================================================================
-// ORXcoin ($ORX) - Double-Door Royal Gate & Strict Anti-Farm Security (v4.8)
-// Part 1/2: Center-Split Gate + Device Hash + Anti-Sybil + Anti-Cheat
+// ORXcoin ($ORX) - Double-Door Royal Gate & Anti-Tamper Security (v6.3)
+// Part 1/2: Silent 2200ms Center-Split Gate + Device Fingerprint + Telegram Guard
 // =========================================================================
 
-window.ORX_GATE_DURATION_MS = 7900;
+window.ORX_GATE_DURATION_MS = 2200;
 window.orxGateOpened = false;
 window.orxGateSequenceStarted = false;
 window.orxGateStartedAt = 0;
@@ -68,7 +68,7 @@ window.computeRoyalDeviceHash = async function () {
             const data = encoder.encode(raw);
             const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
             const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+            return hashArray.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').slice(0, 32);
         }
         let h = 0;
         for (let i = 0; i < raw.length; i++) {
@@ -81,28 +81,31 @@ window.computeRoyalDeviceHash = async function () {
     }
 };
 
-window.logSecurityEvent = async function (eventType, details) {
-    try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
-        const devHash = await window.computeRoyalDeviceHash();
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action: eventType,
-            details: String(details || '') + ' | dev:' + devHash
-        });
-    } catch (e) {}
+window.logSecurityEvent = async function () {
+    return false;
 };
 
 window.initTelegramEnvironment = function () {
     try {
         if (window.Telegram && window.Telegram.WebApp) {
             const tg = window.Telegram.WebApp;
-            tg.ready();
+            const supports = function (ver) {
+                return typeof tg.isVersionAtLeast === 'function' && tg.isVersionAtLeast(ver);
+            };
+            if (typeof tg.ready === 'function') tg.ready();
             if (typeof tg.expand === 'function') tg.expand();
-            if (typeof tg.enableClosingConfirmation === 'function') tg.enableClosingConfirmation();
-            if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
-            if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#06080d');
-            if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#06080d');
+            if (supports('6.2') && typeof tg.enableClosingConfirmation === 'function') {
+                tg.enableClosingConfirmation();
+            }
+            if (supports('7.7') && typeof tg.disableVerticalSwipes === 'function') {
+                tg.disableVerticalSwipes();
+            }
+            if (supports('6.1') && typeof tg.setHeaderColor === 'function') {
+                tg.setHeaderColor('#02050d');
+            }
+            if (supports('6.1') && typeof tg.setBackgroundColor === 'function') {
+                tg.setBackgroundColor('#02050d');
+            }
         }
     } catch (e) {}
 };
@@ -113,27 +116,13 @@ window.startRoyalGateSequence = function () {
     window.orxGateStartedAt = Date.now();
 
     const gate = document.getElementById('royalGateOverlay');
-    const welcomeEl = document.getElementById('welcomeAudio');
     const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
 
-    let totalMs = window.ORX_GATE_DURATION_MS;
-    if (!reducedMotion && welcomeEl && Number.isFinite(welcomeEl.duration) && welcomeEl.duration > 2) {
-        totalMs = Math.round(welcomeEl.duration * 1000);
-    }
-    if (reducedMotion) {
-        totalMs = 650;
-    }
-
-    const slideMs = Math.max(450, Math.round(totalMs * 0.93));
-    const fadeDelayMs = Math.max(300, Math.round(totalMs * 0.91));
-    const fadeDurationMs = Math.max(250, totalMs - fadeDelayMs + 120);
-
-    // Synchronously unlock & start welcome track + continuous bronze slide SFX inside this user gesture
-    if (typeof window.playRoyalGateAudioSequence === 'function') {
-        window.playRoyalGateAudioSequence(slideMs);
-    }
+    const totalMs = reducedMotion ? 250 : window.ORX_GATE_DURATION_MS;
+    const fadeDelayMs = totalMs;
+    const fadeDurationMs = reducedMotion ? 200 : 400;
 
     if (!gate) {
         window.orxGateOpened = true;
@@ -144,18 +133,17 @@ window.startRoyalGateSequence = function () {
     gate.style.display = 'flex';
     gate.style.visibility = 'visible';
     gate.style.opacity = '1';
+    gate.style.setProperty('background', '#02050d', 'important');
 
-    if (!reducedMotion) {
-        const slideCurve = 'cubic-bezier(0.26, 0.08, 0.16, 1)';
-        gate.style.setProperty(
-            'transition',
-            'opacity ' + fadeDurationMs + 'ms ease ' + fadeDelayMs + 'ms, visibility ' + fadeDurationMs + 'ms ease ' + fadeDelayMs + 'ms, background 1400ms ease',
-            'important'
-        );
-        gate.querySelectorAll('.gate-door').forEach(function (door) {
-            door.style.setProperty('transition', 'transform ' + slideMs + 'ms ' + slideCurve, 'important');
-        });
-    }
+    const slideCurve = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    gate.style.setProperty(
+        'transition',
+        'opacity ' + fadeDurationMs + 'ms ease ' + fadeDelayMs + 'ms, visibility ' + fadeDurationMs + 'ms ease ' + fadeDelayMs + 'ms',
+        'important'
+    );
+    gate.querySelectorAll('.gate-door').forEach(function (door) {
+        door.style.setProperty('transition', 'transform ' + totalMs + 'ms ' + slideCurve, 'important');
+    });
 
     requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -172,20 +160,7 @@ window.startRoyalGateSequence = function () {
         window.completeRoyalGateOpening();
     };
 
-    if (!reducedMotion && welcomeEl && !window.orxAudioMuted) {
-        const onWelcomeEnd = function () {
-            welcomeEl.removeEventListener('ended', onWelcomeEnd);
-            const elapsed = Date.now() - window.orxGateStartedAt;
-            if (elapsed >= fadeDelayMs) {
-                setTimeout(finalize, 90);
-            } else {
-                setTimeout(finalize, Math.max(90, fadeDelayMs - elapsed + 160));
-            }
-        };
-        welcomeEl.addEventListener('ended', onWelcomeEnd);
-    }
-
-    setTimeout(finalize, totalMs + 220);
+    setTimeout(finalize, totalMs + fadeDurationMs + 40);
 };
 
 window.setupInteractiveRoyalGate = function () {
@@ -258,38 +233,19 @@ window.detectAutomationOrClockTamper = function () {
     return null;
 };
 
+// Fair household handling: server computes risk score & referral_bonus_hold without banning miners
 window.checkMultiAccountSecurity = async function (userRecord) {
     try {
-        if (!window.sbClient || !userRecord || !userRecord.tg_id) return false;
-        const devHash = await window.computeRoyalDeviceHash();
-
-        if (!userRecord.device_hash || userRecord.device_hash !== devHash) {
-            await window.sbClient
-                .from('users')
-                .update({ device_hash: devHash })
-                .eq('tg_id', userRecord.tg_id);
-            userRecord.device_hash = devHash;
-        }
-
-        const { count, error } = await window.sbClient
-            .from('users')
-            .select('tg_id', { count: 'exact', head: true })
-            .eq('device_hash', devHash);
-
         const noticeBox = document.getElementById('securityNoticeBanner');
-        if (!error && typeof count === 'number' && count > 1) {
-            window.orxFarmBlocked = true;
-            window.orxReferralRestricted = true;
-            if (noticeBox) noticeBox.style.display = 'flex';
-            await window.logSecurityEvent('multi_account_blocked', 'count=' + count);
-            return false;
-        }
-
+        const holdReferrals = Boolean(userRecord && (userRecord.referral_bonus_hold || userRecord.referral_restricted));
         window.orxFarmBlocked = false;
-        window.orxReferralRestricted = false;
-        if (noticeBox) noticeBox.style.display = 'none';
+        window.orxReferralRestricted = holdReferrals;
+        if (noticeBox) {
+            noticeBox.style.display = holdReferrals ? 'flex' : 'none';
+        }
         return true;
     } catch (e) {
-        return false;
+        window.orxFarmBlocked = false;
+        return true;
     }
 };

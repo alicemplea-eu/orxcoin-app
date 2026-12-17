@@ -1,12 +1,30 @@
 // =========================================================================
-// ORXcoin ($ORX) - Post-Gate Captcha & Action Guard (v4.9)
-// Part 2/2: Royal Math Captcha + Start/Claim Guard + Language Sync
+// ORXcoin ($ORX) - Server-Verified Math CAPTCHA & Action Guard (v6.3)
+// Part 2/2: HMAC Proof Challenge/Verify + 30s Lockout Timer + Language Sync
 // =========================================================================
+
+window.orxPendingCaptchaProof = null;
+
+window.orxConsumeCaptchaProof = function () {
+    const proof = window.orxPendingCaptchaProof;
+    window.orxPendingCaptchaProof = null;
+    return proof || null;
+};
+
+window.orxGateTr = function (key, fallbackEn) {
+    const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+    const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N.en) || {};
+    if (dict[key]) return dict[key];
+    if (typeof window.t === 'function') {
+        const res = window.t(key, fallbackEn);
+        if (res && res !== key) return res;
+    }
+    return fallbackEn;
+};
 
 window.requireRoyalCaptcha = function (actionName) {
     return new Promise(function (resolve) {
-        const now = Date.now();
-        if (now < (window.orxCaptchaCooldownUntil || 0)) {
+        if (typeof window.orxInvokeWorker !== 'function') {
             resolve(false);
             return;
         }
@@ -14,85 +32,199 @@ window.requireRoyalCaptcha = function (actionName) {
         const existing = document.getElementById('orxRoyalCaptchaModal');
         if (existing) existing.remove();
 
-        const numA = Math.floor(Math.random() * 8) + 2;
-        const numB = Math.floor(Math.random() * 7) + 2;
-        const expected = numA + numB;
-        let attemptsLeft = 3;
-        const isRtl = document.documentElement.dir === 'rtl';
+        const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+        const isRtl = (lang === 'ar' || lang === 'fa' || document.documentElement.dir === 'rtl');
 
         const overlay = document.createElement('div');
         overlay.id = 'orxRoyalCaptchaModal';
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(6,8,13,0.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px;';
+        overlay.className = 'orx-captcha-overlay';
 
         const card = document.createElement('div');
-        card.style.cssText = 'width:100%;max-width:340px;background:rgba(14,19,30,0.96);border:1.5px solid #d4af37;border-radius:18px;padding:20px;text-align:center;color:#f8fafc;box-shadow:0 0 32px rgba(212,175,55,0.25);';
+        card.className = 'orx-captcha-card';
 
         const title = document.createElement('div');
-        title.style.cssText = 'font-size:16px;font-weight:700;color:#f5d061;margin-bottom:8px;';
-        title.textContent = isRtl ? 'التحقق الأمني الملكي' : 'Royal Security Check';
+        title.className = 'orx-captcha-title';
+        title.textContent = window.orxGateTr('captcha_title', isRtl ? 'التحقق الأمني الملكي' : 'Royal Security Check');
 
         const desc = document.createElement('div');
-        desc.style.cssText = 'font-size:13px;color:#cbd5e1;margin-bottom:14px;';
-        desc.textContent = isRtl ? 'أدخل ناتج العملية للمتابعة:' : 'Enter the result to continue:';
+        desc.className = 'orx-captcha-desc';
+        desc.textContent = window.orxGateTr('captcha_prompt', isRtl ? 'أدخل ناتج العملية للمتابعة:' : 'Enter the result to continue:');
 
         const eq = document.createElement('div');
+        eq.className = 'orx-captcha-equation';
         eq.setAttribute('dir', 'ltr');
-        eq.style.cssText = 'font-size:22px;font-weight:800;color:#ffffff;margin-bottom:12px;letter-spacing:1px;';
-        eq.textContent = numA + ' + ' + numB + ' = ?';
+        eq.textContent = '...';
 
         const input = document.createElement('input');
         input.type = 'number';
         input.inputMode = 'numeric';
+        input.className = 'orx-captcha-input';
         input.setAttribute('dir', 'ltr');
-        input.style.cssText = 'width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #d4af37;background:#090d16;color:#ffffff;font-size:18px;text-align:center;margin-bottom:10px;outline:none;';
+        input.placeholder = '?';
+
+        const lockTimerEl = document.createElement('div');
+        lockTimerEl.className = 'orx-captcha-lock-timer';
 
         const errEl = document.createElement('div');
-        errEl.style.cssText = 'min-height:18px;font-size:12px;color:#f87171;margin-bottom:10px;';
+        errEl.className = 'orx-captcha-error';
 
         const btnRow = document.createElement('div');
-        btnRow.style.cssText = 'display:flex;gap:10px;';
+        btnRow.className = 'orx-captcha-actions';
 
         const confirmBtn = document.createElement('button');
         confirmBtn.type = 'button';
-        confirmBtn.style.cssText = 'flex:1;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#f5d061,#b8860b);color:#06080d;font-weight:800;font-size:14px;cursor:pointer;';
-        confirmBtn.textContent = isRtl ? 'تحقق' : 'Verify';
+        confirmBtn.className = 'orx-captcha-btn';
+        confirmBtn.textContent = window.orxGateTr('captcha_verify_btn', isRtl ? 'تحقق' : 'Verify');
 
         const cancelBtn = document.createElement('button');
         cancelBtn.type = 'button';
-        cancelBtn.style.cssText = 'padding:10px 14px;border:1px solid rgba(212,175,55,0.45);border-radius:10px;background:transparent;color:#cbd5e1;font-size:13px;cursor:pointer;';
-        cancelBtn.textContent = isRtl ? 'إلغاء' : 'Cancel';
+        cancelBtn.className = 'orx-captcha-cancel';
+        cancelBtn.textContent = window.orxGateTr('captcha_cancel_btn', isRtl ? 'إلغاء' : 'Cancel');
 
-        confirmBtn.addEventListener('click', async function () {
-            const val = parseInt(input.value, 10);
-            if (val === expected) {
-                overlay.remove();
-                resolve(true);
-                return;
-            }
-            attemptsLeft -= 1;
-            if (attemptsLeft <= 0) {
-                window.orxCaptchaCooldownUntil = Date.now() + 30000;
-                if (typeof window.logSecurityEvent === 'function') {
-                    await window.logSecurityEvent('captcha_failed_lockout', 0);
-                } else if (window.sbClient && window.currentUser && window.currentUser.tg_id) {
-                    await window.sbClient.from('user_logs').insert({
-                        tg_id: window.currentUser.tg_id,
-                        action_type: 'captcha_failed_lockout_' + (actionName || 'unknown'),
-                        amount: 0
-                    });
-                }
-                overlay.remove();
-                resolve(false);
-                return;
-            }
-            errEl.textContent = isRtl
-                ? ('إجابة غير صحيحة. المحاولات المتبقية: ' + attemptsLeft)
-                : ('Incorrect answer. Attempts left: ' + attemptsLeft);
-        });
+        let currentNonce = '';
+        let lockIntervalId = null;
+        let isDisposed = false;
+        let isSubmitting = false;
 
-        cancelBtn.addEventListener('click', function () {
+        function cleanup(result) {
+            isDisposed = true;
+            if (lockIntervalId) {
+                clearInterval(lockIntervalId);
+                lockIntervalId = null;
+            }
             overlay.remove();
-            resolve(false);
+            resolve(result);
+        }
+
+        function startLockCountdown(seconds) {
+            if (lockIntervalId) clearInterval(lockIntervalId);
+            let rem = Math.max(1, parseInt(seconds || 30, 10));
+            window.orxCaptchaCooldownUntil = Date.now() + (rem * 1000);
+            input.disabled = true;
+            confirmBtn.disabled = true;
+            lockTimerEl.classList.add('visible');
+
+            const renderCountdown = function () {
+                const tpl = window.orxGateTr(
+                    'captcha_locked_msg',
+                    isRtl ? 'تم القفل مؤقتاً — أعد المحاولة خلال {sec} ثانية' : 'Locked — Retry in {sec}s'
+                );
+                lockTimerEl.textContent = tpl.replace('{sec}', String(rem));
+            };
+            renderCountdown();
+
+            lockIntervalId = setInterval(function () {
+                if (isDisposed) return;
+                rem -= 1;
+                if (rem <= 0) {
+                    clearInterval(lockIntervalId);
+                    lockIntervalId = null;
+                    lockTimerEl.classList.remove('visible');
+                    lockTimerEl.textContent = '';
+                    errEl.textContent = '';
+                    input.disabled = false;
+                    confirmBtn.disabled = false;
+                    loadChallenge();
+                    return;
+                }
+                renderCountdown();
+            }, 1000);
+        }
+
+        async function loadChallenge() {
+            if (isDisposed) return;
+            eq.textContent = '...';
+            input.value = '';
+            input.disabled = true;
+            confirmBtn.disabled = true;
+            errEl.textContent = '';
+
+            const res = await window.orxInvokeWorker('get_captcha_challenge', {
+                target_action: actionName
+            });
+            if (isDisposed) return;
+
+            if (res.status === 423 || (res.data && res.data.code === 'CAPTCHA_LOCKED')) {
+                eq.textContent = '🔒';
+                startLockCountdown(res.data && res.data.remaining_sec ? res.data.remaining_sec : 30);
+                return;
+            }
+
+            if (!res.ok || !res.data || !res.data.nonce) {
+                errEl.textContent = window.orxGateTr('task_conn_err', 'Connection error. Unable to verify.');
+                input.disabled = false;
+                confirmBtn.disabled = false;
+                return;
+            }
+
+            currentNonce = res.data.nonce;
+            eq.textContent = res.data.question || '? + ? = ?';
+            input.disabled = false;
+            confirmBtn.disabled = false;
+            input.focus();
+        }
+
+        async function handleSubmit() {
+            if (isSubmitting || isDisposed || !currentNonce) return;
+            const rawVal = String(input.value || '').trim();
+            if (!rawVal || isNaN(Number(rawVal))) {
+                errEl.textContent = window.orxGateTr('captcha_enter_num', isRtl ? 'أدخل رقماً صحيحاً' : 'Please enter a valid number');
+                return;
+            }
+
+            isSubmitting = true;
+            confirmBtn.disabled = true;
+            errEl.textContent = '';
+
+            const res = await window.orxInvokeWorker('verify_captcha_answer', {
+                nonce: currentNonce,
+                target_action: actionName,
+                answer: parseInt(rawVal, 10)
+            });
+
+            if (isDisposed) return;
+            isSubmitting = false;
+
+            if (res.ok && res.data && res.data.captcha_proof) {
+                window.orxPendingCaptchaProof = res.data.captcha_proof;
+                cleanup(true);
+                return;
+            }
+
+            if (res.status === 423 || (res.data && res.data.code === 'CAPTCHA_LOCKED')) {
+                startLockCountdown(res.data && res.data.remaining_sec ? res.data.remaining_sec : 30);
+                return;
+            }
+
+            if (res.data && res.data.code === 'CAPTCHA_EXPIRED') {
+                errEl.textContent = window.orxGateTr('captcha_expired_msg', isRtl ? 'انتهت صلاحية التحدي، جاري التحديث...' : 'Challenge expired. Loading a fresh challenge...');
+                await loadChallenge();
+                return;
+            }
+
+            confirmBtn.disabled = false;
+            const attemptsLeft = (res.data && Number.isFinite(Number(res.data.attempts_left)))
+                ? Number(res.data.attempts_left)
+                : '';
+            const wrongTpl = window.orxGateTr(
+                'captcha_wrong_msg',
+                isRtl ? 'إجابة غير صحيحة. المحاولات المتبقية: {left}' : 'Incorrect answer. Attempts left: {left}'
+            );
+            errEl.textContent = wrongTpl.replace('{left}', String(attemptsLeft));
+            input.value = '';
+            input.focus();
+        }
+
+        confirmBtn.addEventListener('click', handleSubmit);
+        input.addEventListener('keydown', function (ev) {
+            if (ev && ev.key === 'Enter') {
+                ev.preventDefault();
+                handleSubmit();
+            }
+        });
+        cancelBtn.addEventListener('click', function () {
+            window.orxPendingCaptchaProof = null;
+            cleanup(false);
         });
 
         btnRow.appendChild(confirmBtn);
@@ -101,13 +233,16 @@ window.requireRoyalCaptcha = function (actionName) {
         card.appendChild(desc);
         card.appendChild(eq);
         card.appendChild(input);
+        card.appendChild(lockTimerEl);
         card.appendChild(errEl);
         card.appendChild(btnRow);
         overlay.appendChild(card);
         document.body.appendChild(overlay);
-        input.focus();
+
+        loadChallenge();
     });
 };
+
 window.guardRoyalAction = async function (actionName, optionalCallback) {
     if (!window.orxGateOpened) {
         return false;
@@ -116,39 +251,28 @@ window.guardRoyalAction = async function (actionName, optionalCallback) {
     if (typeof window.detectAutomationOrClockTamper === 'function') {
         const tamperReason = window.detectAutomationOrClockTamper();
         if (tamperReason) {
-            window.orxFarmBlocked = true;
-            if (window.sbClient && window.currentUser && window.currentUser.tg_id) {
-                await window.sbClient.from('user_logs').insert({
-                    tg_id: window.currentUser.tg_id,
-                    action_type: 'anti_cheat_blocked_' + (actionName || 'unknown'),
-                    amount: 0
-                });
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(window.orxGateTr('conn_error', 'Security verification failed.'));
             }
             return false;
         }
     }
 
-    if (!window.currentUser || !window.currentUser.tg_id || !window.sbClient) {
+    if (!window.currentUser || !window.currentUser.tg_id) {
         return false;
     }
 
-    if (typeof window.checkMultiAccountSecurity === 'function') {
-        const deviceAllowed = await window.checkMultiAccountSecurity(window.currentUser);
-        if (!deviceAllowed || window.orxFarmBlocked) {
-            return false;
-        }
-    }
-
+    window.orxPendingCaptchaProof = null;
     const protectedActions = ['start_mining', 'claim_mining', 'claim_reward'];
     if (protectedActions.indexOf(actionName) !== -1) {
         const captchaPassed = await window.requireRoyalCaptcha(actionName);
-        if (!captchaPassed) {
+        if (!captchaPassed || !window.orxPendingCaptchaProof) {
             return false;
         }
     }
 
     if (typeof optionalCallback === 'function') {
-        await optionalCallback();
+        await optionalCallback(window.orxPendingCaptchaProof);
     }
     return true;
 };

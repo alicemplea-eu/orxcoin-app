@@ -1,13 +1,15 @@
 // =========================================================================
-// ORXcoin ($ORX) - Mining Session Actions & 7-Day Check-In (v4.9 - Part 2)
+// ORXcoin ($ORX) - Atomic Mining Actions & 7-Day Check-In (v6.3 - Part 2)
 // Sub-module for mining-core.js
 // =========================================================================
 
 window.ORX_SEVEN_DAY_REWARDS = [0.005, 0.008, 0.012, 0.016, 0.022, 0.030, 0.050];
+window._orxMiningActionInFlight = false;
+window._orxCheckInInFlight = false;
 
 window.orxCore2Tr = function (key, fallbackEn) {
     const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
-    const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N['en']) || {};
+    const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N.en) || {};
     if (dict[key]) return dict[key];
     if (typeof window.t === 'function') {
         const res = window.t(key, fallbackEn);
@@ -17,7 +19,7 @@ window.orxCore2Tr = function (key, fallbackEn) {
 };
 
 window.syncOrxLivingStage = function (isActive) {
-    const stageBox = document.getElementById('miningStageBox') || document.querySelector('.mining-stage-wrapper');
+    const stageBox = document.getElementById('miningStageWrapper') || document.getElementById('miningStageBox') || document.querySelector('.mining-stage-wrapper');
     if (isActive) {
         document.body.classList.add('mining-active');
         if (stageBox) stageBox.classList.add('mining-active');
@@ -28,88 +30,62 @@ window.syncOrxLivingStage = function (isActive) {
 };
 
 window.dispatchMiningFinishedNotification = async function () {
-    try {
-        if (!window.currentUser || !window.currentUser.tg_id) return;
-        const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
-        if (!miningEnd || miningEnd > Date.now()) return;
-        if (window.currentUser.notified === true || window.endNotificationTriggered === true) return;
-        window.endNotificationTriggered = true;
-
-        const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
-        const res = await fetch('https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'apikey': 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ',
-                'Authorization': 'Bearer sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ'
-            },
-            body: JSON.stringify({
-                action: 'notify_mining_completed',
-                tg_id: Number(window.currentUser.tg_id),
-                initData: initData
-            })
-        });
-
-        if (!res.ok) {
-            window.endNotificationTriggered = false;
-            return;
-        }
-        const data = await res.json().catch(function () { return null; });
-        if (data && data.ok && !data.too_early) {
-            window.currentUser.notified = true;
-        } else {
-            window.endNotificationTriggered = false;
-        }
-    } catch (e) {
-        window.endNotificationTriggered = false;
+    if (typeof window.triggerServerMiningNotification === 'function') {
+        await window.triggerServerMiningNotification();
     }
 };
 
 window.handleMainMiningAction = async function () {
-    if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
+    if (window._orxMiningActionInFlight) return;
+    if (!window.currentUser || !window.currentUser.tg_id || typeof window.orxInvokeWorker !== 'function') {
         if (typeof window.showRoyalError === 'function') {
             window.showRoyalError(window.orxCore2Tr('conn_error', 'Connection error. Please reload inside Telegram.'));
         }
         return;
     }
-    const now = Date.now();
+
+    const now = (typeof window.getOrxServerNowMs === 'function') ? window.getOrxServerNowMs() : Date.now();
     const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
     if (miningEnd > now) return;
-    if (miningEnd > 0 && miningEnd <= now) {
+
+    window._orxMiningActionInFlight = true;
+    try {
+        const isReadyToClaim = (miningEnd > 0 && miningEnd <= now);
+        const actionType = isReadyToClaim ? 'claim_mining' : 'start_mining';
+
         if (typeof window.guardRoyalAction === 'function') {
-            window.guardRoyalAction('claim_mining', function () {
-                window.claimCompletedMiningSession();
+            await window.guardRoyalAction(actionType, async function (proof) {
+                const consumedProof = (typeof window.orxConsumeCaptchaProof === 'function')
+                    ? (window.orxConsumeCaptchaProof() || proof)
+                    : proof;
+                if (isReadyToClaim) {
+                    await window.claimCompletedMiningSession(consumedProof);
+                } else {
+                    await window.startNewMiningSession(consumedProof);
+                }
             });
         } else {
-            await window.claimCompletedMiningSession();
+            if (isReadyToClaim) {
+                await window.claimCompletedMiningSession(null);
+            } else {
+                await window.startNewMiningSession(null);
+            }
         }
-    } else {
-        if (typeof window.guardRoyalAction === 'function') {
-            window.guardRoyalAction('start_mining', function () {
-                window.startNewMiningSession();
-            });
-        } else {
-            await window.startNewMiningSession();
-        }
+    } finally {
+        window._orxMiningActionInFlight = false;
     }
 };
 
-window.startNewMiningSession = async function () {
+window.startNewMiningSession = async function (captchaProof) {
     try {
-        const newEnd = Date.now() + window.ORX_SESSION_DURATION_MS;
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ mining_end: newEnd, notified: false })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'mining_start',
-            amount: 0
+        const res = await window.orxInvokeWorker('start_mining', {
+            captcha_proof: captchaProof
         });
+        if (!res.ok || !res.data) {
+            throw new Error((res.data && (res.data.error || res.data.code)) || 'start_failed');
+        }
 
-        window.currentUser.mining_end = newEnd;
+        window.currentUser.mining_end = parseInt(res.data.mining_end || 0, 10);
         window.currentUser.notified = false;
         window.endNotificationTriggered = false;
         window.syncOrxLivingStage(true);
@@ -122,29 +98,25 @@ window.startNewMiningSession = async function () {
         }
     }
 };
-window.claimCompletedMiningSession = async function () {
+
+window.claimCompletedMiningSession = async function (captchaProof) {
     try {
-        const hourlyRate = window.calculateHourlyMiningRate(window.currentUser);
-        const minedReward = parseFloat((hourlyRate * 8).toFixed(6));
-        const newBal = parseFloat((parseFloat(window.currentUser.balance || 0) + minedReward).toFixed(6));
-        const nextSessions = parseInt(window.currentUser.completed_sessions || 0, 10) + 1;
-
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ balance: newBal, mining_end: 0, notified: true, completed_sessions: nextSessions })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'mining_claim',
-            amount: minedReward
+        const res = await window.orxInvokeWorker('claim_mining', {
+            captcha_proof: captchaProof
         });
+        if (!res.ok || !res.data) {
+            throw new Error((res.data && (res.data.error || res.data.code)) || 'claim_failed');
+        }
 
-        window.currentUser.balance = newBal;
+        if (Number.isFinite(Number(res.data.new_balance))) {
+            window.currentUser.balance = parseFloat(Number(res.data.new_balance).toFixed(6));
+        }
         window.currentUser.mining_end = 0;
         window.currentUser.notified = true;
-        window.currentUser.completed_sessions = nextSessions;
+        if (Number.isFinite(Number(res.data.completed_sessions))) {
+            window.currentUser.completed_sessions = parseInt(res.data.completed_sessions, 10);
+        }
+
         window.syncOrxLivingStage(false);
         if (typeof window.playRewardSound === 'function') window.playRewardSound();
         if (typeof window.updateMiningStageVisuals === 'function') window.updateMiningStageVisuals(false, false);
@@ -152,9 +124,7 @@ window.claimCompletedMiningSession = async function () {
         if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
     } catch (err) {
         if (typeof window.showRoyalError === 'function') {
-            const rawMsg = window.orxCore2Tr('mining_claim_failed', 'Failed to claim mined $ORX. Please retry.');
-            const safeMsg = rawMsg.replace(/\$ORX/g, '<span dir="ltr">$ORX</span>');
-            window.showRoyalError(safeMsg);
+            window.showRoyalError(window.orxCore2Tr('mining_claim_failed', 'Failed to claim mined $ORX. Please retry.'));
         }
     }
 };
@@ -165,12 +135,12 @@ window.renderDailySevenDaysGrid = function () {
     if (!grid) return;
 
     const user = window.currentUser || {};
-    const now = Date.now();
+    const now = (typeof window.getOrxServerNowMs === 'function') ? window.getOrxServerNowMs() : Date.now();
     const dayMs = 24 * 60 * 60 * 1000;
     const lastClaim = parseInt(user.last_claim || 0, 10);
     const claimedToday = lastClaim > 0 && (now - lastClaim) < dayMs;
     const streak = parseInt(user.daily_streak || 0, 10);
-    // Cycle 1 starts with all 7 lit; claiming Day 1 dims D1, claiming D2 dims D1-D2, ..., after D7 resets cleanly to D1 all lit
+    // Cycle starts with all 7 lit; claiming Day 1 dims D1, claiming D2 dims D1-D2, ..., resets cleanly after D7
     const completedCount = claimedToday ? (((streak - 1) % 7) + 1) : (streak % 7);
 
     let html = '';
@@ -183,22 +153,21 @@ window.renderDailySevenDaysGrid = function () {
             : (isCurrent ? 'day-box current day-lit' : 'day-box day-lit');
 
         const nodeIconSvg = isSeventh
-            ? `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                   <rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
-                   <rect x="3" y="7" width="18" height="3.5" rx="1" stroke="currentColor" stroke-width="1.8"/>
-                   <path d="M12 7V20" stroke="currentColor" stroke-width="1.8"/>
-                   <path d="M12 7C10.5 4.5 7.5 4.5 7.5 6.5C7.5 7 9.5 7 12 7ZM12 7C13.5 4.5 16.5 4.5 16.5 6.5C16.5 7 14.5 7 12 7Z" stroke="currentColor" stroke-width="1.5"/>
-               </svg>`
-            : `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                   <path d="M6.5 12.5L10.2 16.2L17.8 8.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-               </svg>`;
+            ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                  '<rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/>' +
+                  '<rect x="3" y="7" width="18" height="3.5" rx="1" stroke="currentColor" stroke-width="1.8"/>' +
+                  '<path d="M12 7V20" stroke="currentColor" stroke-width="1.8"/>' +
+                  '<path d="M12 7C10.5 4.5 7.5 4.5 7.5 6.5C7.5 7 9.5 7 12 7ZM12 7C13.5 4.5 16.5 4.5 16.5 6.5C16.5 7 14.5 7 12 7Z" stroke="currentColor" stroke-width="1.5"/>' +
+              '</svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                  '<path d="M6.5 12.5L10.2 16.2L17.8 8.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>';
 
-        html += `
-        <div class="${cls}">
-            <div class="day-circle-node">${nodeIconSvg}</div>
-            <div class="day-lbl" dir="ltr">D${idx + 1}</div>
-            <div class="day-val" dir="ltr">+${rew.toFixed(3)}</div>
-        </div>`;
+        html += '<div class="' + cls + '">' +
+            '<div class="day-circle-node">' + nodeIconSvg + '</div>' +
+            '<div class="day-lbl" dir="ltr">D' + (idx + 1) + '</div>' +
+            '<div class="day-val" dir="ltr">+' + rew.toFixed(3) + '</div>' +
+            '</div>';
     });
     grid.innerHTML = html;
 
@@ -209,46 +178,38 @@ window.renderDailySevenDaysGrid = function () {
 };
 
 window.claimDailyCheckIn = async function () {
+    if (window._orxCheckInInFlight) return;
+    window._orxCheckInInFlight = true;
     try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
+        if (!window.currentUser || !window.currentUser.tg_id || typeof window.orxInvokeWorker !== 'function') {
             if (typeof window.showRoyalError === 'function') {
                 window.showRoyalError(window.orxCore2Tr('conn_error', 'Connection error. Please reload inside Telegram.'));
             }
             return;
         }
-        const now = Date.now();
-        const lastClaim = parseInt(window.currentUser.last_claim || 0, 10);
-        const dayMs = 24 * 60 * 60 * 1000;
 
-        if (lastClaim > 0 && (now - lastClaim) < dayMs) {
-            if (typeof window.showRoyalError === 'function') {
-                window.showRoyalError(window.orxCore2Tr('checkin_already_done', 'Daily check-in already claimed today.'));
+        const res = await window.orxInvokeWorker('claim_daily_checkin', {});
+        if (!res.ok || !res.data) {
+            const code = res.data && res.data.code;
+            if (code === 'CHECKIN_ALREADY_CLAIMED') {
+                if (res.data.last_claim) window.currentUser.last_claim = parseInt(res.data.last_claim, 10);
+                window.renderDailySevenDaysGrid();
+                if (typeof window.showRoyalError === 'function') {
+                    window.showRoyalError(window.orxCore2Tr('checkin_already_done', 'Daily check-in already claimed today.'));
+                }
+            } else {
+                if (typeof window.showRoyalError === 'function') {
+                    window.showRoyalError(window.orxCore2Tr('checkin_failed', 'Daily check-in failed. Please retry.'));
+                }
             }
             return;
         }
 
-        const prevStreak = parseInt(window.currentUser.daily_streak || 0, 10);
-        const isConsecutive = lastClaim > 0 && (now - lastClaim) < (dayMs * 2);
-        const newStreak = isConsecutive ? (prevStreak + 1) : 1;
-        const dayIndex = (newStreak - 1) % 7;
-        const reward = window.ORX_SEVEN_DAY_REWARDS[dayIndex];
-        const newBal = parseFloat((parseFloat(window.currentUser.balance || 0) + reward).toFixed(6));
-
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ balance: newBal, daily_streak: newStreak, last_claim: now })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'daily_checkin_day_' + (dayIndex + 1),
-            amount: reward
-        });
-
-        window.currentUser.balance = newBal;
-        window.currentUser.daily_streak = newStreak;
-        window.currentUser.last_claim = now;
+        if (Number.isFinite(Number(res.data.new_balance))) {
+            window.currentUser.balance = parseFloat(Number(res.data.new_balance).toFixed(6));
+        }
+        window.currentUser.daily_streak = parseInt(res.data.daily_streak || 1, 10);
+        window.currentUser.last_claim = parseInt(res.data.last_claim || Date.now(), 10);
 
         if (typeof window.playRewardSound === 'function') window.playRewardSound();
         window.renderDailySevenDaysGrid();
@@ -258,12 +219,14 @@ window.claimDailyCheckIn = async function () {
         if (typeof window.showRoyalError === 'function') {
             window.showRoyalError(window.orxCore2Tr('checkin_failed', 'Daily check-in failed. Please retry.'));
         }
+    } finally {
+        window._orxCheckInInFlight = false;
     }
 };
 
 setInterval(function () {
     if (!window.currentUser) return;
-    const now = Date.now();
+    const now = (typeof window.getOrxServerNowMs === 'function') ? window.getOrxServerNowMs() : Date.now();
     const miningEnd = parseInt(window.currentUser.mining_end || 0, 10);
     if (miningEnd > now) {
         window.syncOrxLivingStage(true);

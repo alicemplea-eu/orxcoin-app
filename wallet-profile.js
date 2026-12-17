@@ -1,6 +1,6 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v4.8)
-// Persistent Disconnect in Supabase + Logo Badges + 7-Day Cycle Grid
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.3)
+// Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
 window.ORX_TREASURY_WALLET = 'UQDGx8p6nR-EKpJrtOBTGRc7dYI81J2EQSMvncbYLsSuDHDx';
@@ -83,23 +83,19 @@ window.disconnectSovereignWallet = async function () {
         if (window.tonConnectUI && window.tonConnectUI.connected) {
             await window.tonConnectUI.disconnect();
         }
-        if (window.sbClient && window.currentUser && window.currentUser.tg_id) {
-            const { error } = await window.sbClient
-                .from('users')
-                .update({ wallet_address: null })
-                .eq('tg_id', window.currentUser.tg_id);
-            if (error) throw error;
-
-            await window.sbClient.from('user_logs').insert({
-                tg_id: window.currentUser.tg_id,
-                action_type: 'wallet_disconnected',
-                amount: 0
-            });
+        if (typeof window.orxInvokeWorker === 'function' && window.currentUser && window.currentUser.tg_id) {
+            const res = await window.orxInvokeWorker('disconnect_wallet', {});
+            if (!res.ok) {
+                throw new Error((res.data && res.data.error) || 'Failed to disconnect wallet');
+            }
             window.currentUser.wallet_address = null;
         }
+        window.ORX_WALLET_CONNECTED = false;
+        window.ORX_ONCHAIN_BALANCE = 0;
+
         if (typeof window.playTaskTone === 'function') window.playTaskTone();
         window.renderWalletStatusUI();
-        if (typeof window.syncOnChainOrxHodlBalance === 'function') window.syncOnChainOrxHodlBalance();
+        if (typeof window.syncOnChainOrxHodlBalance === 'function') await window.syncOnChainOrxHodlBalance();
         if (typeof window.renderDailyHodlTasks === 'function') window.renderDailyHodlTasks();
         if (typeof window.updateUI === 'function') window.updateUI();
     } catch (err) {
@@ -113,22 +109,29 @@ window.disconnectSovereignWallet = async function () {
 
 window.saveConnectedWalletToDB = async function (address) {
     try {
-        if (!address || !window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
-        if (window.currentUser.wallet_address === address) {
+        if (!address || typeof window.orxInvokeWorker !== 'function' || !window.currentUser || !window.currentUser.tg_id) return;
+        const cleanAddress = String(address).trim();
+        if (window.currentUser.wallet_address === cleanAddress) {
+            window.ORX_WALLET_CONNECTED = true;
             window.renderWalletStatusUI();
             return;
         }
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ wallet_address: address })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
-        window.currentUser.wallet_address = address;
+        const res = await window.orxInvokeWorker('link_wallet', { wallet_address: cleanAddress });
+        if (!res.ok) {
+            throw new Error((res.data && res.data.error) || 'Failed to link wallet');
+        }
+        window.currentUser.wallet_address = (res.data && res.data.wallet_address) || cleanAddress;
+        window.ORX_WALLET_CONNECTED = true;
         window.renderWalletStatusUI();
-        if (typeof window.syncOnChainOrxHodlBalance === 'function') window.syncOnChainOrxHodlBalance();
+        if (typeof window.syncOnChainOrxHodlBalance === 'function') await window.syncOnChainOrxHodlBalance();
         if (typeof window.updateUI === 'function') window.updateUI();
-    } catch (err) {}
+    } catch (err) {
+        if (typeof window.showRoyalError === 'function') {
+            window.showRoyalError(window.orxWalletTr('wallet_connect_failed', 'Wallet connection cancelled or failed.'));
+        }
+    }
 };
+
 window.applyRoyalLogoBadges = function () {
     const selectors = [
         '#topBarLogoBadge',
@@ -137,12 +140,17 @@ window.applyRoyalLogoBadges = function () {
         '.profile-avatar-ring',
         '.orx-letter-badge'
     ];
+    const safeCheck = typeof window.isSafeOrxImageUrl === 'function'
+        ? window.isSafeOrxImageUrl
+        : function (url) { return /^(logo\.png\.jpg|https:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(String(url || '').trim()); };
+
     selectors.forEach(function (sel) {
         document.querySelectorAll(sel).forEach(function (el) {
-            const existingImg = el.querySelector('img');
-            const customAvatar = (window.currentUser && window.currentUser.avatar_url && sel === '#profileAvatarFallback')
+            const rawAvatar = (window.currentUser && window.currentUser.avatar_url && sel === '#profileAvatarFallback')
                 ? window.currentUser.avatar_url
                 : 'logo.png.jpg';
+            const customAvatar = safeCheck(rawAvatar) ? rawAvatar : 'logo.png.jpg';
+            const existingImg = el.querySelector('img');
             if (existingImg) {
                 if (existingImg.getAttribute('src') !== customAvatar) {
                     existingImg.setAttribute('src', customAvatar);
@@ -150,13 +158,20 @@ window.applyRoyalLogoBadges = function () {
                 return;
             }
             if (el.textContent.trim().toUpperCase() === 'O' || el.children.length === 0) {
-                el.innerHTML = '<img src="' + customAvatar + '" alt="ORX" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />';
+                el.textContent = '';
+                const img = document.createElement('img');
+                img.src = customAvatar;
+                img.alt = 'ORX';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                img.style.borderRadius = '50%';
+                img.style.display = 'block';
+                el.appendChild(img);
             }
         });
     });
 };
-
-// 7-day grid is rendered exclusively by mining-core-2.js (window.ORX_SEVEN_DAY_REWARDS)
 
 window.formatShortWallet = function (addr) {
     if (!addr || typeof addr !== 'string') return '—';
@@ -195,11 +210,19 @@ window.renderWalletStatusUI = function () {
     if (requestWithdrawBtn) requestWithdrawBtn.disabled = !(isConnected && isVerified);
     window.applyRoyalLogoBadges();
 };
+
 window.verifySovereignIdentity = async function () {
+    const verifyBtn = document.getElementById('verifyIdentityBtn');
     try {
         if (!window.currentUser || !window.currentUser.wallet_address) {
             if (typeof window.showRoyalError === 'function') {
                 window.showRoyalError(window.orxWalletTr('connect_wallet_first', 'Please connect your TON wallet first.'));
+            }
+            return;
+        }
+        if (typeof window.orxInvokeWorker !== 'function') {
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(window.orxWalletTr('conn_error', 'Connection error. Please reload inside Telegram.'));
             }
             return;
         }
@@ -208,6 +231,8 @@ window.verifySovereignIdentity = async function () {
             await window.connectSovereignWallet();
             return;
         }
+        if (verifyBtn) verifyBtn.disabled = true;
+
         const tx = {
             validUntil: Math.floor(Date.now() / 1000) + 300,
             messages: [{ address: window.ORX_TREASURY_WALLET, amount: window.ORX_VERIFY_FEE_NANO }]
@@ -215,25 +240,35 @@ window.verifySovereignIdentity = async function () {
         const result = await ui.sendTransaction(tx);
         if (!result || !result.boc) throw new Error('Transaction rejected');
 
-        const { error } = await window.sbClient
-            .from('users')
-            .update({ is_verified: true })
-            .eq('tg_id', window.currentUser.tg_id);
-        if (error) throw error;
+        // Poll server verifier briefly so TON Mainnet indexer has time to confirm the TX
+        let verifyRes = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            if (attempt > 0) {
+                await new Promise(function (resolve) { setTimeout(resolve, 3500); });
+            }
+            verifyRes = await window.orxInvokeWorker('verify_sovereign_tx', {
+                tx_hash: result.boc,
+                wallet_address: window.currentUser.wallet_address
+            });
+            if (verifyRes.ok) break;
+            if (!verifyRes.data || verifyRes.data.code !== 'SOVEREIGN_TX_UNVERIFIED') break;
+        }
 
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'sovereign_verification',
-            amount: 0.05
-        });
+        if (!verifyRes || !verifyRes.ok) {
+            const msg = (verifyRes && verifyRes.data && verifyRes.data.error) || window.orxWalletTr('verify_failed', 'Sovereign verification transaction failed.');
+            throw new Error(msg);
+        }
+
         window.currentUser.is_verified = true;
         if (typeof window.playRewardSound === 'function') window.playRewardSound();
         window.renderWalletStatusUI();
         if (typeof window.updateUI === 'function') window.updateUI();
     } catch (err) {
         if (typeof window.showRoyalError === 'function') {
-            window.showRoyalError(window.orxWalletTr('verify_failed', 'Sovereign verification transaction failed.'));
+            window.showRoyalError((err && err.message) || window.orxWalletTr('verify_failed', 'Sovereign verification transaction failed.'));
         }
+    } finally {
+        if (verifyBtn) verifyBtn.disabled = false;
     }
 };
 
@@ -278,6 +313,12 @@ window.shareOnTelegram = function () {
     if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
         window.Telegram.WebApp.openTelegramLink(shareUrl);
     } else {
-        window.open(shareUrl, '_blank');
+        const a = document.createElement('a');
+        a.href = shareUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
     }
 };

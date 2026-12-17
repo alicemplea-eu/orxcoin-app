@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Internationalization Languages Part 3/3 (v4.5)
+// ORXcoin ($ORX) - Internationalization Languages Part 3/3 (v6.3)
 // Complete Dictionaries: HI (Hindi), ZH (Chinese), PT (Portuguese)
 // =========================================================================
 
@@ -88,6 +88,18 @@ window.ORX_I18N.hi = {
     hodl_wallet_bal_lbl: 'कनेक्टेड TON वॉलेट $ORX',
     hodl_connect_prompt: 'ऑन-चेन $ORX बैलेंस सत्यापित करने के लिए अपना TON वॉलेट कनेक्ट करें।',
     hodl_wallet_req_err: 'आपके कनेक्टेड TON वॉलेट में आवश्यक $ORX शेष होना चाहिए।',
+    hodl_contract_pending_notice: 'प्री-लॉन्च: ऑन-चेन $ORX अनुबंध परिनियोजन लंबित है।',
+    captcha_title: 'शाही सुरक्षा जाँच',
+    captcha_prompt: 'जारी रखने के लिए परिणाम दर्ज करें:',
+    captcha_verify_btn: 'सत्यापित करें',
+    captcha_cancel_btn: 'रद्द करें',
+    captcha_wrong_msg: 'गलत उत्तर। कृपया पुनः प्रयास करें।',
+    captcha_expired_msg: 'सुरक्षा जाँच समाप्त हुई। कृपया नया प्रश्न हल करें।',
+    captcha_locked_msg: 'लॉक — {sec} सेकंड में पुनः प्रयास करें',
+    leaderboard_loading: 'रैंकिंग लोड हो रही है...',
+    leaderboard_empty: 'अभी तक कोई माइनर रैंक नहीं है।',
+    leaderboard_verified_badge: 'सत्यापित',
+    leaderboard_sessions: 'सत्र',
     eco_brand_sub: 'वैश्विक महत्वाकांक्षा वाला डिजिटल मुद्रा प्रोजेक्ट',
     eco_ton_sub: 'Built on TON · एक बड़े भविष्य के लिए',
     eco_project_heading: 'ORXcoin प्रोजेक्ट',
@@ -183,6 +195,18 @@ window.ORX_I18N.zh = {
     hodl_wallet_bal_lbl: '已连接 TON 钱包 $ORX 余额',
     hodl_connect_prompt: '请先连接您的 TON 钱包以验证链上 $ORX 持仓。',
     hodl_wallet_req_err: '您连接的 TON 钱包必须持有足够的 $ORX 余额。',
+    hodl_contract_pending_notice: '预发布阶段：TON 链上 $ORX 合约待部署。',
+    captcha_title: '皇家安全验证',
+    captcha_prompt: '请输入计算结果以继续：',
+    captcha_verify_btn: '验证',
+    captcha_cancel_btn: '取消',
+    captcha_wrong_msg: '答案不正确，请重试。',
+    captcha_expired_msg: '验证已过期，请完成新题目。',
+    captcha_locked_msg: '已锁定 — 请在 {sec} 秒后重试',
+    leaderboard_loading: '正在加载排行榜...',
+    leaderboard_empty: '暂无矿工排行数据。',
+    leaderboard_verified_badge: '已验证',
+    leaderboard_sessions: '周期',
     eco_brand_sub: '具有全球抱负的数字货币项目',
     eco_ton_sub: 'Built on TON · 共创更宏大的未来',
     eco_project_heading: 'ORXcoin 项目',
@@ -194,6 +218,7 @@ window.ORX_I18N.zh = {
     eco_handshake_quote: '伟大的项目靠的不是空洞承诺，而是实干、创新以及每位社区成员的参与。',
     eco_handshake_cta: '加入 ORXcoin，与我们共赴更广阔的未来之旅'
 };
+
 window.ORX_I18N.pt = {
     nav_home: 'Início', nav_earn: 'Tarefas', nav_friends: 'Amigos', nav_economy: 'Economia', nav_wallet: 'Carteira', nav_profile: 'Perfil',
     current_tier_lbl: 'Seu Nível Atual', session_output_lbl: 'Produção da Sessão Atual',
@@ -231,7 +256,7 @@ window.ORX_I18N.pt = {
     vis_2_title: '2. ORX Token (Futuro)', vis_2_desc: 'Token real verificável na blockchain TON.',
     vis_3_title: '3. ORX Transparency (Futuro)', vis_3_desc: 'Plataforma pública para exibir fornecimento, carteiras e transações.',
     vis_4_title: '4. ORX Community (Futuro)', vis_4_desc: 'Governança, propostas, votações, embaixadores e parcerias.',
-    tasks_video_header: 'Tarefas Reais de Vídeo e Aceleração',
+    tasks_video_header: 'Tarefas Reales de Vídeo e Aceleração',
     boost_task_title: 'Acelerar Velocidade de Mineração',
     boost_task_sub: 'Assista vídeos patrocinados para acelerar a mineração (+1.5% cada)',
     task_status_available: 'Disponível',
@@ -277,6 +302,18 @@ window.ORX_I18N.pt = {
     hodl_wallet_bal_lbl: '$ORX na Carteira TON Conectada',
     hodl_connect_prompt: 'Conecte sua carteira TON para verificar seu saldo $ORX na rede.',
     hodl_wallet_req_err: 'Sua carteira TON conectada precisa ter o saldo mínimo de $ORX.',
+    hodl_contract_pending_notice: 'Pré-lançamento: contrato $ORX na TON aguardando implantação.',
+    captcha_title: 'Verificação Real de Segurança',
+    captcha_prompt: 'Digite o resultado para continuar:',
+    captcha_verify_btn: 'Verificar',
+    captcha_cancel_btn: 'Cancelar',
+    captcha_wrong_msg: 'Resposta incorreta. Tente novamente.',
+    captcha_expired_msg: 'Verificação expirada. Resolva o novo desafio.',
+    captcha_locked_msg: 'Bloqueado — Tente novamente em {sec}s',
+    leaderboard_loading: 'Carregando ranking...',
+    leaderboard_empty: 'Nenhum minerador no ranking ainda.',
+    leaderboard_verified_badge: 'Verificado',
+    leaderboard_sessions: 'Sessões',
     eco_brand_sub: 'Um projeto digital com ambição global',
     eco_ton_sub: 'Built on TON · Para um Futuro Maior',
     eco_project_heading: 'Projeto ORXcoin',

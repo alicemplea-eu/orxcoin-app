@@ -1,7 +1,49 @@
 // =========================================================================
-// ORXcoin ($ORX) - Internationalization Engine & Languages Part 1/3 (v4.6)
-// Complete Unabridged Dictionaries: EN, AR, RU, FA + Dynamic UI Refresh
+// ORXcoin ($ORX) - Internationalization Engine & Languages Part 1/3 (v6.3)
+// Complete Unabridged Dictionaries: EN, AR, RU, FA + hyper-worker Lang Sync
 // =========================================================================
+
+window.SUPABASE_URL = window.SUPABASE_URL || 'https://ijsempvvoalvngmutjzf.supabase.co';
+window.SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'sb_publishable_g1Feitn3rMMaf1tDLB4RTA_HU5Q4pNQ';
+window.ORX_HYPER_WORKER_URL = window.ORX_HYPER_WORKER_URL || 'https://ijsempvvoalvngmutjzf.supabase.co/functions/v1/hyper-worker';
+
+if (typeof window.orxInvokeWorker !== 'function') {
+    window.orxInvokeWorker = async function (action, payload) {
+        try {
+            const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+            const headers = {
+                'Content-Type': 'application/json',
+                apikey: window.SUPABASE_ANON_KEY,
+                Authorization: 'Bearer ' + window.SUPABASE_ANON_KEY
+            };
+            const bodyObj = Object.assign({}, payload || {}, {
+                action: action,
+                initData: initData
+            });
+            const resp = await fetch(window.ORX_HYPER_WORKER_URL, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(bodyObj)
+            });
+            const data = await resp.json().catch(function () { return {}; });
+            if (data && Number.isFinite(Number(data.server_now_ms)) && Number(data.server_now_ms) > 1700000000000) {
+                window._orxServerClockOffsetMs = Number(data.server_now_ms) - Date.now();
+                window._orxLastServerClockSyncAt = Date.now();
+            }
+            return {
+                ok: Boolean(resp.ok && data && data.ok !== false),
+                status: resp.status,
+                data: data || {}
+            };
+        } catch (err) {
+            return {
+                ok: false,
+                status: 0,
+                data: { ok: false, error: String(err && err.message ? err.message : err) }
+            };
+        }
+    };
+}
 
 window.ORX_I18N = window.ORX_I18N || {};
 window.currentLang = localStorage.getItem('orx_lang_chosen') || 'en';
@@ -39,10 +81,10 @@ window.setLanguage = async function (langCode, persistToServer) {
     if (typeof window.renderNotificationSettingsUI === 'function') window.renderNotificationSettingsUI();
     if (typeof window.updateUI === 'function') window.updateUI();
 
-    if (persistToServer !== false && window.sbClient && window.currentUser && window.currentUser.tg_id) {
+    if (persistToServer !== false && typeof window.orxInvokeWorker === 'function' && window.currentUser && window.currentUser.tg_id) {
         try {
-            await window.sbClient.from('users').update({ lang: code }).eq('tg_id', window.currentUser.tg_id);
-            window.currentUser.lang = code;
+            const res = await window.orxInvokeWorker('set_language', { lang: code });
+            if (res.ok) window.currentUser.lang = code;
         } catch (e) {}
     }
 };
@@ -142,6 +184,18 @@ window.ORX_I18N.en = {
     hodl_wallet_bal_lbl: 'Connected TON Wallet $ORX',
     hodl_connect_prompt: 'Connect your TON wallet to verify on-chain $ORX holdings.',
     hodl_wallet_req_err: 'Your connected TON wallet must hold the required $ORX balance.',
+    hodl_contract_pending_notice: 'Pre-Launch: On-chain $ORX contract pending deployment.',
+    captcha_title: 'Royal Security Check',
+    captcha_prompt: 'Enter the result to continue:',
+    captcha_verify_btn: 'Verify',
+    captcha_cancel_btn: 'Cancel',
+    captcha_wrong_msg: 'Incorrect answer. Please try again.',
+    captcha_expired_msg: 'Security check expired. Please solve the new challenge.',
+    captcha_locked_msg: 'Locked — Retry in {sec}s',
+    leaderboard_loading: 'Loading rankings...',
+    leaderboard_empty: 'No miners ranked yet.',
+    leaderboard_verified_badge: 'Verified',
+    leaderboard_sessions: 'Sessions',
     eco_brand_sub: 'A digital currency project with global ambition',
     eco_ton_sub: 'Built on TON · For a Bigger Future',
     eco_project_heading: 'ORXcoin Project',
@@ -248,6 +302,18 @@ window.ORX_I18N.ar = {
     hodl_wallet_bal_lbl: 'رصيد $ORX في محفظة TON المربوطة',
     hodl_connect_prompt: 'اربط محفظة TON للتحقق من رصيد $ORX المحتفظ به على الشبكة.',
     hodl_wallet_req_err: 'يجب أن تحتوي محفظة TON المربوطة على رصيد $ORX المطلوب.',
+    hodl_contract_pending_notice: 'ما قبل الإطلاق: عقد عملة $ORX على الشبكة قيد التجهيز والنشر.',
+    captcha_title: 'التحقق الأمني الملكي',
+    captcha_prompt: 'أدخل ناتج العملية للمتابعة:',
+    captcha_verify_btn: 'تحقق',
+    captcha_cancel_btn: 'إلغاء',
+    captcha_wrong_msg: 'إجابة غير صحيحة، حاول مرة أخرى.',
+    captcha_expired_msg: 'انتهت صلاحية التحقق. يرجى حل المسألة الجديدة.',
+    captcha_locked_msg: 'تم القفل مؤقتاً — أعد المحاولة خلال {sec} ثانية',
+    leaderboard_loading: 'جاري تحميل الترتيب...',
+    leaderboard_empty: 'لا يوجد معدّنون في الترتيب بعد.',
+    leaderboard_verified_badge: 'موثّق',
+    leaderboard_sessions: 'الجلسات',
     eco_brand_sub: 'مشروع عملة رقمية بطموح عالمي',
     eco_ton_sub: 'Built on TON · لمستقبل أكبر',
     eco_project_heading: 'مشروع ORXcoin',
@@ -332,6 +398,18 @@ window.ORX_I18N.ru = {
     hodl_wallet_bal_lbl: 'Баланс $ORX в кошельке TON',
     hodl_connect_prompt: 'Подключите TON-кошелёк для проверки баланса $ORX в сети.',
     hodl_wallet_req_err: 'В подключённом TON-кошельке недостаточно $ORX.',
+    hodl_contract_pending_notice: 'Пре-запуск: контракт $ORX в сети TON ожидает развёртывания.',
+    captcha_title: 'Королевская проверка',
+    captcha_prompt: 'Введите ответ для продолжения:',
+    captcha_verify_btn: 'Проверить',
+    captcha_cancel_btn: 'Отмена',
+    captcha_wrong_msg: 'Неверный ответ. Попробуйте снова.',
+    captcha_expired_msg: 'Проверка устарела. Решите новую задачу.',
+    captcha_locked_msg: 'Заблокировано — повтор через {sec}с',
+    leaderboard_loading: 'Загрузка рейтинга...',
+    leaderboard_empty: 'В рейтинге пока нет майнеров.',
+    leaderboard_verified_badge: 'Подтверждён',
+    leaderboard_sessions: 'Сессии',
     eco_brand_sub: 'Цифровой валютный проект с глобальными амбициями',
     eco_ton_sub: 'Built on TON · Ради большего будущего',
     eco_project_heading: 'Проект ORXcoin',
@@ -416,6 +494,18 @@ window.ORX_I18N.fa = {
     hodl_wallet_bal_lbl: 'موجودی $ORX کیف پول TON متصل',
     hodl_connect_prompt: 'برای بررسی موجودی $ORX در شبکه، کیف پول TON خود را متصل کنید.',
     hodl_wallet_req_err: 'کیف پول TON متصل شما باید حداقل موجودی $ORX مورد نیاز را داشته باشد.',
+    hodl_contract_pending_notice: 'پیش از راه‌اندازی: قرارداد $ORX روی شبکه TON در انتظار استقرار است.',
+    captcha_title: 'بررسی امنیتی سلطنتی',
+    captcha_prompt: 'برای ادامه، حاصل را وارد کنید:',
+    captcha_verify_btn: 'تأیید',
+    captcha_cancel_btn: 'لغو',
+    captcha_wrong_msg: 'پاسخ نادرست است. دوباره تلاش کنید.',
+    captcha_expired_msg: 'کد امنیتی منقضی شد. لطفاً مسئله جدید را حل کنید.',
+    captcha_locked_msg: 'قفل شد — تلاش مجدد تا {sec} ثانیه',
+    leaderboard_loading: 'در حال بارگذاری رتبه‌بندی...',
+    leaderboard_empty: 'هنوز هیچ استخراج‌کننده‌ای رتبه‌بندی نشده است.',
+    leaderboard_verified_badge: 'تأییدشده',
+    leaderboard_sessions: 'جلسات',
     eco_brand_sub: 'پروژه ارز دیجیتال با جاه‌طلبی جهانی',
     eco_ton_sub: 'Built on TON · برای آینده‌ای بزرگ‌تر',
     eco_project_heading: 'پروژه ORXcoin',

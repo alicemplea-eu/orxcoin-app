@@ -8,12 +8,13 @@
     <meta property="og:title" content="ORXcoin ($ORX) — Royal Protocol on TON">
     <meta property="og:description" content="ORXcoin ($ORX) community digital mining protocol and TON Mini App.">
     <link rel="icon" type="image/jpeg" href="logo.png.jpg?v=4.8">
-    <link rel="stylesheet" href="style-royal-ext.css?v=4.8">
+    <link rel="stylesheet" href="style-royal-ext.css?v=6.3">
     <link rel="stylesheet" href="style-royal-ext-2.css?v=4.8">
     <link rel="stylesheet" href="style-royal-ext-3.css?v=4.8">
-    <link rel="stylesheet" href="style-royal-ext-4.css?v=4.8">
+    <link rel="stylesheet" href="style-royal-ext-4.css?v=6.3">
+    <link rel="stylesheet" href="style-royal-modals.css?v=6.3">
     <link rel="stylesheet" href="style-royal-nav.css?v=6.2">
-    <link rel="stylesheet" href="style-royal-metaverse.css?v=6.2">
+    <link rel="stylesheet" href="style-royal-metaverse.css?v=6.3">
     <link rel="stylesheet" href="style-royal-economy-notify.css?v=6.2">
     <link rel="stylesheet" href="style-royal-ext-5.css?v=6.2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,7 +73,6 @@
     </style>
 </head>
 <body class="home-tab-active">
-<audio id="welcomeAudio" src="welcome.mp3?v=4.9" preload="auto"></audio>
 <audio id="bgmAudio" src="bgm.mp3?v=4.8" preload="auto" loop></audio>
 <audio id="rewardAudio" src="reward.mp3?v=4.8" preload="auto"></audio>
 
@@ -1128,7 +1128,7 @@
             <h3 style="margin:0;color:#ffd970;font-size:15px;">🏆 <span data-i18n="leaderboard_title">Royal Leaderboard</span></h3>
             <button class="icon-pill-btn" type="button" onclick="window.closeLeaderboardModal()">✕</button>
         </div>
-        <div id="leaderboardComingSoonText" class="coming-soon-slot" data-i18n="coming_soon_dots">Coming soon...</div>
+        <div id="leaderboardContentBox" class="orx-lb-list"></div>
     </div>
 </div>
 <div id="notificationSettingsModal" class="royal-popup-overlay" onclick="if(event.target===this)window.closeNotificationSettingsModal()">
@@ -1162,24 +1162,24 @@
         <div id="orxDocBody" class="orx-doc-body"></div>
     </div>
 </div>
-<script src="i18n-langs-1.js?v=6.2"></script>
-<script src="i18n-langs-2.js?v=6.2"></script>
-<script src="i18n-langs-3.js?v=6.2"></script>
+<script src="i18n-langs-1.js?v=6.3"></script>
+<script src="i18n-langs-2.js?v=6.3"></script>
+<script src="i18n-langs-3.js?v=6.3"></script>
 <script src="protocol-docs.js?v=4.8"></script>
 <script src="protocol-docs-2.js?v=4.8"></script>
 <script src="protocol-docs-3.js?v=4.8"></script>
 <script src="protocol-docs-i18n.js?v=4.8"></script>
-<script src="mining-tasks.js?v=6.2"></script>
-<script src="mining-ads.js?v=5.6"></script>
-<script src="mining-ads-2.js?v=5.5"></script>
-<script src="security-gate.js?v=5.7"></script>
-<script src="security-gate-2.js?v=5.2"></script>
-<script src="wallet-profile.js?v=6.1"></script>
-<script src="wallet-profile-2.js?v=6.1"></script>
-<script src="wallet-profile-3.js?v=6.2"></script>
-<script src="wallet-withdraw.js?v=4.8"></script>
-<script src="mining-core.js?v=6.1"></script>
-<script src="mining-core-2.js?v=6.1"></script>
+<script src="mining-tasks.js?v=6.3"></script>
+<script src="mining-ads.js?v=6.3"></script>
+<script src="mining-ads-2.js?v=6.3"></script>
+<script src="security-gate.js?v=6.3"></script>
+<script src="security-gate-2.js?v=6.3"></script>
+<script src="wallet-profile.js?v=6.3"></script>
+<script src="wallet-profile-2.js?v=6.3"></script>
+<script src="wallet-profile-3.js?v=6.3"></script>
+<script src="wallet-withdraw.js?v=6.3"></script>
+<script src="mining-core.js?v=6.3"></script>
+<script src="mining-core-2.js?v=6.3"></script>
 <script src="royal-metaverse-fx.js?v=6.1"></script>
 <script src="notifications-client.js?v=5.3"></script>
 <script>
@@ -1200,11 +1200,6 @@
         const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
         const ecoEl = document.getElementById('economyInstitutionalStatement');
         if (ecoEl) ecoEl.innerHTML = window.ORX_ECO_STATEMENTS[lang] || window.ORX_ECO_STATEMENTS.en;
-        const lbEl = document.getElementById('leaderboardComingSoonText');
-        if (lbEl) {
-            const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N.en) || {};
-            lbEl.textContent = dict.coming_soon_dots || 'Coming soon...';
-        }
         const nickIn = document.getElementById('profileNicknameInput');
         if (nickIn) {
             const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N.en) || {};
@@ -1245,7 +1240,63 @@
             menu.classList.remove('open');
         }
     });
-    window.openLeaderboardModal = function () { window.syncDynamicLabelsByLang(); const m = document.getElementById('leaderboardModal'); if (m) m.classList.add('open'); };
+    window.loadRoyalLeaderboard = async function () {
+        const box = document.getElementById('leaderboardContentBox');
+        if (!box) return;
+        const t = window.t || function (k, f) { return f || k; };
+        const esc = typeof window.escapeOrxHtml === 'function'
+            ? window.escapeOrxHtml
+            : function (s) {
+                return String(s || '').replace(/[&<>"']/g, function (c) {
+                    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+                });
+            };
+        const safeImg = typeof window.isSafeOrxImageUrl === 'function'
+            ? window.isSafeOrxImageUrl
+            : function (u) { return /^(logo\.png\.jpg|https:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(String(u || '').trim()); };
+
+        box.innerHTML = '<div class="orx-lb-loading">' + esc(t('leaderboard_loading', 'Loading rankings...')) + '</div>';
+        if (typeof window.orxInvokeWorker !== 'function') {
+            box.innerHTML = '<div class="orx-lb-empty">' + esc(t('leaderboard_empty', 'No miners ranked yet.')) + '</div>';
+            return;
+        }
+        try {
+            const res = await window.orxInvokeWorker('get_leaderboard', {});
+            const rows = (res && res.ok && res.data && Array.isArray(res.data.leaderboard)) ? res.data.leaderboard : [];
+            if (rows.length === 0) {
+                box.innerHTML = '<div class="orx-lb-empty">' + esc(t('leaderboard_empty', 'No miners ranked yet.')) + '</div>';
+                return;
+            }
+            const sessionsLbl = esc(t('leaderboard_sessions', 'Sessions'));
+            const verifiedTitle = esc(t('leaderboard_verified_badge', 'Verified'));
+            let html = '';
+            rows.forEach(function (row) {
+                const rank = parseInt(row.rank || 0, 10);
+                const rankClass = rank === 1 ? 'top-1' : (rank === 2 ? 'top-2' : (rank === 3 ? 'top-3' : ''));
+                const rankText = rank === 1 ? '👑' : String(rank);
+                const avatarSrc = safeImg(row.avatar_url) ? row.avatar_url : 'logo.png.jpg';
+                const verifiedHtml = row.is_verified ? ('<span class="orx-lb-verified-badge" title="' + verifiedTitle + '">✓</span>') : '';
+                html += '<div class="orx-lb-row' + (row.is_self ? ' is-self' : '') + '">' +
+                    '<div class="orx-lb-rank ' + rankClass + ' ltr-num" dir="ltr">' + esc(rankText) + '</div>' +
+                    '<img class="orx-lb-avatar" src="' + esc(avatarSrc) + '" alt="" referrerpolicy="no-referrer">' +
+                    '<div class="orx-lb-info">' +
+                        '<div class="orx-lb-name">' + esc(row.display_name || 'Pioneer') + verifiedHtml + '</div>' +
+                        '<div class="orx-lb-sub"><span dir="ltr">LV ' + parseInt(row.tier_level || 1, 10) + '</span> • ' + sessionsLbl + ': <span dir="ltr">' + parseInt(row.completed_sessions || 0, 10) + '</span></div>' +
+                    '</div>' +
+                    '<div class="orx-lb-bal ltr-num" dir="ltr">' + Number(row.balance || 0).toFixed(4) + ' $ORX</div>' +
+                '</div>';
+            });
+            box.innerHTML = html;
+        } catch (err) {
+            box.innerHTML = '<div class="orx-lb-empty">' + esc(t('leaderboard_empty', 'No miners ranked yet.')) + '</div>';
+        }
+    };
+    window.openLeaderboardModal = function () {
+        window.syncDynamicLabelsByLang();
+        const m = document.getElementById('leaderboardModal');
+        if (m) m.classList.add('open');
+        window.loadRoyalLeaderboard();
+    };
     window.closeLeaderboardModal = function () { const m = document.getElementById('leaderboardModal'); if (m) m.classList.remove('open'); };
     window.updateUI = function () {
         const u = window.currentUser;
@@ -1259,7 +1310,7 @@
         if (profName) profName.textContent = u.nickname || ('Miner #' + u.tg_id);
         const profId = document.getElementById('profileTgIdDisplay');
         if (profId) profId.textContent = 'ID: ' + u.tg_id;
-        if (u.avatar_url) {
+        if (u.avatar_url && (typeof window.isSafeOrxImageUrl !== 'function' || window.isSafeOrxImageUrl(u.avatar_url))) {
             const a1 = document.getElementById('topUserAvatar'), a2 = document.getElementById('profileAvatarImg');
             if (a1) a1.src = u.avatar_url;
             if (a2) a2.src = u.avatar_url;

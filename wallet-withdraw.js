@@ -1,12 +1,21 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Withdrawal Engine (v4.5)
-// Server-First Confirmation (No Local Pre-Deduction) + Withdrawal History
+// ORXcoin ($ORX) - Sovereign Withdrawal Engine (v6.3)
+// Atomic Server Withdrawal + Idempotency Key + History via hyper-worker
 // =========================================================================
 
 window.ORX_WITHDRAW_MIN = 10.00;
 window.ORX_WITHDRAW_MAX = 200.00;
 window.ORX_WITHDRAW_FEE_RATE = 0.05;
 window.orxWithdrawInProgress = false;
+
+window.createWithdrawalIdempotencyKey = function () {
+    try {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+            return crypto.randomUUID();
+        }
+    } catch (e) {}
+    return 'wd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+};
 
 window.updateWithdrawPreview = function () {
     const input = document.getElementById('withdrawAmountInput');
@@ -38,10 +47,10 @@ window.setMaxWithdrawAmount = function () {
 
 window.submitSovereignWithdrawal = async function () {
     if (window.orxWithdrawInProgress) return;
-    const t = window.t || ((k, f) => f || k);
+    const t = window.t || function (k, f) { return f || k; };
 
     try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) {
+        if (typeof window.orxInvokeWorker !== 'function' || !window.currentUser || !window.currentUser.tg_id) {
             if (typeof window.showRoyalError === 'function') {
                 window.showRoyalError(t('conn_error', 'Connection error. Reload inside Telegram.'));
             }
@@ -77,45 +86,32 @@ window.submitSovereignWithdrawal = async function () {
         const btn = document.getElementById('requestWithdrawBtn');
         if (btn) btn.disabled = true;
 
-        const fee = parseFloat((gross * window.ORX_WITHDRAW_FEE_RATE).toFixed(6));
-        const net = parseFloat((gross - fee).toFixed(6));
-        const newBal = parseFloat((currentBal - gross).toFixed(6));
-
-        const { data: insertedRow, error: insErr } = await window.sbClient
-            .from('withdrawals')
-            .insert({
-                tg_id: window.currentUser.tg_id,
-                wallet_address: window.currentUser.wallet_address,
-                gross_amount: gross,
-                fee_amount: fee,
-                net_amount: net,
-                status: 'PENDING',
-                notified: false
-            })
-            .select()
-            .single();
-
-        if (insErr || !insertedRow) {
-            throw insErr || new Error('Withdrawal insert failed');
-        }
-
-        const { error: balErr } = await window.sbClient
-            .from('users')
-            .update({ balance: newBal })
-            .eq('tg_id', window.currentUser.tg_id);
-
-        if (balErr) {
-            await window.sbClient.from('withdrawals').delete().eq('id', insertedRow.id);
-            throw balErr;
-        }
-
-        await window.sbClient.from('user_logs').insert({
-            tg_id: window.currentUser.tg_id,
-            action_type: 'withdrawal_request',
-            amount: gross
+        const idempotencyKey = window.createWithdrawalIdempotencyKey();
+        const res = await window.orxInvokeWorker('request_withdrawal', {
+            gross_amount: gross,
+            idempotency_key: idempotencyKey
         });
 
-        window.currentUser.balance = newBal;
+        if (!res.ok) {
+            const code = res.data && res.data.code;
+            if (code === 'SOVEREIGN_REQUIRED') {
+                throw new Error(t('withdraw_locked_err', 'Connect wallet and complete Sovereign Verification first.'));
+            }
+            if (code === 'WITHDRAW_OUT_OF_RANGE') {
+                throw new Error(t('withdraw_range_err', 'Amount must be between 10.00 and 200.00 $ORX.'));
+            }
+            if (code === 'INSUFFICIENT_BALANCE') {
+                throw new Error(t('insufficient_bal_err', 'Insufficient confirmed $ORX balance.'));
+            }
+            throw new Error((res.data && res.data.error) || t('withdraw_failed_err', 'Withdrawal request failed. Balance was not deducted.'));
+        }
+
+        if (res.data && res.data.new_balance !== undefined && res.data.new_balance !== null) {
+            window.currentUser.balance = Number(res.data.new_balance);
+        } else {
+            window.currentUser.balance = parseFloat(Math.max(0, currentBal - gross).toFixed(6));
+        }
+
         if (input) input.value = '';
         window.updateWithdrawPreview();
 
@@ -125,7 +121,7 @@ window.submitSovereignWithdrawal = async function () {
     } catch (err) {
         console.error('submitSovereignWithdrawal error:', err);
         if (typeof window.showRoyalError === 'function') {
-            window.showRoyalError(t('withdraw_failed_err', 'Withdrawal request failed. Balance was not deducted.'));
+            window.showRoyalError((err && err.message) || t('withdraw_failed_err', 'Withdrawal request failed. Balance was not deducted.'));
         }
     } finally {
         window.orxWithdrawInProgress = false;
@@ -135,11 +131,12 @@ window.submitSovereignWithdrawal = async function () {
         }
     }
 };
+
 window.loadWithdrawalHistory = async function () {
     const container = document.getElementById('withdrawHistoryList') || document.getElementById('withdrawalHistoryList');
-    if (!container || !window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
+    if (!container || typeof window.orxInvokeWorker !== 'function' || !window.currentUser || !window.currentUser.tg_id) return;
 
-    const t = window.t || ((k, f) => f || k);
+    const t = window.t || function (k, f) { return f || k; };
     const esc = function (v) {
         return String(v || '').replace(/[&<>"']/g, function (c) {
             return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -147,15 +144,9 @@ window.loadWithdrawalHistory = async function () {
     };
 
     try {
-        const { data, error } = await window.sbClient
-            .from('withdrawals')
-            .select('*')
-            .eq('tg_id', window.currentUser.tg_id)
-            .order('created_at', { ascending: false })
-            .limit(15);
-
-        if (error) throw error;
-        const rows = Array.isArray(data) ? data : [];
+        const res = await window.orxInvokeWorker('get_withdrawals', {});
+        if (!res.ok) throw new Error((res.data && res.data.error) || 'Failed to load withdrawal history');
+        const rows = Array.isArray(res.data && res.data.withdrawals) ? res.data.withdrawals : [];
 
         if (rows.length === 0) {
             container.innerHTML = `<div class="empty-allies-note">${t('no_withdrawals_yet', 'No withdrawal requests yet.')}</div>`;

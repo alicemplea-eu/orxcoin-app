@@ -1,12 +1,12 @@
 // =================================================================
-// ORXcoin ($ORX) - Core Configuration & Supabase Bridge (v4.4)
+// ORXcoin ($ORX) - Core Configuration & Edge Bridge (v6.3)
 // =================================================================
 
-window.APP_VERSION = 'v4.4';
+window.APP_VERSION = 'v6.3';
 
 window.ORX_CONFIG = {
-  APP_VERSION: 'v4.4',
-  LEADERBOARD_OPEN: false,
+  APP_VERSION: 'v6.3',
+  LEADERBOARD_OPEN: true,
   BOT_USERNAME: 'ORXcoin_mine_bot',
   APP_LINK: 'https://t.me/ORXcoin_mine_bot/app',
   WEB_URL: 'https://orxcoin-app.vercel.app',
@@ -36,30 +36,15 @@ window.ORX_CONFIG = {
   WITHDRAW_FEE_RATE: 0.05,
 
   HODL_TIERS: [
-    { level: 1, minBalance: 10, taskReward: 0.005, speedBonus: 0.01 },
-    { level: 2, minBalance: 25, taskReward: 0.012, speedBonus: 0.03 },
-    { level: 3, minBalance: 50, taskReward: 0.025, speedBonus: 0.05 },
-    { level: 4, minBalance: 100, taskReward: 0.050, speedBonus: 0.10 },
-    { level: 5, minBalance: 250, taskReward: 0.120, speedBonus: 0.15 }
+    { id: 'hodl_10', level: 1, minBalance: 10, taskReward: 0.035, speedBonus: 0.05 },
+    { id: 'hodl_25', level: 2, minBalance: 25, taskReward: 0.088, speedBonus: 0.10 },
+    { id: 'hodl_50', level: 3, minBalance: 50, taskReward: 0.175, speedBonus: 0.15 },
+    { id: 'hodl_100', level: 4, minBalance: 100, taskReward: 0.350, speedBonus: 0.25 },
+    { id: 'hodl_250', level: 5, minBalance: 250, taskReward: 0.875, speedBonus: 0.25 }
   ],
 
-  DAILY_REWARDS: [0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.050]
+  DAILY_REWARDS: [0.005, 0.008, 0.012, 0.016, 0.022, 0.030, 0.050]
 };
-
-window.supabaseClient = null;
-
-window.initOrxSupabase = function () {
-  if (window.supabaseClient) return window.supabaseClient;
-  if (window.supabase && typeof window.supabase.createClient === 'function') {
-    window.supabaseClient = window.supabase.createClient(
-      window.ORX_CONFIG.SUPABASE_URL,
-      window.ORX_CONFIG.SUPABASE_KEY
-    );
-  }
-  return window.supabaseClient;
-};
-
-window.initOrxSupabase();
 
 window.normalizeTimestampMs = function (val) {
   const num = Number(val || 0);
@@ -69,13 +54,12 @@ window.normalizeTimestampMs = function (val) {
 
 window.getHodlSpeedBonus = function (balance) {
   const bal = Number(balance || 0);
-  let bonus = 0;
-  for (const tier of window.ORX_CONFIG.HODL_TIERS) {
-    if (bal >= tier.minBalance) {
-      bonus = tier.speedBonus;
-    }
-  }
-  return bonus;
+  if (bal >= 100) return 0.25;
+  if (bal >= 50) return 0.15;
+  if (bal >= 25) return 0.10;
+  if (bal >= 10) return 0.05;
+  if (bal >= 1) return 0.02;
+  return 0;
 };
 
 window.generateDeviceHash = async function () {
@@ -96,7 +80,7 @@ window.generateDeviceHash = async function () {
         new TextEncoder().encode(raw)
       );
       return Array.from(new Uint8Array(buf))
-        .map((b) => b.toString(16).padStart(2, '0'))
+        .map(function (b) { return b.toString(16).padStart(2, '0'); })
         .join('');
     }
     let hash = 0;
@@ -109,8 +93,11 @@ window.generateDeviceHash = async function () {
     return 'unknown_device';
   }
 };
+
 window.callHyperWorker = async function (payload) {
   try {
+    const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+    const bodyPayload = Object.assign({ initData: initData }, payload || {});
     const res = await fetch(window.ORX_CONFIG.HYPER_WORKER_URL, {
       method: 'POST',
       headers: {
@@ -118,7 +105,7 @@ window.callHyperWorker = async function (payload) {
         apikey: window.ORX_CONFIG.SUPABASE_KEY,
         Authorization: 'Bearer ' + window.ORX_CONFIG.SUPABASE_KEY
       },
-      body: JSON.stringify(payload || {})
+      body: JSON.stringify(bodyPayload)
     });
     return await res.json();
   } catch (err) {

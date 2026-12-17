@@ -2,7 +2,7 @@
    ORXcoin ($ORX) — Royal Protocol Extended Stylesheet (v4.7 - Part 1)
    ========================================================================== */
 
-/* 1. Royal Double Gate (Slow 8.5s Center-Split Opening) */
+/* 1. Royal Double Gate (2.2s Center-Split Opening) */
 #royalGateOverlay {
   position: fixed;
   inset: 0;
@@ -14,7 +14,7 @@
   direction: ltr !important;
   padding: 0;
   margin: 0;
-  background: transparent;
+  background: #02050d;
   overflow: hidden;
   pointer-events: auto;
 }
@@ -29,7 +29,7 @@
   background-size: 200% 100%;
   background-repeat: no-repeat;
   box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.92);
-  transition: transform 8.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 

@@ -1,6 +1,6 @@
 // =========================================================================
-// ORXcoin ($ORX) - Triangular Referral Pyramid (10% / 5%) & Allies (v4.6)
-// Sub-module for wallet-profile.js
+// ORXcoin ($ORX) - Triangular Referral Pyramid (10% / 5%) & Allies (v6.3)
+// Privacy-Masked Referrals via hyper-worker (Zero tg_id Exposure)
 // =========================================================================
 
 window.orxRefTr = function (key, fallbackEn) {
@@ -16,41 +16,33 @@ window.orxRefTr = function (key, fallbackEn) {
 
 window.loadReferralHierarchy = async function () {
     try {
-        if (!window.sbClient || !window.currentUser || !window.currentUser.tg_id) return;
-        const myId = window.currentUser.tg_id;
+        if (typeof window.orxInvokeWorker !== 'function' || !window.currentUser || !window.currentUser.tg_id) return;
 
-        const { data: tier1List, error: err1 } = await window.sbClient
-            .from('users')
-            .select('tg_id, nickname, username, is_verified, completed_sessions, created_at')
-            .eq('referred_by', myId)
-            .order('created_at', { ascending: false });
-
-        if (err1) throw err1;
-        const directAllies = Array.isArray(tier1List) ? tier1List : [];
-        const verifiedDirect = directAllies.filter(u => Boolean(u.is_verified));
-
-        let tier2Allies = [];
-        if (directAllies.length > 0) {
-            const tier1Ids = directAllies.map(u => u.tg_id);
-            const { data: tier2Data, error: err2 } = await window.sbClient
-                .from('users')
-                .select('tg_id, is_verified')
-                .in('referred_by', tier1Ids);
-
-            if (!err2 && Array.isArray(tier2Data)) {
-                tier2Allies = tier2Data;
-            }
+        const res = await window.orxInvokeWorker('get_referrals', {});
+        if (!res.ok || !res.data) {
+            throw new Error((res.data && res.data.error) || 'Failed to load referrals');
         }
+
+        const directAllies = Array.isArray(res.data.allies) ? res.data.allies : [];
+        const directCount = Number.isFinite(Number(res.data.direct_count))
+            ? Number(res.data.direct_count)
+            : directAllies.length;
+        const verifiedCount = Number.isFinite(Number(res.data.verified_count))
+            ? Number(res.data.verified_count)
+            : directAllies.filter(function (u) { return Boolean(u.is_verified); }).length;
+        const tier2Count = Number.isFinite(Number(res.data.tier2_count))
+            ? Number(res.data.tier2_count)
+            : 0;
 
         const invitedCountEl = document.getElementById('invitedCountDisplay');
         const verifiedCountEl = document.getElementById('verifiedCountDisplay');
         const profileRefEl = document.getElementById('profileReferralsDisplay');
-        window.orxDirectAlliesCount = directAllies.length;
-        if (invitedCountEl) invitedCountEl.textContent = String(directAllies.length);
-        if (verifiedCountEl) verifiedCountEl.textContent = String(verifiedDirect.length);
-        if (profileRefEl) profileRefEl.textContent = String(directAllies.length);
+        window.orxDirectAlliesCount = directCount;
+        if (invitedCountEl) invitedCountEl.textContent = String(directCount);
+        if (verifiedCountEl) verifiedCountEl.textContent = String(verifiedCount);
+        if (profileRefEl) profileRefEl.textContent = String(directCount);
 
-        window.renderTriangularReferralPyramid(directAllies, tier2Allies);
+        window.renderTriangularReferralPyramid(directAllies, tier2Count);
         window.renderDirectAlliesList(directAllies);
     } catch (err) {
         console.error('loadReferralHierarchy error:', err);
@@ -66,7 +58,7 @@ window.escapeOrxHtml = function (str) {
         .replace(/'/g, '&#39;');
 };
 
-window.renderTriangularReferralPyramid = function (tier1Allies, tier2Allies) {
+window.renderTriangularReferralPyramid = function (tier1Allies, tier2AlliesOrCount) {
     const box = document.getElementById('referralPyramidContainer');
     if (!box) return;
 
@@ -75,8 +67,8 @@ window.renderTriangularReferralPyramid = function (tier1Allies, tier2Allies) {
             ? window.currentUser.nickname
             : window.orxRefTr('you_commander', 'You (Commander)')
     );
-    const t1Count = tier1Allies.length;
-    const t2Count = tier2Allies.length;
+    const t1Count = Array.isArray(tier1Allies) ? tier1Allies.length : Number(tier1Allies || 0);
+    const t2Count = Array.isArray(tier2AlliesOrCount) ? tier2AlliesOrCount.length : Number(tier2AlliesOrCount || 0);
 
     box.innerHTML = `
     <div class="royal-pyramid-wrapper">
@@ -118,6 +110,7 @@ window.renderTriangularReferralPyramid = function (tier1Allies, tier2Allies) {
         </div>
     </div>`;
 };
+
 window.renderDirectAlliesList = function (allies) {
     const listEl = document.getElementById('invitedAlliesList');
     if (!listEl) return;
@@ -128,13 +121,14 @@ window.renderDirectAlliesList = function (allies) {
     }
 
     let html = '';
-    allies.forEach(function (ally) {
+    allies.forEach(function (ally, idx) {
         const verified = Boolean(ally.is_verified);
         const dotClass = verified ? 'status-dot-green' : 'status-dot-red';
         const statusText = verified ? window.orxRefTr('verified_short', 'Verified') : window.orxRefTr('pending_short', 'Pending');
         const safeNick = ally.nickname ? window.escapeOrxHtml(ally.nickname) : '';
         const safeUser = ally.username ? window.escapeOrxHtml(ally.username) : '';
-        const displayName = safeNick || (safeUser ? ('<span dir="ltr">@' + safeUser + '</span>') : ('<span dir="ltr">Miner #' + parseInt(ally.tg_id || 0, 10) + '</span>'));
+        const aliasNum = parseInt(ally.alias_index || (idx + 1), 10);
+        const displayName = safeNick || (safeUser ? ('<span dir="ltr">@' + safeUser + '</span>') : ('<span dir="ltr">Pioneer #' + aliasNum + '</span>'));
 
         html += `
         <div class="ally-row-card">

@@ -22,7 +22,7 @@ body {
   align-items: center !important;
   justify-content: center !important;
   overflow: hidden !important;
-  background: transparent !important;
+  background: #02050d !important;
   opacity: 1 !important;
   visibility: visible !important;
   transition: opacity 0.4s ease 2.2s, visibility 0.4s ease 2.2s !important;

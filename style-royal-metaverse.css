@@ -52,7 +52,7 @@ body.home-tab-active {
   pointer-events: auto !important;
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.65s ease 7.25s, visibility 0.65s ease 7.25s, background 1.4s ease !important;
+  transition: opacity 0.4s ease 2.2s, visibility 0.4s ease 2.2s !important;
 }
 
 #royalGateOverlay .gate-door {
@@ -67,7 +67,7 @@ body.home-tab-active {
   backface-visibility: hidden !important;
   will-change: transform !important;
   pointer-events: none !important;
-  transition: transform 7.45s cubic-bezier(0.26, 0.08, 0.16, 1) !important;
+  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 #royalGateOverlay .gate-door-left {
@@ -330,7 +330,6 @@ body.home-tab-active {
   pointer-events: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
-  background: transparent !important;
 }
 
 #royalGateOverlay.gate-doors-open .gate-door-left {
@@ -572,7 +571,7 @@ body.rtl-mode .miner-chip-arrow svg {
   max-width: 640px;
   margin: 0 auto;
   padding-top: 6px;
-  padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important;
   overflow: visible;
 }
 
@@ -666,7 +665,7 @@ body.rtl-mode .miner-chip-arrow svg {
   width: 100% !important;
   height: 100% !important;
   max-height: none !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center center !important;
   display: block !important;
   margin: 0 !important;

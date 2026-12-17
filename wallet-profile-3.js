@@ -1,6 +1,6 @@
 // =========================================================================
-// ORXcoin ($ORX) - Profile Nickname, Avatar Presets/Upload, Stats & TON HODL Sync
-// Sub-module for wallet-profile.js
+// ORXcoin ($ORX) - Profile Nickname, Avatar Presets/Upload, Stats & TON HODL Sync (v6.3)
+// Zero Client LocalStorage Caches & Zero Direct DB/TonAPI Calls
 // =========================================================================
 
 window.ORX_PENDING_AVATAR_URL = null;
@@ -21,7 +21,7 @@ window.isSafeOrxImageUrl = function (url) {
     const trimmed = url.trim();
     if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) return true;
     if (/^data:image\/svg\+xml;utf8,/i.test(trimmed) && !/<script|on\w+=/i.test(trimmed)) return true;
-    if (/^(logo\.png\.jpg|[a-zA-Z0-9_.-]+\.(png|jpg|jpeg|webp))/i.test(trimmed)) return true;
+    if (/^(logo\.png\.jpg|[a-zA-Z0-9_.-]+\.(png|jpg|jpeg|webp))(\?v=[0-9.]+)?$/i.test(trimmed)) return true;
     if (/^https:\/\//i.test(trimmed)) return true;
     return false;
 };
@@ -85,9 +85,7 @@ window.getOrxRoyalPresetAvatars = function () {
 
 window.enforceRoyalBrandAvatars = function () {
     const user = window.currentUser || {};
-    const tgId = user.tg_id || '';
-    const cachedAvatar = tgId ? (localStorage.getItem('orx_custom_avatar_' + tgId) || '') : '';
-    const rawAvatar = window.ORX_PENDING_AVATAR_URL || user.avatar_url || cachedAvatar || 'logo.png.jpg?v=4.9';
+    const rawAvatar = window.ORX_PENDING_AVATAR_URL || user.avatar_url || 'logo.png.jpg?v=4.9';
     const avatarUrl = window.isSafeOrxImageUrl(rawAvatar) ? rawAvatar : 'logo.png.jpg?v=4.9';
 
     ['topUserAvatar', 'profileAvatarImg', 'headerUserAvatar', 'profileUserAvatar'].forEach(function (id) {
@@ -190,19 +188,23 @@ window.selectRoyalPresetAvatar = async function (presetSrc) {
     window.renderOrxAvatarPresets();
 
     const user = window.currentUser;
-    if (user && user.tg_id) {
-        try { localStorage.setItem('orx_custom_avatar_' + user.tg_id, presetSrc); } catch (e) {}
-        if (window.sbClient) {
-            try {
-                const { error } = await window.sbClient
-                    .from('users')
-                    .update({ avatar_url: presetSrc })
-                    .eq('tg_id', user.tg_id);
-                if (!error) {
-                    user.avatar_url = presetSrc;
-                    window.ORX_PENDING_AVATAR_URL = null;
-                }
-            } catch (e) {}
+    if (user && user.tg_id && typeof window.orxInvokeWorker === 'function') {
+        try {
+            const res = await window.orxInvokeWorker('update_profile', { avatar_url: presetSrc });
+            if (res.ok && res.data && res.data.profile) {
+                user.avatar_url = res.data.profile.avatar_url || presetSrc;
+                window.ORX_PENDING_AVATAR_URL = null;
+            } else if (res.ok) {
+                user.avatar_url = presetSrc;
+                window.ORX_PENDING_AVATAR_URL = null;
+            } else {
+                throw new Error((res.data && res.data.error) || 'Failed to update avatar');
+            }
+        } catch (e) {
+            if (typeof window.showRoyalError === 'function') {
+                window.showRoyalError(window.orxProfTr('avatar_save_failed', 'Failed to update profile avatar.'));
+            }
+            return;
         }
     }
     if (typeof window.playTaskTone === 'function') window.playTaskTone();
@@ -211,9 +213,7 @@ window.selectRoyalPresetAvatar = async function (presetSrc) {
 
 window.syncProfileInputsFromUser = function () {
     const user = window.currentUser || {};
-    const tgId = user.tg_id || '';
-    const cachedNick = tgId ? (localStorage.getItem('orx_custom_nick_' + tgId) || '') : '';
-    const effectiveNick = user.nickname || cachedNick || '';
+    const effectiveNick = user.nickname || '';
 
     const nickInput = document.getElementById('profileNicknameInput');
     if (nickInput && effectiveNick && document.activeElement !== nickInput) {
@@ -239,37 +239,32 @@ window.saveRoyalNickname = async function () {
 
     const user = window.currentUser;
     const tgId = user && user.tg_id ? user.tg_id : null;
-    const pendingAvatar = window.ORX_PENDING_AVATAR_URL || (user && user.avatar_url) || (tgId ? localStorage.getItem('orx_custom_avatar_' + tgId) : null);
+    const pendingAvatar = window.ORX_PENDING_AVATAR_URL || (user && user.avatar_url) || null;
 
     try {
         if (saveBtn) saveBtn.disabled = true;
 
-        if (tgId) {
-            try { localStorage.setItem('orx_custom_nick_' + tgId, cleanName); } catch (e) {}
-            if (pendingAvatar && window.isSafeOrxImageUrl(pendingAvatar)) {
-                try { localStorage.setItem('orx_custom_avatar_' + tgId, pendingAvatar); } catch (e) {}
-            }
-        }
-
-        if (window.sbClient && tgId) {
+        if (typeof window.orxInvokeWorker === 'function' && tgId) {
             const updatePayload = { nickname: cleanName };
             if (pendingAvatar && window.isSafeOrxImageUrl(pendingAvatar)) {
                 updatePayload.avatar_url = pendingAvatar;
             }
-            const { error } = await window.sbClient
-                .from('users')
-                .update(updatePayload)
-                .eq('tg_id', tgId);
-            if (error) throw error;
-
-            window.currentUser.nickname = cleanName;
-            if (updatePayload.avatar_url) {
-                window.currentUser.avatar_url = updatePayload.avatar_url;
+            const res = await window.orxInvokeWorker('update_profile', updatePayload);
+            if (!res.ok) {
+                throw new Error((res.data && res.data.error) || 'Failed to save nickname');
+            }
+            const prof = (res.data && res.data.profile) || {};
+            window.currentUser.nickname = prof.nickname || cleanName;
+            if (prof.avatar_url || updatePayload.avatar_url) {
+                window.currentUser.avatar_url = prof.avatar_url || updatePayload.avatar_url;
                 window.ORX_PENDING_AVATAR_URL = null;
             }
         } else if (window.currentUser) {
             window.currentUser.nickname = cleanName;
-            if (pendingAvatar) window.currentUser.avatar_url = pendingAvatar;
+            if (pendingAvatar && window.isSafeOrxImageUrl(pendingAvatar)) {
+                window.currentUser.avatar_url = pendingAvatar;
+                window.ORX_PENDING_AVATAR_URL = null;
+            }
         }
 
         if (typeof window.playTaskTone === 'function') window.playTaskTone();
@@ -299,7 +294,6 @@ window.handleRoyalAvatarUpload = function (event) {
     const file = event && event.target && event.target.files && event.target.files[0];
     if (!file) return;
 
-    // Validate image MIME type (block svg/scripts)
     if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type || '')) {
         if (typeof window.showRoyalError === 'function') {
             window.showRoyalError(window.orxProfTr('avatar_save_failed', 'Please select a valid JPG, PNG, or WEBP photo.'));
@@ -318,7 +312,6 @@ window.handleRoyalAvatarUpload = function (event) {
                 canvas.height = size;
                 const ctx = canvas.getContext('2d');
 
-                // Center square crop so uploaded portraits look crisp in circular frames
                 const minDim = Math.min(img.width, img.height);
                 const sx = Math.max(0, (img.width - minDim) * 0.5);
                 const sy = Math.max(0, (img.height - minDim) * 0.5);
@@ -332,17 +325,14 @@ window.handleRoyalAvatarUpload = function (event) {
                 window.toggleAvatarPickerDrawer(false);
 
                 const user = window.currentUser;
-                if (user && user.tg_id) {
-                    try { localStorage.setItem('orx_custom_avatar_' + user.tg_id, compressedDataUrl); } catch (storageErr) {}
-                    if (window.sbClient) {
-                        const { error } = await window.sbClient
-                            .from('users')
-                            .update({ avatar_url: compressedDataUrl })
-                            .eq('tg_id', user.tg_id);
-                        if (error) throw error;
-                        user.avatar_url = compressedDataUrl;
-                        window.ORX_PENDING_AVATAR_URL = null;
+                if (user && user.tg_id && typeof window.orxInvokeWorker === 'function') {
+                    const res = await window.orxInvokeWorker('update_profile', { avatar_url: compressedDataUrl });
+                    if (!res.ok) {
+                        throw new Error((res.data && res.data.error) || 'Failed to save avatar');
                     }
+                    const prof = (res.data && res.data.profile) || {};
+                    user.avatar_url = prof.avatar_url || compressedDataUrl;
+                    window.ORX_PENDING_AVATAR_URL = null;
                 }
 
                 if (typeof window.playTaskTone === 'function') window.playTaskTone();
@@ -385,40 +375,16 @@ window.syncOnChainOrxHodlBalance = async function () {
     const isConnected = Boolean(walletAddr && String(walletAddr).trim().length > 20);
     window.ORX_WALLET_CONNECTED = isConnected;
 
-    if (isConnected) {
-        let timerId = null;
+    if (typeof window.orxInvokeWorker === 'function' && window.currentUser && window.currentUser.tg_id) {
         try {
-            const apiUrl = 'https://tonapi.io/v2/accounts/' + encodeURIComponent(String(walletAddr).trim()) + '/jettons';
-            const controller = typeof AbortController === 'function' ? new AbortController() : null;
-            if (controller) timerId = setTimeout(function () { controller.abort(); }, 7000);
-            const resp = await fetch(apiUrl, controller ? { signal: controller.signal } : undefined);
-            if (resp.ok) {
-                const data = await resp.json();
-                const balances = Array.isArray(data && data.balances) ? data.balances : [];
-                const targetMaster = String(window.ORX_JETTON_MASTER || '').trim().toLowerCase();
-                let orxJetton = null;
-                if (targetMaster) {
-                    orxJetton = balances.find(function (j) {
-                        const addr = (j.jetton && j.jetton.address ? String(j.jetton.address) : '').trim().toLowerCase();
-                        return addr === targetMaster;
-                    });
-                }
-                if (!orxJetton) {
-                    orxJetton = balances.find(function (j) {
-                        const sym = (j.jetton && j.jetton.symbol ? String(j.jetton.symbol) : '').toUpperCase().trim();
-                        return sym === 'ORX' || sym === '$ORX' || sym === 'ORXCOIN';
-                    });
-                }
-                if (orxJetton && orxJetton.balance) {
-                    const decimals = Number(orxJetton.jetton && orxJetton.jetton.decimals) || 9;
-                    const parsed = Number(orxJetton.balance) / Math.pow(10, decimals);
-                    if (Number.isFinite(parsed) && parsed >= 0) onChainOrx = parsed;
-                }
+            const res = await window.orxInvokeWorker('get_hodl_state', {});
+            if (res.ok && res.data) {
+                window.ORX_HODL_CONTRACT_PENDING = Boolean(res.data.contract_pending);
+                const parsed = Number(res.data.onchain_balance || 0);
+                onChainOrx = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
             }
         } catch (e) {
             onChainOrx = 0;
-        } finally {
-            if (timerId) clearTimeout(timerId);
         }
     }
 

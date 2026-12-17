@@ -199,8 +199,7 @@ window.saveAndApplyLanguage = async function (langCode) {
   document.documentElement.dir = (clean === 'ar' || clean === 'fa') ? 'rtl' : 'ltr';
   if (typeof window.applyTranslations === 'function') window.applyTranslations(clean);
   if (typeof window.refreshAllUI === 'function') window.refreshAllUI();
-  const sb = window.initOrxSupabase && window.initOrxSupabase();
-  if (sb && window.ORX_STATE && window.ORX_STATE.tgId && !window.ORX_STATE.isGuest) {
-    try { await sb.from('users').update({ lang: clean, updated_at: new Date().toISOString() }).eq('tg_id', window.ORX_STATE.tgId); } catch (e) {}
+  if (typeof window.orxInvokeWorker === 'function' && window.ORX_STATE && window.ORX_STATE.tgId && !window.ORX_STATE.isGuest) {
+    try { await window.orxInvokeWorker('set_language', { lang: clean }); } catch (e) {}
   }
 };
