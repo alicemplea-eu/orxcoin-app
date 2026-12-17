@@ -38,12 +38,26 @@ function logPass(name) {
   }
 
   // Check CSS balanced braces across main royal stylesheets
-  for (const cssFile of ['style-royal-economy-notify.css', 'style-royal-ext-5.css', 'style-royal-metaverse.css']) {
+  for (const cssFile of ['style-royal-nav.css', 'style-royal-economy-notify.css', 'style-royal-ext-5.css', 'style-royal-metaverse.css']) {
     const css = fs.readFileSync(path.join(ROOT, cssFile), 'utf8');
     const opens = (css.match(/\{/g) || []).length;
     const closes = (css.match(/\}/g) || []).length;
     assert.strictEqual(opens, closes, `Unbalanced CSS braces in ${cssFile} (${opens} vs ${closes})`);
   }
+
+  // Verify bottom nav grid conflict was removed from style-royal-ext-5.css
+  const ext5Css = fs.readFileSync(path.join(ROOT, 'style-royal-ext-5.css'), 'utf8');
+  assert(!/nav\.bottom-nav\s*\{/.test(ext5Css), 'style-royal-ext-5.css must NOT override nav.bottom-nav grid layout');
+
+  // Verify SQL migration & Edge Function define the 5 canonical HODL tiers and server RPC
+  const hodlSql = fs.readFileSync(path.join(ROOT, 'supabase/migrations/20261217_hodl_5_tiers.sql'), 'utf8');
+  for (const tid of ['hodl_10', 'hodl_25', 'hodl_50', 'hodl_100', 'hodl_250']) {
+    assert(hodlSql.includes(`'${tid}'`), `SQL migration missing tier ${tid}`);
+  }
+  assert(hodlSql.includes('claim_orx_hodl_task'), 'SQL migration missing claim_orx_hodl_task RPC');
+
+  const workerTs = fs.readFileSync(path.join(ROOT, 'supabase/functions/hyper-worker/index.ts'), 'utf8');
+  assert(workerTs.includes('claim_hodl_task') && workerTs.includes('get_hodl_state') && workerTs.includes('fetchOnChainOrxBalance'), 'hyper-worker missing server-side HODL verification actions');
 
   // Check all 11 i18n languages for notification + profile/tasks/economy keys
   const sandbox = {
@@ -65,16 +79,27 @@ function logPass(name) {
     'rank_beginner', 'rank_pioneer', 'rank_royal', 'avatar_picker_title', 'upload_from_device',
     'royal_presets_lbl', 'saved_btn', 'daily_checkin_title', 'daily_streak_badge', 'daily_streak_sub',
     'hodl_wallet_bal_lbl', 'hodl_connect_prompt', 'hodl_wallet_req_err',
+    'hodl_t1', 'hodl_t2', 'hodl_t3', 'hodl_t4', 'hodl_t5',
     'eco_brand_sub', 'eco_ton_sub', 'eco_project_heading', 'eco_rocket_body',
     'eco_pillar_1', 'eco_pillar_2', 'eco_pillar_3', 'eco_pillar_4',
     'eco_handshake_quote', 'eco_handshake_cta'
   ];
   const langs = ['en', 'ar', 'ru', 'fa', 'tr', 'fr', 'es', 'de', 'hi', 'zh', 'pt'];
+  const expectedHodlNumbers = [
+    ['hodl_t1', '10.00 $ORX'],
+    ['hodl_t2', '25.00 $ORX'],
+    ['hodl_t3', '50.00 $ORX'],
+    ['hodl_t4', '100.00 $ORX'],
+    ['hodl_t5', '250.00 $ORX']
+  ];
   for (const lang of langs) {
     const dict = sandbox.window.ORX_I18N[lang];
     assert(dict, `Missing language dict ${lang}`);
     for (const k of requiredKeys) {
       assert(typeof dict[k] === 'string' && dict[k].trim().length > 0, `Missing i18n key ${k} in ${lang}`);
+    }
+    for (const [hk, amtTxt] of expectedHodlNumbers) {
+      assert(dict[hk].includes(amtTxt), `Expected ${hk} in ${lang} to include "${amtTxt}", got "${dict[hk]}"`);
     }
   }
 
@@ -625,50 +650,135 @@ class SimulatedBackend {
   assert.strictEqual((gridHtml.match(/day-lit/g) || []).length, 7, 'After Day 7 cycle ends, next cycle resets all 7 lit');
   logPass('Test 14: 7-Day check-in dims sequential D1..D7 and restarts cleanly after Day 7');
 
-  // Test 15: 30x Speed Boost card removed from #earnTab + HODL reads ONLY connected TON wallet $ORX
+  // Test 15: 30x card removed + 5-tier HODL (10/25/50/100/250 ORX) + independent 24h cooldown + legacy isolation
   const taskEls = new Map([
     ['royalVideoTasksList', { innerHTML: '' }],
     ['hodlQuestsList', { innerHTML: '' }]
   ]);
   let lastHodlError = '';
+  let simulatedNowMs = 1765900000000;
+  let mockUserLogs = [];
   const tasksSandbox = {
     window: {
-      ORX_I18N: { en: { hodl_wallet_bal_lbl: 'Connected TON Wallet $ORX', connect_wallet: 'Connect TON Wallet' } },
+      ORX_I18N: {
+        en: {
+          hodl_wallet_bal_lbl: 'Connected TON Wallet $ORX',
+          connect_wallet: 'Connect TON Wallet',
+          hodl_t1: 'Hold 10.00 $ORX',
+          hodl_t2: 'Hold 25.00 $ORX',
+          hodl_t3: 'Hold 50.00 $ORX',
+          hodl_t4: 'Hold 100.00 $ORX',
+          hodl_t5: 'Hold 250.00 $ORX'
+        }
+      },
       currentUser: { tg_id: 888, balance: 150.0, wallet_address: null },
       ORX_ONCHAIN_BALANCE: 0,
+      getOrxServerNowMs: () => simulatedNowMs,
       showRoyalError: (msg) => { lastHodlError = msg; },
       sbClient: {
-        from: () => ({
-          update: (p) => { tasksSandbox.window._dbBalanceUpdate = p.balance; return { eq: async () => ({ error: null }) }; },
-          insert: async () => ({ error: null })
-        })
+        from: (table) => {
+          if (table === 'user_logs') {
+            return {
+              select: () => {
+                const eqFilters = [];
+                const chain = {
+                  eq: (col, val) => { eqFilters.push([col, val]); return chain; },
+                  gte: () => chain,
+                  order: () => chain,
+                  limit: async () => ({
+                    data: mockUserLogs.filter((row) => eqFilters.every(([c, v]) => row[c] === v)),
+                    error: null
+                  })
+                };
+                return chain;
+              },
+              insert: async (row) => {
+                mockUserLogs.push({ ...row, created_at: new Date(simulatedNowMs).toISOString() });
+                return { error: null };
+              }
+            };
+          }
+          return {
+            update: (p) => { tasksSandbox.window._dbBalanceUpdate = p.balance; return { eq: async () => ({ error: null }) }; }
+          };
+        }
       }
     },
     localStorage: mockLocalStorage,
-    document: { getElementById: (id) => taskEls.get(id) || null },
+    document: { getElementById: (id) => taskEls.get(id) || null, querySelectorAll: () => [] },
     setInterval: () => 0
   };
   tasksSandbox.window.window = tasksSandbox.window;
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'mining-tasks.js'), 'utf8'), tasksSandbox, { filename: 'mining-tasks.js' });
+
+  // Verify exact 5 tiers (10/25/50/100/250 -> 0.035/0.088/0.175/0.350/0.875) & removal of 1 & 5 ORX
+  assert.strictEqual(
+    JSON.stringify(Array.from(tasksSandbox.window.ORX_HODL_TIERS, (t) => [t.id, t.req, t.reward])),
+    JSON.stringify([
+      ['hodl_10', 10, 0.035],
+      ['hodl_25', 25, 0.088],
+      ['hodl_50', 50, 0.175],
+      ['hodl_100', 100, 0.350],
+      ['hodl_250', 250, 0.875]
+    ]),
+    'HODL tiers must strictly match the 5 canonical 10/25/50/100/250 schedule'
+  );
 
   tasksSandbox.window.renderVideoBoostTasks();
   const videoHtml = taskEls.get('royalVideoTasksList').innerHTML;
   assert(videoHtml.includes('triggerVisionAd'), 'Royal Vision task must remain');
   assert(!videoHtml.includes('triggerBoostAd') && !videoHtml.includes('0/30'), '30x boost card must be removed from Tasks tab');
 
+  // Legacy logs from today's old 1/5/10/25/50 tasks must NOT block the new canonical 5 tiers
+  mockUserLogs = [
+    { action_type: 'hodl_hodl_1', created_at: new Date(simulatedNowMs - 3600000).toISOString() },
+    { action_type: 'hodl_1', created_at: new Date(simulatedNowMs - 3600000).toISOString() },
+    { action_type: 'hodl_3', created_at: new Date(simulatedNowMs - 3600000).toISOString() }
+  ];
+  await tasksSandbox.window.loadCompletedTasksFromDB();
+  assert.strictEqual(tasksSandbox.window.orxHodlClaimedAtMap.size, 0, 'Legacy hodl_1..5 / hodl_hodl_1..5 records must not block new 5 tiers');
+
   // Disconnected wallet despite 150 bot balance -> wallet balance shows 0.00 $ORX & claim rejected
   tasksSandbox.window.renderDailyHodlTasks();
   const disconnectedHtml = taskEls.get('hodlQuestsList').innerHTML;
   assert(disconnectedHtml.includes('0.00 $ORX') && disconnectedHtml.includes('connectSovereignWallet'));
-  await tasksSandbox.window.claimSingleHodlTask('hodl_1', 1, 0.005);
+  await tasksSandbox.window.claimSingleHodlTask('hodl_10');
   assert(lastHodlError.length > 0 && !tasksSandbox.window._dbBalanceUpdate, 'Bot balance must NEVER unlock HODL without connected wallet');
 
-  // Connected wallet with 5.5 on-chain $ORX -> unlocks tier 1 (1 $ORX) & tier 2 (5 $ORX), adds reward to bot balance
+  // Connected wallet with 60 on-chain $ORX -> unlocks 10, 25, and 50 ORX tiers independently (100 & 250 stay locked)
   tasksSandbox.window.currentUser.wallet_address = 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ';
-  tasksSandbox.window.ORX_ONCHAIN_BALANCE = 5.5;
-  await tasksSandbox.window.claimSingleHodlTask('hodl_2', 5, 0.015);
-  assert.strictEqual(tasksSandbox.window.currentUser.balance, 150.015, 'HODL reward must credit cleanly onto user bot balance');
-  logPass('Test 15: 30x card removed from Tasks & HODL strictly validates on-chain TON wallet balance');
+  tasksSandbox.window.ORX_ONCHAIN_BALANCE = 60.0;
+  tasksSandbox.window.renderDailyHodlTasks();
+  let hodlHtml = taskEls.get('hodlQuestsList').innerHTML;
+  assert(hodlHtml.includes("claimSingleHodlTask('hodl_10'"), '10 ORX tier should be claimable at 60 ORX');
+  assert(hodlHtml.includes("claimSingleHodlTask('hodl_25'"), '25 ORX tier should be claimable at 60 ORX');
+  assert(hodlHtml.includes("claimSingleHodlTask('hodl_50'"), '50 ORX tier should be claimable at 60 ORX');
+  assert(hodlHtml.includes('60.00 / 100 $ORX') && hodlHtml.includes('60.00 / 250 $ORX'), '100 and 250 tiers must remain locked at 60 ORX');
+
+  // Claim Tier 1 (10 ORX -> +0.035) & Tier 2 (25 ORX -> +0.088) independently
+  mockUserLogs = [];
+  await tasksSandbox.window.claimSingleHodlTask('hodl_10');
+  assert.strictEqual(tasksSandbox.window.currentUser.balance, 150.035, 'Tier 1 must credit +0.035 ORX');
+  await tasksSandbox.window.claimSingleHodlTask('hodl_25');
+  assert.strictEqual(tasksSandbox.window.currentUser.balance, 150.123, 'Tier 2 must credit +0.088 ORX independently');
+
+  // Tier 3 (50 ORX) remains claimable right away; Tier 1 (10 ORX) is blocked by 24h cooldown
+  lastHodlError = '';
+  const logsForTier1 = mockUserLogs.filter((l) => l.action_type === 'hodl_10');
+  mockUserLogs = logsForTier1;
+  await tasksSandbox.window.claimSingleHodlTask('hodl_10');
+  assert.strictEqual(tasksSandbox.window.currentUser.balance, 150.123, 'Duplicate Tier 1 claim within 24h must be blocked');
+  assert(lastHodlError.length > 0, 'Duplicate claim must show cooldown error');
+
+  // Advance clock +24h + 1s -> Tier 1 renews cleanly!
+  simulatedNowMs += (24 * 60 * 60 * 1000) + 1000;
+  mockUserLogs = [];
+  tasksSandbox.window.renderDailyHodlTasks();
+  hodlHtml = taskEls.get('hodlQuestsList').innerHTML;
+  assert(hodlHtml.includes("claimSingleHodlTask('hodl_10'"), 'Tier 1 must renew automatically after 24h');
+  await tasksSandbox.window.claimSingleHodlTask('hodl_10');
+  assert.strictEqual(tasksSandbox.window.currentUser.balance, 150.158, 'Tier 1 must credit +0.035 ORX again after 24h');
+  logPass('Test 15: 30x card removed, 5-tier HODL (10/25/50/100/250 ORX), independent 24h cooldown & legacy isolation verified');
 
   // Test 16: wallet-profile-3.js XSS URL guard + nickname/avatar DB save
   const profDom = new Map([

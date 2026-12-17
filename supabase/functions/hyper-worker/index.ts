@@ -14,6 +14,65 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
+const HODL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+const ORX_HODL_TIERS: Record<string, { id: string; req: number; reward: number }> = {
+  hodl_10: { id: 'hodl_10', req: 10, reward: 0.035 },
+  hodl_25: { id: 'hodl_25', req: 25, reward: 0.088 },
+  hodl_50: { id: 'hodl_50', req: 50, reward: 0.175 },
+  hodl_100: { id: 'hodl_100', req: 100, reward: 0.350 },
+  hodl_250: { id: 'hodl_250', req: 250, reward: 0.875 }
+};
+
+async function fetchOnChainOrxBalance(
+  walletAddress: string,
+  jettonMaster?: string
+): Promise<{ ok: boolean; balance: number }> {
+  const cleanAddr = String(walletAddress || '').trim();
+  if (!/^[A-Za-z0-9_:-]{20,128}$/.test(cleanAddr)) {
+    return { ok: false, balance: 0 };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const apiUrl = `https://tonapi.io/v2/accounts/${encodeURIComponent(cleanAddr)}/jettons`;
+    const resp = await fetch(apiUrl, { signal: controller.signal });
+    if (!resp.ok) {
+      return { ok: false, balance: 0 };
+    }
+    const data = await resp.json().catch(() => null) as { balances?: Array<{ balance?: string; jetton?: { address?: string; symbol?: string; decimals?: number } }> } | null;
+    const balances = Array.isArray(data?.balances) ? data.balances : [];
+    const targetMaster = String(jettonMaster || '').trim().toLowerCase();
+
+    let orxJetton = targetMaster
+      ? balances.find((j) => String(j?.jetton?.address || '').trim().toLowerCase() === targetMaster)
+      : undefined;
+
+    if (!orxJetton) {
+      orxJetton = balances.find((j) => {
+        const sym = String(j?.jetton?.symbol || '').toUpperCase().trim();
+        return sym === 'ORX' || sym === '$ORX' || sym === 'ORXCOIN';
+      });
+    }
+
+    if (!orxJetton || !orxJetton.balance) {
+      return { ok: true, balance: 0 };
+    }
+
+    const decimals = Number(orxJetton.jetton?.decimals) || 9;
+    const parsed = Number(orxJetton.balance) / Math.pow(10, decimals);
+    return {
+      ok: true,
+      balance: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
+    };
+  } catch {
+    return { ok: false, balance: 0 };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function jsonResponse(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -671,6 +730,135 @@ serve(async (req: Request) => {
       });
 
       return jsonResponse({ ok: true, ...result });
+    }
+
+    if (action === 'get_hodl_state') {
+      const nowMs = Date.now();
+      const cutoffIso = new Date(nowMs - HODL_COOLDOWN_MS).toISOString();
+      const tierIds = Object.keys(ORX_HODL_TIERS);
+      const cooldowns: Record<string, number> = {};
+
+      const [{ data: cdRows }, { data: logRows }] = await Promise.all([
+        supabase
+          .from('hodl_claim_cooldowns')
+          .select('tier_id, last_claimed_at')
+          .eq('tg_id', tgId)
+          .gt('last_claimed_at', cutoffIso),
+        supabase
+          .from('user_logs')
+          .select('action_type, created_at')
+          .eq('tg_id', tgId)
+          .in('action_type', tierIds)
+          .gt('created_at', cutoffIso)
+          .order('created_at', { ascending: false })
+          .limit(25)
+      ]);
+
+      for (const row of cdRows || []) {
+        const tid = String(row.tier_id || '');
+        const ts = row.last_claimed_at ? new Date(String(row.last_claimed_at)).getTime() : 0;
+        if (ORX_HODL_TIERS[tid] && Number.isFinite(ts) && ts > nowMs - HODL_COOLDOWN_MS) {
+          cooldowns[tid] = Math.max(cooldowns[tid] || 0, ts);
+        }
+      }
+
+      for (const row of logRows || []) {
+        const tid = String(row.action_type || '');
+        const ts = row.created_at ? new Date(String(row.created_at)).getTime() : 0;
+        if (ORX_HODL_TIERS[tid] && Number.isFinite(ts) && ts > nowMs - HODL_COOLDOWN_MS) {
+          cooldowns[tid] = Math.max(cooldowns[tid] || 0, ts);
+        }
+      }
+
+      return jsonResponse({
+        ok: true,
+        cooldowns,
+        server_now_ms: nowMs
+      });
+    }
+
+    if (action === 'claim_hodl_task') {
+      const tierId = String(body.tier_id || '').trim();
+      const tier = ORX_HODL_TIERS[tierId];
+      if (!tier) {
+        return jsonResponse({ ok: false, code: 'INVALID_TIER', error: 'Unsupported HODL tier' }, 400);
+      }
+
+      const { data: u } = await supabase
+        .from('users')
+        .select('tg_id, wallet_address')
+        .eq('tg_id', tgId)
+        .maybeSingle();
+
+      const walletAddr = String((u && u.wallet_address) || '').trim();
+      if (walletAddr.length <= 20) {
+        return jsonResponse({
+          ok: false,
+          code: 'WALLET_NOT_CONNECTED',
+          error: 'Connected TON wallet required'
+        }, 400);
+      }
+
+      const jettonMaster = Deno.env.get('ORX_JETTON_MASTER') || '';
+      const tonCheck = await fetchOnChainOrxBalance(walletAddr, jettonMaster);
+      if (!tonCheck.ok) {
+        return jsonResponse({
+          ok: false,
+          code: 'TON_VERIFICATION_UNAVAILABLE',
+          error: 'Unable to verify TON wallet balance right now'
+        }, 503);
+      }
+
+      if (tonCheck.balance < tier.req) {
+        return jsonResponse({
+          ok: false,
+          code: 'INSUFFICIENT_HODL_BALANCE',
+          required_orx: tier.req,
+          onchain_balance: tonCheck.balance,
+          error: 'Insufficient on-chain $ORX balance'
+        }, 422);
+      }
+
+      const { data: rpcRes, error: rpcErr } = await supabase.rpc('claim_orx_hodl_task', {
+        p_tg_id: tgId,
+        p_tier_id: tier.id,
+        p_wallet_address: walletAddr,
+        p_verified_orx_balance: tonCheck.balance
+      });
+
+      if (rpcErr || !rpcRes || typeof rpcRes !== 'object') {
+        return jsonResponse({
+          ok: false,
+          code: 'CLAIM_RPC_ERROR',
+          error: rpcErr ? rpcErr.message : 'Failed to process HODL claim'
+        }, 500);
+      }
+
+      const resObj = rpcRes as Record<string, unknown>;
+      if (!resObj.ok) {
+        const code = String(resObj.code || 'CLAIM_REJECTED');
+        const lastClaimedMs = resObj.last_claimed_at ? new Date(String(resObj.last_claimed_at)).getTime() : 0;
+        const statusCode = code === 'HODL_COOLDOWN_ACTIVE' ? 409 : 422;
+        return jsonResponse({
+          ok: false,
+          code,
+          tier_id: tier.id,
+          onchain_balance: tonCheck.balance,
+          last_claimed_at_ms: Number.isFinite(lastClaimedMs) ? lastClaimedMs : 0,
+          error: String(resObj.error || code)
+        }, statusCode);
+      }
+
+      const claimedAtMs = resObj.claimed_at ? new Date(String(resObj.claimed_at)).getTime() : Date.now();
+      return jsonResponse({
+        ok: true,
+        tier_id: tier.id,
+        required_orx: tier.req,
+        reward_orx: tier.reward,
+        new_balance: Number(resObj.new_balance || 0),
+        onchain_balance: tonCheck.balance,
+        claimed_at_ms: Number.isFinite(claimedAtMs) ? claimedAtMs : Date.now()
+      });
     }
 
     return jsonResponse({ ok: false, error: 'Unsupported action' }, 400);

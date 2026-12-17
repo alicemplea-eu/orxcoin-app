@@ -386,16 +386,29 @@ window.syncOnChainOrxHodlBalance = async function () {
     window.ORX_WALLET_CONNECTED = isConnected;
 
     if (isConnected) {
+        let timerId = null;
         try {
             const apiUrl = 'https://tonapi.io/v2/accounts/' + encodeURIComponent(String(walletAddr).trim()) + '/jettons';
-            const resp = await fetch(apiUrl);
+            const controller = typeof AbortController === 'function' ? new AbortController() : null;
+            if (controller) timerId = setTimeout(function () { controller.abort(); }, 7000);
+            const resp = await fetch(apiUrl, controller ? { signal: controller.signal } : undefined);
             if (resp.ok) {
                 const data = await resp.json();
                 const balances = Array.isArray(data && data.balances) ? data.balances : [];
-                const orxJetton = balances.find(function (j) {
-                    const sym = (j.jetton && j.jetton.symbol ? String(j.jetton.symbol) : '').toUpperCase().trim();
-                    return sym === 'ORX' || sym === '$ORX' || sym === 'ORXCOIN';
-                });
+                const targetMaster = String(window.ORX_JETTON_MASTER || '').trim().toLowerCase();
+                let orxJetton = null;
+                if (targetMaster) {
+                    orxJetton = balances.find(function (j) {
+                        const addr = (j.jetton && j.jetton.address ? String(j.jetton.address) : '').trim().toLowerCase();
+                        return addr === targetMaster;
+                    });
+                }
+                if (!orxJetton) {
+                    orxJetton = balances.find(function (j) {
+                        const sym = (j.jetton && j.jetton.symbol ? String(j.jetton.symbol) : '').toUpperCase().trim();
+                        return sym === 'ORX' || sym === '$ORX' || sym === 'ORXCOIN';
+                    });
+                }
                 if (orxJetton && orxJetton.balance) {
                     const decimals = Number(orxJetton.jetton && orxJetton.jetton.decimals) || 9;
                     const parsed = Number(orxJetton.balance) / Math.pow(10, decimals);
@@ -404,6 +417,8 @@ window.syncOnChainOrxHodlBalance = async function () {
             }
         } catch (e) {
             onChainOrx = 0;
+        } finally {
+            if (timerId) clearTimeout(timerId);
         }
     }
 
