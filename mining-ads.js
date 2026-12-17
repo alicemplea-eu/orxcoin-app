@@ -92,64 +92,69 @@ window.hideAudioUnlockPrompt = function () {
     if (bar) bar.classList.remove('visible');
 };
 
-function scheduleRoyalDoorSlideSynth(ctx) {
+function scheduleRoyalDoorSlideSynth(ctx, slideDurationMs) {
     if (!ctx || ctx.state !== 'running' || window.orxAudioMuted) return;
     const nowMs = Date.now();
     if (nowMs - (window._orxDoorSoundLastPlayedAt || 0) < 2500) return;
     window._orxDoorSoundLastPlayedAt = nowMs;
 
+    const durSec = Math.max(2.0, Math.min(9.0, (slideDurationMs || 7450) / 1000));
     const now = ctx.currentTime;
 
-    // 1. Resonant heavy palace stone & bronze sliding rumble synced to 3.25s gate split
+    // 1. Resonant heavy palace bronze & stone door slide rumble harmonized across the full opening
     const oscLow = ctx.createOscillator();
     const gainLow = ctx.createGain();
     oscLow.type = 'triangle';
-    oscLow.frequency.setValueAtTime(78, now);
-    oscLow.frequency.exponentialRampToValueAtTime(42, now + 3.0);
+    oscLow.frequency.setValueAtTime(76, now);
+    oscLow.frequency.exponentialRampToValueAtTime(52, now + durSec * 0.45);
+    oscLow.frequency.exponentialRampToValueAtTime(36, now + durSec);
     gainLow.gain.setValueAtTime(0.001, now);
-    gainLow.gain.linearRampToValueAtTime(0.12, now + 0.22);
-    gainLow.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+    gainLow.gain.linearRampToValueAtTime(0.085, now + 0.45);
+    gainLow.gain.linearRampToValueAtTime(0.055, now + durSec * 0.72);
+    gainLow.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
     oscLow.connect(gainLow);
     gainLow.connect(ctx.destination);
     oscLow.start(now);
-    oscLow.stop(now + 3.25);
+    oscLow.stop(now + durSec + 0.05);
 
-    // 2. Majestic royal brass & crystal harmonic chord as center opens
-    [220, 329.63, 440, 554.37].forEach(function (freq, i) {
+    // 2. Subtle warm royal brass & crystal shimmer chord peaking during gate swell & fading gently at settle
+    [220, 329.63, 440].forEach(function (freq, i) {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
+        const startOffset = now + 0.12 + i * 0.18;
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + 0.08 + i * 0.12);
-        g.gain.setValueAtTime(0.0005, now + 0.08 + i * 0.12);
-        g.gain.linearRampToValueAtTime(0.036, now + 0.4 + i * 0.12);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.15);
+        osc.frequency.setValueAtTime(freq, startOffset);
+        g.gain.setValueAtTime(0.0004, startOffset);
+        g.gain.linearRampToValueAtTime(0.022, startOffset + 1.1);
+        g.gain.linearRampToValueAtTime(0.014, now + durSec * 0.75);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
         osc.connect(g);
         g.connect(ctx.destination);
-        osc.start(now + 0.08 + i * 0.12);
-        osc.stop(now + 3.2);
+        osc.start(startOffset);
+        osc.stop(now + durSec + 0.05);
     });
 }
 
-window.playRoyalGateDoorSound = function () {
+window.playRoyalGateDoorSound = function (slideDurationMs) {
     if (window.orxAudioMuted) return;
     try {
         const resumePromise = window.unlockAudioContextSilently();
         const ctx = window._orxSharedCtx;
         if (!ctx) return;
         if (ctx.state === 'running') {
-            scheduleRoyalDoorSlideSynth(ctx);
+            scheduleRoyalDoorSlideSynth(ctx, slideDurationMs);
         } else if (resumePromise && typeof resumePromise.then === 'function') {
             resumePromise.then(function () {
-                scheduleRoyalDoorSlideSynth(ctx);
+                scheduleRoyalDoorSlideSynth(ctx, slideDurationMs);
             }).catch(function () {});
         }
     } catch (e) {}
 };
 
-window.playRoyalGateAudioSequence = function () {
+window.playRoyalGateAudioSequence = function (slideDurationMs) {
     if (window.orxAudioMuted || window.orxGateAudioPlayed) return;
     window.initRoyalAudio();
-    window.playRoyalGateDoorSound();
+    window.playRoyalGateDoorSound(slideDurationMs);
     window.playWelcomeSound();
 };
 
@@ -160,7 +165,7 @@ window.unlockRoyalAudioFromPrompt = function () {
     window.hideAudioUnlockPrompt();
 
     if (!window.orxWelcomeFinished) {
-        window.playRoyalGateDoorSound();
+        window.playRoyalGateDoorSound(7450);
         window.playWelcomeSound();
     } else {
         window.startBgmSafely();
@@ -178,10 +183,10 @@ window.playWelcomeSound = function () {
     try {
         if (!players.bgm.paused) players.bgm.pause();
         players.welcome.muted = false;
-        players.welcome.volume = 0.65;
-        if (players.welcome.currentTime > 0 && players.welcome.paused) {
-            players.welcome.currentTime = 0;
-        }
+        players.welcome.volume = 0.72;
+        try {
+            if (players.welcome.paused) players.welcome.currentTime = 0;
+        } catch (e) {}
 
         const playPromise = players.welcome.play();
         if (playPromise && typeof playPromise.then === 'function') {

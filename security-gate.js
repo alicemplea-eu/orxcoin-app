@@ -3,7 +3,7 @@
 // Part 1/2: Center-Split Gate + Device Hash + Anti-Sybil + Anti-Cheat
 // =========================================================================
 
-window.ORX_GATE_DURATION_MS = 3250;
+window.ORX_GATE_DURATION_MS = 7900;
 window.orxGateOpened = false;
 window.orxGateSequenceStarted = false;
 window.orxGateStartedAt = 0;
@@ -16,17 +16,17 @@ window.orxBootEpochMs = Date.now();
 window.orxCaptchaCooldownUntil = 0;
 
 window.ORX_GATE_LABELS = {
-    en: 'Tap to Enter Royal Palace',
-    ar: 'اضغط لدخول القصر الملكي',
-    fa: 'برای ورود به کاخ سلطنتی لمس کنید',
-    ru: 'Нажмите, чтобы войти во дворец',
-    tr: 'Kraliyet Sarayına Girmek İçin Dokun',
-    fr: 'Appuyez pour entrer au Palais Royal',
-    es: 'Toca para entrar al Palacio Real',
-    de: 'Tippen, um den Königspalast zu betreten',
-    hi: 'रॉयल पैलेस में प्रवेश करने के लिए टैप करें',
-    zh: '点击进入皇家殿堂',
-    pt: 'Toque para entrar no Palácio Real'
+    en: 'Tap to Enter <span dir="ltr">ORX</span> World',
+    ar: 'اضغط لدخول عالم <span dir="ltr">ORX</span>',
+    fa: 'برای ورود به دنیای <span dir="ltr">ORX</span> لمس کنید',
+    ru: 'Нажмите, чтобы войти в мир <span dir="ltr">ORX</span>',
+    tr: '<span dir="ltr">ORX</span> Dünyasına Girmek İçin Dokun',
+    fr: 'Appuyez pour entrer dans l’univers <span dir="ltr">ORX</span>',
+    es: 'Toca para entrar al mundo <span dir="ltr">ORX</span>',
+    de: 'Tippen, um die <span dir="ltr">ORX</span>-Welt zu betreten',
+    hi: '<span dir="ltr">ORX</span> की दुनिया में प्रवेश के लिए टैप करें',
+    zh: '点击进入 <span dir="ltr">ORX</span> 世界',
+    pt: 'Toque para entrar no mundo <span dir="ltr">ORX</span>'
 };
 
 window.syncRoyalGateEnterLabel = function () {
@@ -38,7 +38,7 @@ window.syncRoyalGateEnterLabel = function () {
             : null;
         const tgLang = tgUser && tgUser.language_code ? tgUser.language_code.slice(0, 2).toLowerCase() : null;
         const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || tgLang || 'en';
-        lbl.textContent = window.ORX_GATE_LABELS[lang] || window.ORX_GATE_LABELS.en;
+        lbl.innerHTML = window.ORX_GATE_LABELS[lang] || window.ORX_GATE_LABELS.en;
     } catch (e) {}
 };
 
@@ -104,12 +104,29 @@ window.startRoyalGateSequence = function () {
     window.orxGateSequenceStarted = true;
     window.orxGateStartedAt = Date.now();
 
-    // Synchronously unlock & play entrance SFX + welcome audio inside this user gesture
-    if (typeof window.playRoyalGateAudioSequence === 'function') {
-        window.playRoyalGateAudioSequence();
+    const gate = document.getElementById('royalGateOverlay');
+    const welcomeEl = document.getElementById('welcomeAudio');
+    const reducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+
+    let totalMs = window.ORX_GATE_DURATION_MS;
+    if (!reducedMotion && welcomeEl && Number.isFinite(welcomeEl.duration) && welcomeEl.duration > 2) {
+        totalMs = Math.round(welcomeEl.duration * 1000);
+    }
+    if (reducedMotion) {
+        totalMs = 650;
     }
 
-    const gate = document.getElementById('royalGateOverlay');
+    const slideMs = Math.max(450, Math.round(totalMs * 0.93));
+    const fadeDelayMs = Math.max(300, Math.round(totalMs * 0.91));
+    const fadeDurationMs = Math.max(250, totalMs - fadeDelayMs + 120);
+
+    // Synchronously unlock & start welcome track + continuous bronze slide SFX inside this user gesture
+    if (typeof window.playRoyalGateAudioSequence === 'function') {
+        window.playRoyalGateAudioSequence(slideMs);
+    }
+
     if (!gate) {
         window.orxGateOpened = true;
         return;
@@ -120,10 +137,17 @@ window.startRoyalGateSequence = function () {
     gate.style.visibility = 'visible';
     gate.style.opacity = '1';
 
-    const reducedMotion = Boolean(
-        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-    const totalMs = reducedMotion ? 450 : window.ORX_GATE_DURATION_MS;
+    if (!reducedMotion) {
+        const slideCurve = 'cubic-bezier(0.26, 0.08, 0.16, 1)';
+        gate.style.setProperty(
+            'transition',
+            'opacity ' + fadeDurationMs + 'ms ease ' + fadeDelayMs + 'ms, visibility ' + fadeDurationMs + 'ms ease ' + fadeDelayMs + 'ms, background 1400ms ease',
+            'important'
+        );
+        gate.querySelectorAll('.gate-door').forEach(function (door) {
+            door.style.setProperty('transition', 'transform ' + slideMs + 'ms ' + slideCurve, 'important');
+        });
+    }
 
     requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -132,13 +156,28 @@ window.startRoyalGateSequence = function () {
         });
     });
 
-    setTimeout(function () {
+    let finalized = false;
+    const finalize = function () {
+        if (finalized) return;
+        finalized = true;
         document.body.classList.add('royal-gate-settled');
-    }, Math.max(250, totalMs - 200));
-
-    setTimeout(function () {
         window.completeRoyalGateOpening();
-    }, totalMs + 420);
+    };
+
+    if (!reducedMotion && welcomeEl && !window.orxAudioMuted) {
+        const onWelcomeEnd = function () {
+            welcomeEl.removeEventListener('ended', onWelcomeEnd);
+            const elapsed = Date.now() - window.orxGateStartedAt;
+            if (elapsed >= fadeDelayMs) {
+                setTimeout(finalize, 90);
+            } else {
+                setTimeout(finalize, Math.max(90, fadeDelayMs - elapsed + 160));
+            }
+        };
+        welcomeEl.addEventListener('ended', onWelcomeEnd);
+    }
+
+    setTimeout(finalize, totalMs + 220);
 };
 
 window.setupInteractiveRoyalGate = function () {

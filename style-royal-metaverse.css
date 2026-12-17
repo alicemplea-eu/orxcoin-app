@@ -50,7 +50,7 @@ body.home-tab-active {
   pointer-events: auto !important;
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.45s ease 2.9s, visibility 0.45s ease 2.9s, background 0.9s ease !important;
+  transition: opacity 0.65s ease 7.25s, visibility 0.65s ease 7.25s, background 1.4s ease !important;
 }
 
 #royalGateOverlay .gate-door {
@@ -65,23 +65,23 @@ body.home-tab-active {
   backface-visibility: hidden !important;
   will-change: transform !important;
   pointer-events: none !important;
-  transition: transform 3.25s cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+  transition: transform 7.45s cubic-bezier(0.26, 0.08, 0.16, 1) !important;
 }
 
 #royalGateOverlay .gate-door-left {
   left: 0 !important;
   right: auto !important;
   transform: translate3d(0, 0, 0) !important;
-  border-right: 1px solid rgba(245, 195, 66, 0.72) !important;
-  box-shadow: 8px 0 28px rgba(0, 0, 0, 0.86) !important;
+  border-right: 1px solid rgba(245, 195, 66, 0.62) !important;
+  box-shadow: 6px 0 22px rgba(0, 0, 0, 0.8) !important;
 }
 
 #royalGateOverlay .gate-door-right {
   right: 0 !important;
   left: auto !important;
   transform: translate3d(0, 0, 0) !important;
-  border-left: 1px solid rgba(245, 195, 66, 0.72) !important;
-  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.86) !important;
+  border-left: 1px solid rgba(245, 195, 66, 0.62) !important;
+  box-shadow: -6px 0 22px rgba(0, 0, 0, 0.8) !important;
 }
 
 #royalGateOverlay .gate-door-img {
@@ -116,67 +116,177 @@ body.home-tab-active {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(245, 195, 66, 0.4) 18%,
-    rgba(255, 234, 158, 0.95) 50%,
-    rgba(245, 195, 66, 0.4) 82%,
+    rgba(245, 195, 66, 0.42) 18%,
+    rgba(255, 234, 158, 0.96) 50%,
+    rgba(245, 195, 66, 0.42) 82%,
     transparent 100%
   );
-  box-shadow: 0 0 18px rgba(245, 195, 66, 0.75), 0 0 36px rgba(56, 189, 248, 0.32);
-  opacity: 0.9;
+  box-shadow: 0 0 18px rgba(245, 195, 66, 0.72), 0 0 36px rgba(56, 189, 248, 0.34);
+  opacity: 0.88;
   pointer-events: none !important;
   z-index: 3 !important;
-  transition: opacity 0.75s ease 0.1s, transform 0.9s ease !important;
+  transition: opacity 1.4s ease 0.2s, transform 1.6s ease !important;
 }
 
 #royalGateOverlay .gate-center-trigger {
   position: absolute !important;
   left: 50% !important;
-  bottom: calc(13% + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(11.5% + env(safe-area-inset-bottom, 0px)) !important;
   transform: translateX(-50%) !important;
   z-index: 5 !important;
   width: max-content !important;
-  max-width: 88vw !important;
+  max-width: 90vw !important;
   pointer-events: auto !important;
-  transition: opacity 0.32s ease, transform 0.35s ease !important;
+  transition: opacity 0.45s ease, transform 0.5s ease !important;
 }
 
 .royal-gate-enter-btn {
   position: relative;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 12px 24px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(12, 20, 42, 0.94) 0%, rgba(5, 10, 22, 0.97) 100%);
-  border: 1.5px solid rgba(255, 215, 102, 0.85);
-  color: #ffe89e;
-  font-size: 14px;
+  gap: 5px;
+  min-width: 248px;
+  padding: 13px 26px 14px 26px;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(16, 25, 48, 0.97) 0%, rgba(6, 11, 24, 0.99) 54%, rgba(12, 19, 38, 0.98) 100%);
+  border: 1.5px solid rgba(245, 195, 66, 0.9);
+  outline: 1px solid rgba(255, 238, 178, 0.24);
+  outline-offset: -5px;
+  color: #fff2be;
+  font-size: 14.5px;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
   cursor: pointer;
   box-shadow:
-    0 8px 28px rgba(0, 0, 0, 0.82),
-    0 0 22px rgba(245, 195, 66, 0.35),
-    inset 0 1px 0 rgba(255, 244, 196, 0.25);
-  animation: royalSealPulse 2.2s ease-in-out infinite;
+    0 14px 36px rgba(0, 0, 0, 0.9),
+    0 0 26px rgba(245, 195, 66, 0.32),
+    0 0 14px rgba(56, 189, 248, 0.16),
+    inset 0 1px 0 rgba(255, 246, 206, 0.42),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.72);
+  animation: royalSealPulse 2.6s ease-in-out infinite;
 }
 
 .royal-gate-enter-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
-.royal-gate-btn-crown {
-  font-size: 17px;
-  line-height: 1;
+.royal-gate-plaque-frame {
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.royal-filigree-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  opacity: 0.94;
+}
+
+.royal-filigree-tl {
+  top: 0;
+  left: 0;
+}
+
+.royal-filigree-tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.royal-filigree-bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.royal-filigree-br {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1);
+}
+
+.royal-gate-plaque-sheen {
+  position: absolute;
+  top: -30%;
+  left: -60%;
+  width: 45%;
+  height: 160%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 242, 186, 0.18) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-120%, 0, 0);
+  pointer-events: none;
+  z-index: 1;
+  animation: royalPlaqueSheen 4.4s ease-in-out infinite;
+}
+
+.royal-gate-crest {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 22px;
+  filter: drop-shadow(0 0 8px rgba(245, 195, 66, 0.55));
+}
+
+.royal-gate-crest svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.royal-gate-label-wrap {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85), 0 0 14px rgba(245, 195, 66, 0.28);
+}
+
+.royal-gate-divider-orn {
+  font-size: 10px;
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+}
+
+@keyframes royalPlaqueSheen {
+  0%, 35% {
+    transform: translate3d(-130%, 0, 0);
+  }
+  70%, 100% {
+    transform: translate3d(380%, 0, 0);
+  }
 }
 
 @keyframes royalSealPulse {
   0%, 100% {
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.82), 0 0 18px rgba(245, 195, 66, 0.32), inset 0 1px 0 rgba(255, 244, 196, 0.25);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.9),
+      0 0 22px rgba(245, 195, 66, 0.3),
+      0 0 12px rgba(56, 189, 248, 0.14),
+      inset 0 1px 0 rgba(255, 246, 206, 0.42);
   }
   50% {
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.86), 0 0 30px rgba(245, 195, 66, 0.56), inset 0 1px 0 rgba(255, 244, 196, 0.38);
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.92),
+      0 0 34px rgba(245, 195, 66, 0.52),
+      0 0 18px rgba(56, 189, 248, 0.28),
+      inset 0 1px 0 rgba(255, 246, 206, 0.55);
   }
 }
 
@@ -197,12 +307,12 @@ body.home-tab-active {
 
 #royalGateOverlay.gate-doors-open .gate-seam-glow {
   opacity: 0 !important;
-  transform: translateX(-50%) scaleX(3.5) !important;
+  transform: translateX(-50%) scaleX(4.2) !important;
 }
 
 #royalGateOverlay.gate-doors-open .gate-center-trigger {
   opacity: 0 !important;
-  transform: translateX(-50%) scale(0.88) !important;
+  transform: translateX(-50%) scale(0.9) !important;
   pointer-events: none !important;
 }
 
