@@ -44,8 +44,11 @@ window.loadReferralHierarchy = async function () {
 
         const invitedCountEl = document.getElementById('invitedCountDisplay');
         const verifiedCountEl = document.getElementById('verifiedCountDisplay');
+        const profileRefEl = document.getElementById('profileReferralsDisplay');
+        window.orxDirectAlliesCount = directAllies.length;
         if (invitedCountEl) invitedCountEl.textContent = String(directAllies.length);
         if (verifiedCountEl) verifiedCountEl.textContent = String(verifiedDirect.length);
+        if (profileRefEl) profileRefEl.textContent = String(directAllies.length);
 
         window.renderTriangularReferralPyramid(directAllies, tier2Allies);
         window.renderDirectAlliesList(directAllies);
@@ -54,13 +57,24 @@ window.loadReferralHierarchy = async function () {
     }
 };
 
+window.escapeOrxHtml = function (str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
+
 window.renderTriangularReferralPyramid = function (tier1Allies, tier2Allies) {
     const box = document.getElementById('referralPyramidContainer');
     if (!box) return;
 
-    const commanderName = (window.currentUser && window.currentUser.nickname)
-        ? window.currentUser.nickname
-        : window.orxRefTr('you_commander', 'You (Commander)');
+    const commanderName = window.escapeOrxHtml(
+        (window.currentUser && window.currentUser.nickname)
+            ? window.currentUser.nickname
+            : window.orxRefTr('you_commander', 'You (Commander)')
+    );
     const t1Count = tier1Allies.length;
     const t2Count = tier2Allies.length;
 
@@ -118,7 +132,9 @@ window.renderDirectAlliesList = function (allies) {
         const verified = Boolean(ally.is_verified);
         const dotClass = verified ? 'status-dot-green' : 'status-dot-red';
         const statusText = verified ? window.orxRefTr('verified_short', 'Verified') : window.orxRefTr('pending_short', 'Pending');
-        const displayName = ally.nickname || (ally.username ? ('<span dir="ltr">@' + ally.username + '</span>') : ('<span dir="ltr">Miner #' + ally.tg_id + '</span>'));
+        const safeNick = ally.nickname ? window.escapeOrxHtml(ally.nickname) : '';
+        const safeUser = ally.username ? window.escapeOrxHtml(ally.username) : '';
+        const displayName = safeNick || (safeUser ? ('<span dir="ltr">@' + safeUser + '</span>') : ('<span dir="ltr">Miner #' + parseInt(ally.tg_id || 0, 10) + '</span>'));
 
         html += `
         <div class="ally-row-card">

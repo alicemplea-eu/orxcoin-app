@@ -24,6 +24,12 @@ function logPass(name) {
   assert(html.includes('id="notificationSettingsModal"'), 'index.html missing notificationSettingsModal');
   assert(html.includes('id="economyInstitutionalStatement"'), 'index.html missing economyInstitutionalStatement');
 
+  assert(html.includes('id="profileAvatarFileInput"'), 'index.html missing profileAvatarFileInput');
+  assert(html.includes('id="orxAvatarPresetsGrid"'), 'index.html missing orxAvatarPresetsGrid');
+  assert(html.includes('class="profile-stats-grid"'), 'index.html missing profile-stats-grid');
+  assert(html.includes('id="dailySevenDaysGrid"'), 'index.html missing dailySevenDaysGrid');
+  assert(!/hamster/i.test(html), 'index.html must NOT contain any hamster reference');
+
   for (const fn of ['mining_architecture', 'tokenomics', 'transparency_proofs', 'governance']) {
     assert(html.includes(`openEconomyMilestoneCard('${fn}')`), `Missing milestone handler for ${fn}`);
   }
@@ -31,13 +37,15 @@ function logPass(name) {
     assert(html.includes(`data-i18n="${key}"`), `Missing data-i18n="${key}"`);
   }
 
-  // Check CSS balanced braces
-  const css = fs.readFileSync(path.join(ROOT, 'style-royal-economy-notify.css'), 'utf8');
-  const opens = (css.match(/\{/g) || []).length;
-  const closes = (css.match(/\}/g) || []).length;
-  assert.strictEqual(opens, closes, `Unbalanced CSS braces in style-royal-economy-notify.css (${opens} vs ${closes})`);
+  // Check CSS balanced braces across main royal stylesheets
+  for (const cssFile of ['style-royal-economy-notify.css', 'style-royal-ext-5.css', 'style-royal-metaverse.css']) {
+    const css = fs.readFileSync(path.join(ROOT, cssFile), 'utf8');
+    const opens = (css.match(/\{/g) || []).length;
+    const closes = (css.match(/\}/g) || []).length;
+    assert.strictEqual(opens, closes, `Unbalanced CSS braces in ${cssFile} (${opens} vs ${closes})`);
+  }
 
-  // Check all 11 i18n languages for all 16 new keys
+  // Check all 11 i18n languages for notification + profile/tasks/economy keys
   const sandbox = {
     window: { ORX_I18N: {}, location: { search: '' } },
     localStorage: { getItem: () => 'en', setItem: () => {} },
@@ -52,7 +60,14 @@ function logPass(name) {
     'notify_status_active', 'notify_status_off', 'notify_status_blocked',
     'notify_status_unsupported', 'notify_turn_on', 'notify_turn_off',
     'notify_channels_hint', 'notify_denied_msg', 'notify_unsupported_msg',
-    'notify_setup_pending', 'notify_enable_failed', 'withdraw_ref_lbl', 'withdraw_reason_lbl'
+    'notify_setup_pending', 'notify_enable_failed', 'withdraw_ref_lbl', 'withdraw_reason_lbl',
+    'my_profile_title', 'stat_my_balance', 'stat_my_rank', 'stat_my_referrals', 'stat_join_date',
+    'rank_beginner', 'rank_pioneer', 'rank_royal', 'avatar_picker_title', 'upload_from_device',
+    'royal_presets_lbl', 'saved_btn', 'daily_checkin_title', 'daily_streak_badge', 'daily_streak_sub',
+    'hodl_wallet_bal_lbl', 'hodl_connect_prompt', 'hodl_wallet_req_err',
+    'eco_brand_sub', 'eco_ton_sub', 'eco_project_heading', 'eco_rocket_body',
+    'eco_pillar_1', 'eco_pillar_2', 'eco_pillar_3', 'eco_pillar_4',
+    'eco_handshake_quote', 'eco_handshake_cta'
   ];
   const langs = ['en', 'ar', 'ru', 'fa', 'tr', 'fr', 'es', 'de', 'hi', 'zh', 'pt'];
   for (const lang of langs) {
@@ -78,13 +93,13 @@ function logPass(name) {
   // Verify build.js output
   require(path.join(ROOT, 'build.js'));
   const distDir = path.join(ROOT, 'dist');
-  for (const expected of ['index.html', 'sw.js', 'notifications-client.js', 'style-royal-economy-notify.css', 'wallet-withdraw.js']) {
+  for (const expected of ['index.html', 'sw.js', 'notifications-client.js', 'style-royal-economy-notify.css', 'style-royal-ext-5.css', 'wallet-withdraw.js', 'wallet-profile-3.js']) {
     assert(fs.existsSync(path.join(distDir, expected)), `Missing ${expected} in dist/`);
   }
   assert(!fs.existsSync(path.join(distDir, 'supabase')), 'supabase folder must NOT be copied into dist/');
   assert(!fs.existsSync(path.join(distDir, 'tests')), 'tests folder must NOT be copied into dist/');
 
-  logPass('Static HTML, Economy UI structure, balanced CSS, 11-language i18n, secret scan & dist/ build');
+  logPass('Static HTML, Economy/Profile/Tasks UI, balanced CSS, 11-language i18n, secret scan & dist/ build');
 })();
 
 // ---------------------------------------------------------------------------
@@ -500,4 +515,200 @@ class SimulatedBackend {
 
     logPass('Test 12: Background /sw.js push + notificationclick deep link + Telegram initData HMAC signature enforcement');
   });
+})();
+
+// ---------------------------------------------------------------------------
+// PART C: Profile Persistence, 7-Day Repeating Cycle, 30x Removal & Wallet HODL
+// ---------------------------------------------------------------------------
+(async function runPartCTests() {
+  const memStore = new Map();
+  const mockLocalStorage = {
+    getItem: (k) => (memStore.has(k) ? memStore.get(k) : null),
+    setItem: (k, v) => { memStore.set(k, String(v)); }
+  };
+
+  // Test 13: Profile custom nickname & avatar persistence (must not be overwritten by Telegram sync)
+  let updatedUsersPayload = null;
+  const savedUserRow = {
+    tg_id: 777111,
+    username: 'tg_old',
+    nickname: 'King Custom',
+    avatar_url: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+    balance: 12.5,
+    lang: 'ar',
+    wallet_address: null
+  };
+  const coreDom = new Map([
+    ['dailySevenDaysGrid', { innerHTML: '' }],
+    ['dailyCheckInClaimBtn', { disabled: false, textContent: 'CLAIM' }]
+  ]);
+  const coreSandbox = {
+    supabase: {
+      createClient: () => ({
+        from: () => ({
+          select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: savedUserRow, error: null }) }) }),
+          update: (payload) => { updatedUsersPayload = payload; return { eq: async () => ({ error: null }) }; }
+        })
+      })
+    },
+    window: {
+      Telegram: {
+        WebApp: {
+          ready: () => {},
+          expand: () => {},
+          initDataUnsafe: {
+            user: { id: 777111, first_name: 'TelegramDefault', username: 'tg_old', photo_url: 'https://t.me/i/userpic/default.jpg' }
+          }
+        }
+      },
+      startMiningTickerLoop: () => {},
+      syncOnChainOrxHodlBalance: async () => {},
+      localStorage: mockLocalStorage
+    },
+    localStorage: mockLocalStorage,
+    document: {
+      addEventListener: () => {},
+      getElementById: (id) => coreDom.get(id) || null,
+      body: { classList: { add: () => {}, remove: () => {} } }
+    },
+    setInterval: () => 0
+  };
+  coreSandbox.window.window = coreSandbox.window;
+  coreSandbox.window.document = coreSandbox.document;
+  coreSandbox.window.supabase = coreSandbox.supabase;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'mining-core.js'), 'utf8'), coreSandbox, { filename: 'mining-core.js' });
+  await coreSandbox.window.bootOrxUserSession();
+  assert.strictEqual(coreSandbox.window.currentUser.nickname, 'King Custom', 'Telegram sync must NOT overwrite saved custom nickname');
+  assert.strictEqual(coreSandbox.window.currentUser.avatar_url, 'data:image/jpeg;base64,/9j/4AAQSkZJRg==', 'Telegram sync must NOT overwrite saved custom avatar');
+  assert.strictEqual(updatedUsersPayload, null, 'Existing custom nickname & avatar must not trigger unnecessary overwrite');
+  assert.strictEqual(mockLocalStorage.getItem('orx_custom_nick_777111'), 'King Custom');
+  logPass('Test 13: Custom nickname & avatar preserved on app reload and cached in localStorage');
+
+  // Test 14: 7-Day Repeating Cycle (starts lit, claiming dims D1..D7, resets to D1 all lit after D7)
+  const core2Sandbox = {
+    window: { ORX_I18N: { en: { claimed: 'Claimed', claim: 'CLAIM' } }, ORX_SESSION_DURATION_MS: 28800000, currentUser: null },
+    localStorage: mockLocalStorage,
+    document: {
+      getElementById: (id) => coreDom.get(id) || null,
+      querySelector: () => null,
+      body: { classList: { add: () => {}, remove: () => {} } }
+    },
+    setInterval: () => 0
+  };
+  core2Sandbox.window.window = core2Sandbox.window;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'mining-core-2.js'), 'utf8'), core2Sandbox, { filename: 'mining-core-2.js' });
+
+  // Day 0 -> all 7 lit
+  core2Sandbox.window.currentUser = { tg_id: 1, daily_streak: 0, last_claim: 0 };
+  core2Sandbox.window.renderDailySevenDaysGrid();
+  let gridHtml = coreDom.get('dailySevenDaysGrid').innerHTML;
+  assert.strictEqual((gridHtml.match(/day-lit/g) || []).length, 7, 'Cycle start must light up all 7 days');
+  assert.strictEqual((gridHtml.match(/day-dimmed/g) || []).length, 0, 'Cycle start must have 0 dimmed days');
+
+  // Day 1 claimed -> D1 dimmed, D2-D7 lit
+  core2Sandbox.window.currentUser = { tg_id: 1, daily_streak: 1, last_claim: Date.now() };
+  core2Sandbox.window.renderDailySevenDaysGrid();
+  gridHtml = coreDom.get('dailySevenDaysGrid').innerHTML;
+  assert.strictEqual((gridHtml.match(/day-dimmed/g) || []).length, 1, 'After Day 1 claim, D1 dims');
+  assert.strictEqual((gridHtml.match(/day-lit/g) || []).length, 6, 'After Day 1 claim, D2-D7 stay lit');
+
+  // Day 7 claimed -> D1-D7 all dimmed
+  core2Sandbox.window.currentUser = { tg_id: 1, daily_streak: 7, last_claim: Date.now() };
+  core2Sandbox.window.renderDailySevenDaysGrid();
+  gridHtml = coreDom.get('dailySevenDaysGrid').innerHTML;
+  assert.strictEqual((gridHtml.match(/day-dimmed/g) || []).length, 7, 'After Day 7 claim, all 7 dim for the day');
+
+  // Next day after Day 7 (24h elapsed) -> resets cleanly to Cycle 2 with all 7 lit
+  core2Sandbox.window.currentUser = { tg_id: 1, daily_streak: 7, last_claim: Date.now() - 25 * 3600 * 1000 };
+  core2Sandbox.window.renderDailySevenDaysGrid();
+  gridHtml = coreDom.get('dailySevenDaysGrid').innerHTML;
+  assert.strictEqual((gridHtml.match(/day-lit/g) || []).length, 7, 'After Day 7 cycle ends, next cycle resets all 7 lit');
+  logPass('Test 14: 7-Day check-in dims sequential D1..D7 and restarts cleanly after Day 7');
+
+  // Test 15: 30x Speed Boost card removed from #earnTab + HODL reads ONLY connected TON wallet $ORX
+  const taskEls = new Map([
+    ['royalVideoTasksList', { innerHTML: '' }],
+    ['hodlQuestsList', { innerHTML: '' }]
+  ]);
+  let lastHodlError = '';
+  const tasksSandbox = {
+    window: {
+      ORX_I18N: { en: { hodl_wallet_bal_lbl: 'Connected TON Wallet $ORX', connect_wallet: 'Connect TON Wallet' } },
+      currentUser: { tg_id: 888, balance: 150.0, wallet_address: null },
+      ORX_ONCHAIN_BALANCE: 0,
+      showRoyalError: (msg) => { lastHodlError = msg; },
+      sbClient: {
+        from: () => ({
+          update: (p) => { tasksSandbox.window._dbBalanceUpdate = p.balance; return { eq: async () => ({ error: null }) }; },
+          insert: async () => ({ error: null })
+        })
+      }
+    },
+    localStorage: mockLocalStorage,
+    document: { getElementById: (id) => taskEls.get(id) || null },
+    setInterval: () => 0
+  };
+  tasksSandbox.window.window = tasksSandbox.window;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'mining-tasks.js'), 'utf8'), tasksSandbox, { filename: 'mining-tasks.js' });
+
+  tasksSandbox.window.renderVideoBoostTasks();
+  const videoHtml = taskEls.get('royalVideoTasksList').innerHTML;
+  assert(videoHtml.includes('triggerVisionAd'), 'Royal Vision task must remain');
+  assert(!videoHtml.includes('triggerBoostAd') && !videoHtml.includes('0/30'), '30x boost card must be removed from Tasks tab');
+
+  // Disconnected wallet despite 150 bot balance -> wallet balance shows 0.00 $ORX & claim rejected
+  tasksSandbox.window.renderDailyHodlTasks();
+  const disconnectedHtml = taskEls.get('hodlQuestsList').innerHTML;
+  assert(disconnectedHtml.includes('0.00 $ORX') && disconnectedHtml.includes('connectSovereignWallet'));
+  await tasksSandbox.window.claimSingleHodlTask('hodl_1', 1, 0.005);
+  assert(lastHodlError.length > 0 && !tasksSandbox.window._dbBalanceUpdate, 'Bot balance must NEVER unlock HODL without connected wallet');
+
+  // Connected wallet with 5.5 on-chain $ORX -> unlocks tier 1 (1 $ORX) & tier 2 (5 $ORX), adds reward to bot balance
+  tasksSandbox.window.currentUser.wallet_address = 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ';
+  tasksSandbox.window.ORX_ONCHAIN_BALANCE = 5.5;
+  await tasksSandbox.window.claimSingleHodlTask('hodl_2', 5, 0.015);
+  assert.strictEqual(tasksSandbox.window.currentUser.balance, 150.015, 'HODL reward must credit cleanly onto user bot balance');
+  logPass('Test 15: 30x card removed from Tasks & HODL strictly validates on-chain TON wallet balance');
+
+  // Test 16: wallet-profile-3.js XSS URL guard + nickname/avatar DB save
+  const profDom = new Map([
+    ['profileNicknameInput', { value: 'Sovereign Wolf' }],
+    ['saveNicknameBtn', { textContent: 'Save', disabled: false }],
+    ['profileAvatarPickerDrawer', { classList: { toggle: () => {}, contains: () => false } }]
+  ]);
+  const profSandbox = {
+    window: {
+      ORX_I18N: { en: { saved_btn: 'Saved' } },
+      currentUser: { tg_id: 999, balance: 1.0, nickname: 'OldName', avatar_url: null },
+      sbClient: {
+        from: () => ({
+          update: (p) => { profSandbox.window._savedProfilePayload = p; return { eq: async () => ({ error: null }) }; }
+        })
+      }
+    },
+    localStorage: mockLocalStorage,
+    document: {
+      activeElement: null,
+      addEventListener: () => {},
+      getElementById: (id) => profDom.get(id) || null,
+      querySelectorAll: () => []
+    },
+    setTimeout: () => 0,
+    setInterval: () => 0
+  };
+  profSandbox.window.window = profSandbox.window;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'wallet-profile-3.js'), 'utf8'), profSandbox, { filename: 'wallet-profile-3.js' });
+
+  assert.strictEqual(profSandbox.window.isSafeOrxImageUrl('javascript:alert(1)'), false);
+  assert.strictEqual(profSandbox.window.isSafeOrxImageUrl('data:image/svg+xml;utf8,<svg><script>x</script></svg>'), false);
+  assert.strictEqual(profSandbox.window.isSafeOrxImageUrl('data:image/jpeg;base64,/9j/4AAQ'), true);
+  assert.strictEqual(profSandbox.window.getOrxRoyalPresetAvatars().length, 4);
+
+  const presetSrc = profSandbox.window.getOrxRoyalPresetAvatars()[1].src;
+  profSandbox.window.ORX_PENDING_AVATAR_URL = presetSrc;
+  await profSandbox.window.saveRoyalNickname();
+  assert.strictEqual(profSandbox.window._savedProfilePayload.nickname, 'Sovereign Wolf');
+  assert.strictEqual(profSandbox.window._savedProfilePayload.avatar_url, presetSrc);
+  assert.strictEqual(mockLocalStorage.getItem('orx_custom_nick_999'), 'Sovereign Wolf');
+  logPass('Test 16: Profile image URL guard, 4 royal presets & persistent save verified');
 })();

@@ -68,14 +68,36 @@ window.bootOrxUserSession = async function () {
         if (fetchErr) throw fetchErr;
 
         if (existing) {
+            const cachedNick = localStorage.getItem('orx_custom_nick_' + tgPayload.tg_id) || '';
+            const cachedAvatar = localStorage.getItem('orx_custom_avatar_' + tgPayload.tg_id) || '';
             const updates = {};
             if (tgPayload.username && tgPayload.username !== existing.username) updates.username = tgPayload.username;
-            if (tgPayload.nickname && tgPayload.nickname !== existing.nickname) updates.nickname = tgPayload.nickname;
-            if (tgPayload.avatar_url && tgPayload.avatar_url !== existing.avatar_url) updates.avatar_url = tgPayload.avatar_url;
+
+            // Preserve user-customized nickname & avatar; only populate from Telegram when empty
+            if (!existing.nickname || !String(existing.nickname).trim()) {
+                if (cachedNick) {
+                    updates.nickname = cachedNick;
+                } else if (tgPayload.nickname) {
+                    updates.nickname = tgPayload.nickname;
+                }
+            }
+            if (!existing.avatar_url || !String(existing.avatar_url).trim()) {
+                if (cachedAvatar) {
+                    updates.avatar_url = cachedAvatar;
+                } else if (tgPayload.avatar_url) {
+                    updates.avatar_url = tgPayload.avatar_url;
+                }
+            }
 
             if (Object.keys(updates).length > 0) {
                 await window.sbClient.from('users').update(updates).eq('tg_id', tgPayload.tg_id);
                 Object.assign(existing, updates);
+            }
+            if (existing.nickname) {
+                try { localStorage.setItem('orx_custom_nick_' + tgPayload.tg_id, existing.nickname); } catch (e) {}
+            }
+            if (existing.avatar_url) {
+                try { localStorage.setItem('orx_custom_avatar_' + tgPayload.tg_id, existing.avatar_url); } catch (e) {}
             }
             window.currentUser = existing;
         } else {
@@ -113,6 +135,7 @@ window.bootOrxUserSession = async function () {
         if (typeof window.syncSavedUserLanguage === 'function') await window.syncSavedUserLanguage(window.currentUser);
         if (typeof window.checkMultiAccountSecurity === 'function') await window.checkMultiAccountSecurity(window.currentUser);
         if (typeof window.syncWalletFromServer === 'function') await window.syncWalletFromServer(window.currentUser);
+        if (typeof window.syncOnChainOrxHodlBalance === 'function') await window.syncOnChainOrxHodlBalance();
 
         window.startMiningTickerLoop();
         if (typeof window.renderDailySevenDaysGrid === 'function') window.renderDailySevenDaysGrid();

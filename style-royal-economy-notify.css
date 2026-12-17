@@ -83,13 +83,259 @@
   z-index: 2;
 }
 
+/* Luxury Hero Stage: ORXcoin + Pedestal + TON */
+.eco-hero-stage {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 10px 4px;
+}
+
+.eco-hero-brand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+body.rtl-mode .eco-hero-brand-col {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.eco-brand-wordmark {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.05;
+  background: linear-gradient(180deg, #fff6bd 0%, #f5c342 60%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(245, 195, 66, 0.35));
+}
+
+.eco-brand-tagline {
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #f1f5f9;
+}
+
+.eco-brand-gold-swoosh {
+  margin-top: 6px;
+  width: 78px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f5c342, rgba(245, 195, 66, 0.1));
+  box-shadow: 0 0 8px rgba(245, 195, 66, 0.55);
+}
+
+.eco-hero-pedestal-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 118px;
+}
+
+.eco-orx-coin-wrap {
+  width: 102px;
+  height: 102px;
+  filter: drop-shadow(0 0 18px rgba(245, 195, 66, 0.45)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.35));
+}
+
+.eco-orx-coin-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eco-orx-pedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: -6px;
+}
+
+.eco-pedestal-step {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(16, 40, 88, 0.96), rgba(4, 10, 26, 0.98));
+  border: 1px solid rgba(245, 195, 66, 0.68);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+}
+
+.eco-pedestal-step.step-1 {
+  width: 76px;
+}
+
+.eco-pedestal-step.step-2 {
+  width: 94px;
+}
+
+.eco-pedestal-step.step-3 {
+  width: 112px;
+}
+
+.eco-hero-ton-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.eco-ton-diamond {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.72));
+}
+
+.eco-ton-diamond svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eco-ton-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+}
+
+.eco-ton-sub {
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #bae6fd;
+  line-height: 1.25;
+}
+
+/* Ribbon Divider */
+.eco-project-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px auto 10px auto;
+  padding: 5px 14px;
+  width: fit-content;
+  min-width: 210px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(16, 28, 56, 0.96), rgba(6, 12, 26, 0.98));
+  border: 1.3px solid rgba(245, 195, 66, 0.78);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 14px rgba(245, 195, 66, 0.25);
+}
+
+.eco-ribbon-line {
+  width: 22px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #f5c342, transparent);
+}
+
+.eco-ribbon-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffe28a;
+  white-space: nowrap;
+}
+
+/* Rocket Card + 4 Feature Pillars */
+.eco-rocket-card {
+  border-radius: 20px;
+  padding: 12px 12px 10px 12px;
+  margin-bottom: 12px;
+  background: linear-gradient(165deg, rgba(11, 24, 52, 0.94) 0%, rgba(4, 10, 24, 0.98) 100%);
+  border: 1.4px solid rgba(245, 195, 66, 0.68);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.62), inset 0 0 18px rgba(56, 189, 248, 0.16);
+}
+
+.eco-rocket-main-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.eco-rocket-art {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.45));
+}
+
+.eco-rocket-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eco-rocket-copy {
+  margin: 0;
+  font-size: 11.8px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #e2e8f0;
+  flex: 1 1 auto;
+}
+
+.eco-pillars-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(245, 195, 66, 0.28);
+}
+
+.eco-pillar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 4px 2px;
+  border-inline-end: 1px solid rgba(245, 195, 66, 0.18);
+}
+
+.eco-pillar-item:last-child {
+  border-inline-end: none;
+}
+
+.eco-pillar-ico {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eco-pillar-ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eco-pillar-lbl {
+  font-size: 9.8px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f8fafc;
+}
+
 #economyTab .economy-donut-card.economy-royal-hero {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 2px 0 4px 0 !important;
-  margin-bottom: 10px !important;
-  box-shadow: none !important;
+  background: linear-gradient(165deg, rgba(10, 21, 46, 0.88) 0%, rgba(4, 9, 22, 0.94) 100%) !important;
+  border: 1.3px solid rgba(245, 195, 66, 0.52) !important;
+  border-radius: 20px !important;
+  padding: 12px 10px !important;
+  margin-bottom: 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
 }
 
 .economy-hero-head {
@@ -113,12 +359,12 @@
 
 .economy-ring-wrap {
   position: relative;
-  width: 198px;
-  height: 198px;
+  width: 174px;
+  height: 174px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 2px auto 6px auto;
+  margin: 2px auto 8px auto;
 }
 
 .economy-ring-svg {
@@ -129,7 +375,7 @@
 
 .economy-ring-center {
   position: absolute;
-  inset: 34px;
+  inset: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -141,7 +387,7 @@
 }
 
 .economy-ring-symbol {
-  font-size: 27px;
+  font-size: 24px;
   font-weight: 900;
   letter-spacing: 0.03em;
   background: linear-gradient(180deg, #fff5be 0%, #f5c342 52%, #c9860c 100%);
@@ -155,7 +401,7 @@
 #economyTab .economy-legend-list {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 9px !important;
+  gap: 8px !important;
   width: 100%;
 }
 
@@ -163,21 +409,21 @@
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
-  min-height: 44px;
-  padding: 8px 10px !important;
-  border-radius: 14px !important;
+  min-height: 42px;
+  padding: 7px 9px !important;
+  border-radius: 13px !important;
   background: linear-gradient(180deg, rgba(11, 20, 40, 0.92) 0%, rgba(4, 8, 18, 0.96) 100%) !important;
   border: 1px solid rgba(245, 195, 66, 0.5) !important;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 228, 138, 0.14) !important;
   color: #f8fafc !important;
-  font-size: 11.5px !important;
+  font-size: 11px !important;
   font-weight: 700 !important;
   line-height: 1.25;
 }
 
 .eco-pill-icon {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -185,76 +431,84 @@
 }
 
 .eco-pill-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   display: block;
 }
 
-/* Institutional Statement Glowing Gold Pill Banner */
-.economy-statement-banner {
+/* Glowing Handshake Community Statement Banner */
+.economy-statement-banner.eco-handshake-banner {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 12px 0 14px 0 !important;
-  padding: 13px 14px;
+  gap: 6px;
+  margin: 0 0 12px 0 !important;
+  padding: 12px 14px;
   border-radius: 22px;
   background:
-    radial-gradient(ellipse 65% 95% at 50% 50%, rgba(16, 44, 92, 0.85) 0%, rgba(6, 14, 32, 0.96) 75%),
+    radial-gradient(ellipse 68% 95% at 50% 50%, rgba(16, 48, 102, 0.88) 0%, rgba(5, 13, 30, 0.97) 78%),
     #040a18;
   border: 1.6px solid rgba(245, 195, 66, 0.88);
   box-shadow:
-    0 0 22px rgba(245, 195, 66, 0.28),
+    0 0 22px rgba(56, 189, 248, 0.25),
+    0 0 18px rgba(245, 195, 66, 0.24),
     0 10px 26px rgba(0, 0, 0, 0.65),
-    inset 0 1px 1px rgba(255, 240, 179, 0.38),
-    inset 0 0 18px rgba(56, 189, 248, 0.18);
+    inset 0 1px 1px rgba(255, 240, 179, 0.36);
   overflow: hidden;
 }
 
-.eco-statement-info-badge {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: inline-flex;
+.eco-handshake-top {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  font-family: Georgia, serif;
-  font-size: 21px;
-  font-weight: 900;
+  gap: 10px;
+  width: 100%;
+}
+
+.eco-handshake-icon {
+  width: 40px;
+  height: 34px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 10px rgba(245, 195, 66, 0.55));
+}
+
+.eco-handshake-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eco-handshake-quote {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 11.8px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #f8fafc;
+}
+
+.eco-handshake-cta {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
   color: #ffe270;
-  background: radial-gradient(circle at 40% 35%, rgba(18, 36, 72, 0.95), rgba(4, 9, 22, 0.98));
-  border: 2px solid #f5c342;
-  box-shadow: 0 0 14px rgba(245, 195, 66, 0.45), inset 0 0 8px rgba(245, 195, 66, 0.25);
-  z-index: 2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
 #economyInstitutionalStatement.eco-statement-copy {
-  flex: 1 1 auto;
   margin: 0 !important;
   text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.5;
-  color: #f8fafc !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-  z-index: 2;
+  font-size: 10.8px;
+  font-weight: 600;
+  color: #93c5fd !important;
+  opacity: 0.85;
 }
 
-.eco-statement-chart-art {
-  width: 56px;
-  height: 46px;
-  flex-shrink: 0;
-  opacity: 0.92;
-  z-index: 1;
-}
-
-/* Clickable Milestone Cards */
+/* 2x2 Clickable Milestone Cards */
 #economyTab .vision-cards-grid {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
   margin-top: 0 !important;
 }
 
@@ -262,31 +516,30 @@
   position: relative;
   display: flex !important;
   align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  padding: 12px 14px !important;
-  border-radius: 22px !important;
-  background: linear-gradient(180deg, rgba(10, 22, 48, 0.94) 0%, rgba(4, 9, 22, 0.97) 100%) !important;
+  gap: 9px !important;
+  padding: 10px 9px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, rgba(10, 22, 48, 0.95) 0%, rgba(4, 9, 22, 0.98) 100%) !important;
   border: 1.3px solid rgba(245, 195, 66, 0.72) !important;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 232, 160, 0.24) !important;
 }
 
 .eco-milestone-icon {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: 13px;
+  border-radius: 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 40%, rgba(20, 48, 96, 0.7), rgba(5, 11, 24, 0.9));
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+  background: radial-gradient(circle at 50% 40%, rgba(20, 48, 96, 0.75), rgba(5, 11, 24, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
 }
 
 .eco-milestone-icon svg {
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   display: block;
 }
 
@@ -296,30 +549,18 @@
 }
 
 #economyTab .vision-milestone-card.eco-milestone-pill h4 {
-  margin: 0 0 3px 0 !important;
-  font-size: 13.5px !important;
+  margin: 0 0 2px 0 !important;
+  font-size: 11.5px !important;
   font-weight: 800 !important;
   color: #ffe28a !important;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 #economyTab .vision-milestone-card.eco-milestone-pill p {
   margin: 0 !important;
-  font-size: 11.5px !important;
+  font-size: 10.2px !important;
   color: #cbd5e1 !important;
-  line-height: 1.4;
-}
-
-.eco-milestone-chevron {
-  flex-shrink: 0;
-  color: #f5c342;
-  font-size: 18px;
-  font-weight: 800;
-  opacity: 0.9;
-}
-
-body.rtl-mode .eco-milestone-chevron {
-  transform: scaleX(-1);
+  line-height: 1.32;
 }
 
 /* --------------------------------------------------------------------------

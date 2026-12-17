@@ -99,6 +99,8 @@ window.disconnectSovereignWallet = async function () {
         }
         if (typeof window.playTaskTone === 'function') window.playTaskTone();
         window.renderWalletStatusUI();
+        if (typeof window.syncOnChainOrxHodlBalance === 'function') window.syncOnChainOrxHodlBalance();
+        if (typeof window.renderDailyHodlTasks === 'function') window.renderDailyHodlTasks();
         if (typeof window.updateUI === 'function') window.updateUI();
     } catch (err) {
         if (typeof window.showRoyalError === 'function') {
@@ -123,6 +125,7 @@ window.saveConnectedWalletToDB = async function (address) {
         if (error) throw error;
         window.currentUser.wallet_address = address;
         window.renderWalletStatusUI();
+        if (typeof window.syncOnChainOrxHodlBalance === 'function') window.syncOnChainOrxHodlBalance();
         if (typeof window.updateUI === 'function') window.updateUI();
     } catch (err) {}
 };
@@ -153,29 +156,7 @@ window.applyRoyalLogoBadges = function () {
     });
 };
 
-window.renderDailySevenDaysGrid = function () {
-    const grid = document.getElementById('dailySevenDaysGrid') || document.querySelector('.daily-seven-grid');
-    if (!grid) return;
-    const user = window.currentUser || {};
-    const rawStreak = parseInt(user.daily_streak || 0, 10);
-    const completedInCycle = rawStreak > 0 ? (rawStreak % 7 === 0 ? 7 : (rawStreak % 7)) : 0;
-    const rewards = ['0.01', '0.02', '0.03', '0.04', '0.05', '0.06', '0.10'];
-    const dayWord = window.orxWalletTr('day_word', 'Day');
-
-    grid.style.display = 'grid';
-    grid.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
-    grid.innerHTML = '';
-
-    for (let i = 1; i <= 7; i++) {
-        const isDone = i <= completedInCycle;
-        const cell = document.createElement('div');
-        cell.className = isDone ? 'daily-day-card day-completed day-dimmed' : 'daily-day-card day-lit';
-        cell.innerHTML =
-            '<div class="daily-day-label">' + dayWord + ' <span dir="ltr">' + i + '</span></div>' +
-            '<div class="daily-day-reward" dir="ltr">+' + rewards[i - 1] + ' $ORX</div>';
-        grid.appendChild(cell);
-    }
-};
+// 7-day grid is rendered exclusively by mining-core-2.js (window.ORX_SEVEN_DAY_REWARDS)
 
 window.formatShortWallet = function (addr) {
     if (!addr || typeof addr !== 'string') return '—';

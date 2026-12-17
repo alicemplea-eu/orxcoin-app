@@ -13,8 +13,9 @@
     <link rel="stylesheet" href="style-royal-ext-3.css?v=4.8">
     <link rel="stylesheet" href="style-royal-ext-4.css?v=4.8">
     <link rel="stylesheet" href="style-royal-nav.css?v=5.2">
-    <link rel="stylesheet" href="style-royal-metaverse.css?v=6.0">
-    <link rel="stylesheet" href="style-royal-economy-notify.css?v=5.3">
+    <link rel="stylesheet" href="style-royal-metaverse.css?v=6.1">
+    <link rel="stylesheet" href="style-royal-economy-notify.css?v=6.1">
+    <link rel="stylesheet" href="style-royal-ext-5.css?v=6.1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -171,7 +172,7 @@
                     <circle cx="12" cy="7.5" r="1.15" fill="#38bdf8"/>
                 </svg>
                 <span class="miner-avatar-ring">
-                    <img id="topUserAvatar" src="logo.png.jpg?v=4.8" alt="Miner" onerror="this.src='logo.png.jpg?v=4.8'">
+                    <img id="topUserAvatar" src="logo.png.jpg?v=4.8" alt="Miner" referrerpolicy="no-referrer" onerror="this.src='logo.png.jpg?v=4.8'">
                 </span>
             </span>
             <span id="topUserName" class="miner-chip-name">Miner</span>
@@ -240,12 +241,42 @@
         </div>
     </section>
     <section id="earnTab" class="tab-section">
-        <div class="glass-card">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-                <img src="logo.png.jpg?v=4.8" alt="ORX" style="width:40px;height:40px;border-radius:50%;border:1px solid #f5b82e;">
-                <div>
-                    <div class="section-heading" style="margin:0;font-size:14px;" data-i18n="daily_checkin_title">Daily Royal Check-In</div>
-                    <div class="section-sub" style="margin:2px 0 0 0;" data-i18n="daily_checkin_sub">Claim consecutive daily <span dir="ltr">$ORX</span> rewards</div>
+        <div class="glass-card daily-streak-card">
+            <div class="daily-streak-hero">
+                <div class="daily-7d-badge-wrap" aria-hidden="true">
+                    <svg class="daily-7d-svg" viewBox="0 0 88 76" fill="none">
+                        <defs>
+                            <linearGradient id="calBodyGrad" x1="12" y1="14" x2="72" y2="66" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="65%" stop-color="#dbeafe"/>
+                                <stop offset="100%" stop-color="#93c5fd"/>
+                            </linearGradient>
+                            <linearGradient id="calTopGrad" x1="12" y1="10" x2="74" y2="26" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="55%" stop-color="#1d4ed8"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                            <linearGradient id="calGoldGrad" x1="20" y1="24" x2="66" y2="60" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fff3b0"/>
+                                <stop offset="50%" stop-color="#f5c342"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="44" cy="40" rx="38" ry="26" stroke="url(#calGoldGrad)" stroke-width="1.4" stroke-opacity="0.55" transform="rotate(-12 44 40)"/>
+                        <rect x="16" y="14" width="56" height="50" rx="11" fill="url(#calBodyGrad)" stroke="url(#calGoldGrad)" stroke-width="2"/>
+                        <path d="M16 25C16 18.9 20.9 14 27 14H61C67.1 14 72 18.9 72 25V28H16V25Z" fill="url(#calTopGrad)"/>
+                        <rect x="27" y="8" width="6" height="12" rx="3" fill="url(#calGoldGrad)"/>
+                        <rect x="55" y="8" width="6" height="12" rx="3" fill="url(#calGoldGrad)"/>
+                        <text x="44" y="54" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="900" font-size="24" fill="url(#calGoldGrad)" stroke="#7c2d12" stroke-width="0.6">7D</text>
+                        <circle cx="18" cy="54" r="10.5" fill="url(#calGoldGrad)" stroke="#fff7d6" stroke-width="1.2"/>
+                        <circle cx="18" cy="54" r="7.5" fill="#0ea5e9"/>
+                        <circle cx="18" cy="54" r="3.6" fill="none" stroke="#ffffff" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div class="daily-streak-copy">
+                    <div class="daily-streak-kicker" data-i18n="daily_checkin_title">Daily Royal Check-In</div>
+                    <div class="daily-streak-title" data-i18n="daily_streak_badge">7 Days Streak!</div>
+                    <div class="daily-streak-sub" data-i18n="daily_streak_sub">Log in every day to get consecutive $ORX rewards!</div>
                 </div>
             </div>
             <div id="dailySevenDaysGrid" class="daily-seven-days-grid"></div>
@@ -295,35 +326,156 @@
     </section>
     <section id="economyTab" class="tab-section">
         <div class="economy-cyber-backdrop" aria-hidden="true">
-            <svg class="economy-cyber-globe-svg" viewBox="0 0 420 240" fill="none">
+            <svg class="economy-cyber-globe-svg" viewBox="0 0 420 260" fill="none">
                 <defs>
-                    <radialGradient id="ecoGlobeHalo" cx="50%" cy="56%" r="48%">
-                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
-                        <stop offset="55%" stop-color="#0284c7" stop-opacity="0.14"/>
+                    <radialGradient id="ecoGlobeHalo" cx="50%" cy="56%" r="50%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42"/>
+                        <stop offset="55%" stop-color="#0284c7" stop-opacity="0.16"/>
                         <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
                     </radialGradient>
                     <linearGradient id="ecoArcGold" x1="0%" y1="50%" x2="100%" y2="50%">
                         <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
-                        <stop offset="22%" stop-color="#38bdf8" stop-opacity="0.85"/>
-                        <stop offset="50%" stop-color="#fde047" stop-opacity="0.95"/>
-                        <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.85"/>
+                        <stop offset="22%" stop-color="#38bdf8" stop-opacity="0.88"/>
+                        <stop offset="50%" stop-color="#fde047" stop-opacity="0.98"/>
+                        <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.88"/>
                         <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
                     </linearGradient>
                 </defs>
-                <circle cx="210" cy="128" r="108" fill="url(#ecoGlobeHalo)"/>
-                <circle cx="210" cy="128" r="96" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="2 3"/>
-                <ellipse cx="210" cy="128" rx="96" ry="34" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="0.9"/>
-                <ellipse cx="210" cy="128" rx="96" ry="64" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="0.8"/>
-                <ellipse cx="210" cy="128" rx="56" ry="96" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="0.8"/>
-                <ellipse cx="210" cy="128" rx="26" ry="96" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="0.8"/>
-                <path d="M10,165 C105,105 315,105 410,165" stroke="url(#ecoArcGold)" stroke-width="1.6"/>
-                <path d="M22,102 C120,152 300,152 398,102" stroke="url(#ecoArcGold)" stroke-width="1.1" stroke-opacity="0.72"/>
-                <circle cx="88" cy="132" r="3" fill="#7dd3fc"/>
-                <circle cx="332" cy="132" r="3" fill="#fde047"/>
-                <circle cx="210" cy="34" r="2.2" fill="#7dd3fc"/>
+                <circle cx="210" cy="136" r="118" fill="url(#ecoGlobeHalo)"/>
+                <circle cx="210" cy="136" r="102" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="2 3"/>
+                <ellipse cx="210" cy="136" rx="102" ry="36" stroke="#38bdf8" stroke-opacity="0.26" stroke-width="0.9"/>
+                <ellipse cx="210" cy="136" rx="102" ry="68" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="0.8"/>
+                <ellipse cx="210" cy="136" rx="58" ry="102" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="0.8"/>
+                <ellipse cx="210" cy="136" rx="26" ry="102" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="0.8"/>
+                <!-- Subtle futuristic city skyline silhouette right & left -->
+                <path d="M12 246V214H22V196H32V214H40V184H50V220H62V200H72V246Z" fill="#071836" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="0.7"/>
+                <path d="M332 246V198H342V172H350V146L355 132L360 146V184H370V164H382V204H392V178H404V246Z" fill="#071836" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="0.7"/>
+                <path d="M8,176 C105,112 315,112 412,176" stroke="url(#ecoArcGold)" stroke-width="1.8"/>
+                <path d="M20,108 C120,158 300,158 400,108" stroke="url(#ecoArcGold)" stroke-width="1.2" stroke-opacity="0.76"/>
+                <circle cx="84" cy="142" r="3" fill="#7dd3fc"/>
+                <circle cx="336" cy="142" r="3" fill="#fde047"/>
             </svg>
         </div>
 
+        <!-- Luxury Hero Stage: ORXcoin + Tilted Gold ORX Pedestal + TON -->
+        <div class="eco-hero-stage">
+            <div class="eco-hero-brand-col">
+                <div class="eco-brand-wordmark" dir="ltr">ORXcoin</div>
+                <div class="eco-brand-tagline" data-i18n="eco_brand_sub">A digital currency project with global ambition</div>
+                <div class="eco-brand-gold-swoosh" aria-hidden="true"></div>
+            </div>
+
+            <div class="eco-hero-pedestal-col" aria-hidden="true">
+                <div class="eco-orx-coin-wrap">
+                    <svg class="eco-orx-coin-svg" viewBox="0 0 130 130" fill="none">
+                        <defs>
+                            <linearGradient id="ecoCoinRing" x1="15" y1="15" x2="115" y2="115" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fff4b8"/>
+                                <stop offset="45%" stop-color="#f5c342"/>
+                                <stop offset="100%" stop-color="#9a5d07"/>
+                            </linearGradient>
+                            <radialGradient id="ecoCoinCore" cx="42%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.35"/>
+                                <stop offset="55%" stop-color="#07193d"/>
+                                <stop offset="100%" stop-color="#020617"/>
+                            </radialGradient>
+                        </defs>
+                        <ellipse cx="65" cy="65" rx="58" ry="26" transform="rotate(-18 65 65)" stroke="#7dd3fc" stroke-width="2" stroke-opacity="0.85"/>
+                        <circle cx="65" cy="65" r="46" fill="url(#ecoCoinCore)" stroke="url(#ecoCoinRing)" stroke-width="8"/>
+                        <circle cx="65" cy="65" r="39" fill="none" stroke="#fff2b2" stroke-width="1" stroke-opacity="0.55"/>
+                        <text x="65" y="76" text-anchor="middle" font-family="Cinzel, Plus Jakarta Sans, sans-serif" font-weight="900" font-size="31" fill="url(#ecoCoinRing)" stroke="#451a03" stroke-width="0.6">ORX</text>
+                    </svg>
+                </div>
+                <div class="eco-orx-pedestal">
+                    <span class="eco-pedestal-step step-1"></span>
+                    <span class="eco-pedestal-step step-2"></span>
+                    <span class="eco-pedestal-step step-3"></span>
+                </div>
+            </div>
+
+            <div class="eco-hero-ton-col">
+                <div class="eco-ton-diamond" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <path d="M9 11H31L20 31L9 11Z" fill="rgba(56,189,248,0.18)" stroke="#7dd3fc" stroke-width="2.4" stroke-linejoin="round"/>
+                        <path d="M20 11V31" stroke="#bae6fd" stroke-width="1.8"/>
+                    </svg>
+                </div>
+                <div class="eco-ton-title" dir="ltr">TON</div>
+                <div class="eco-ton-sub" data-i18n="eco_ton_sub">Built on TON · For a Bigger Future</div>
+            </div>
+        </div>
+
+        <!-- Ribbon Divider -->
+        <div class="eco-project-ribbon">
+            <span class="eco-ribbon-line" aria-hidden="true"></span>
+            <span class="eco-ribbon-title" data-i18n="eco_project_heading">ORXcoin Project</span>
+            <span class="eco-ribbon-line" aria-hidden="true"></span>
+        </div>
+
+        <!-- Rocket Hero Card + 4 Pillars Strip -->
+        <div class="eco-rocket-card">
+            <div class="eco-rocket-main-row">
+                <div class="eco-rocket-art" aria-hidden="true">
+                    <svg viewBox="0 0 110 110" fill="none">
+                        <defs>
+                            <linearGradient id="rocketHull" x1="25" y1="20" x2="80" y2="85" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#93c5fd"/>
+                                <stop offset="48%" stop-color="#1d4ed8"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                            <linearGradient id="rocketGold" x1="55" y1="12" x2="92" y2="48" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fff4b8"/>
+                                <stop offset="55%" stop-color="#f5c342"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                            <radialGradient id="rocketFlame" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fffbeb"/>
+                                <stop offset="40%" stop-color="#fbbf24"/>
+                                <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="32" cy="80" r="24" fill="url(#rocketFlame)"/>
+                        <g transform="rotate(38 56 52)">
+                            <path d="M56 12C68 24 72 46 70 68H42C40 46 44 24 56 12Z" fill="url(#rocketHull)" stroke="#f5c342" stroke-width="1.8"/>
+                            <path d="M56 12C63 18 67 27 68.5 34H43.5C45 27 49 18 56 12Z" fill="url(#rocketGold)"/>
+                            <path d="M42 54L30 70L42 68Z" fill="url(#rocketGold)"/>
+                            <path d="M70 54L82 70L70 68Z" fill="url(#rocketGold)"/>
+                            <circle cx="56" cy="46" r="8" fill="#38bdf8" stroke="url(#rocketGold)" stroke-width="2.5"/>
+                            <path d="M48 68L56 90L64 68Z" fill="#fbbf24"/>
+                        </g>
+                    </svg>
+                </div>
+                <p class="eco-rocket-copy" data-i18n="eco_rocket_body">From an ambitious idea to an integrated digital ecosystem, ORXcoin launches with a vision that brings together digital mining, blockchain technology, and the strength of its community.</p>
+            </div>
+            <div class="eco-pillars-strip">
+                <div class="eco-pillar-item">
+                    <span class="eco-pillar-ico" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none"><polygon points="6,10 10,5 18,5 22,10 14,23" fill="rgba(245,195,66,0.22)" stroke="#f5c342" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 10H22M10 5L14 23L18 5" stroke="#fde047" stroke-width="1.3"/></svg>
+                    </span>
+                    <span class="eco-pillar-lbl" data-i18n="eco_pillar_1">Real Future Opportunities</span>
+                </div>
+                <div class="eco-pillar-item">
+                    <span class="eco-pillar-ico" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none"><polygon points="14,3 23,8 23,19 14,24 5,19 5,8" stroke="#f5c342" stroke-width="1.7" fill="rgba(56,189,248,0.14)"/><circle cx="14" cy="13.5" r="3" fill="#fde047"/><path d="M14 3V10.5M23 8L16.8 12M5 8L11.2 12M14 24V16.5" stroke="#f5c342" stroke-width="1.3"/></svg>
+                    </span>
+                    <span class="eco-pillar-lbl" data-i18n="eco_pillar_2">Advanced Tech on TON</span>
+                </div>
+                <div class="eco-pillar-item">
+                    <span class="eco-pillar-ico" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="9" r="3.4" fill="#fde047"/><path d="M8 22C8 17.5 10.6 15 14 15C17.4 15 20 17.5 20 22Z" fill="#f5c342"/><circle cx="7" cy="11.5" r="2.3" fill="#fbbf24"/><circle cx="21" cy="11.5" r="2.3" fill="#fbbf24"/><path d="M3 22C3.3 18.5 5 16.5 7.5 16.5M25 22C24.7 18.5 23 16.5 20.5 16.5" stroke="#f5c342" stroke-width="2" stroke-linecap="round"/></svg>
+                    </span>
+                    <span class="eco-pillar-lbl" data-i18n="eco_pillar_3">Strong Cohesive Community</span>
+                </div>
+                <div class="eco-pillar-item">
+                    <span class="eco-pillar-ico" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none"><rect x="4" y="17" width="4" height="7" rx="1" fill="#f5c342"/><rect x="11" y="13" width="4" height="11" rx="1" fill="#f5c342"/><rect x="18" y="8" width="4" height="16" rx="1" fill="#fde047"/><path d="M4 13L12 9L21 4M17 4H22V9" stroke="#fff3b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="eco-pillar-lbl" data-i18n="eco_pillar_4">Continuous Development</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integrated 70 / 15 / 10 / 5 Allocation Chart -->
         <div class="economy-donut-card economy-royal-hero">
             <div class="economy-hero-head">
                 <h3 class="section-heading" data-i18n="economy_page_title">Economy &amp; Future Vision</h3>
@@ -404,28 +556,31 @@
                     <span data-i18n="eco_mkt_pct">Marketing &amp; Partners (5%)</span>
                 </div>
             </div>
-
-            <div class="economy-statement-banner">
-                <span class="eco-statement-info-badge" aria-hidden="true">i</span>
-                <p id="economyInstitutionalStatement" class="eco-statement-copy"><span dir="ltr">ORXcoin</span> - مشروع رقمي بطموح عالمي</p>
-                <svg class="eco-statement-chart-art" viewBox="0 0 64 52" fill="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="ecoStmtBarGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#60a5fa"/>
-                            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.35"/>
-                        </linearGradient>
-                    </defs>
-                    <rect x="6" y="34" width="7" height="14" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
-                    <rect x="17" y="29" width="7" height="19" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
-                    <rect x="28" y="23" width="7" height="25" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
-                    <rect x="39" y="17" width="7" height="31" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
-                    <rect x="50" y="11" width="7" height="37" rx="1.5" fill="url(#ecoStmtBarGrad)"/>
-                    <path d="M8 29C22 25 36 17 51 6" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M46 6H52.5V12.5" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </div>
         </div>
 
+        <!-- Glowing Handshake Community Banner -->
+        <div class="economy-statement-banner eco-handshake-banner">
+            <div class="eco-handshake-top">
+                <span class="eco-handshake-icon" aria-hidden="true">
+                    <svg viewBox="0 0 44 36" fill="none">
+                        <defs>
+                            <linearGradient id="handshakeGold" x1="4" y1="6" x2="40" y2="30" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fff4b8"/>
+                                <stop offset="50%" stop-color="#f5c342"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M5 17L12 10L20 14L28 9L38 16L33 24L25 28L19 25L12 27L5 17Z" fill="url(#handshakeGold)" stroke="#fff7d6" stroke-width="1.3" stroke-linejoin="round"/>
+                        <path d="M16 18L20 21L27 16" stroke="#78350f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <p class="eco-handshake-quote" data-i18n="eco_handshake_quote">We believe great projects are not built on promises, but through hard work, innovation, and community participation.</p>
+            </div>
+            <div class="eco-handshake-cta" data-i18n="eco_handshake_cta">Be part of our journey toward a wider future with ORXcoin</div>
+            <p id="economyInstitutionalStatement" class="eco-statement-copy"><span dir="ltr">ORXcoin</span> - مشروع رقمي بطموح عالمي</p>
+        </div>
+
+        <!-- 2x2 Clickable Royal Milestone Cards -->
         <div class="vision-cards-grid">
             <div class="vision-milestone-card eco-milestone-pill" onclick="window.openEconomyMilestoneCard('mining_architecture')">
                 <span class="eco-milestone-icon" aria-hidden="true">
@@ -439,21 +594,20 @@
                     <h4 data-i18n="vis_1_title">1. ORX Mining (Current Foundation)</h4>
                     <p data-i18n="vis_1_desc">Active server-secured mining and reward system.</p>
                 </div>
-                <span class="eco-milestone-chevron" aria-hidden="true">›</span>
             </div>
 
             <div class="vision-milestone-card eco-milestone-pill" onclick="window.openEconomyMilestoneCard('tokenomics')">
                 <span class="eco-milestone-icon" aria-hidden="true">
                     <svg viewBox="0 0 36 36" fill="none">
-                        <path d="M7 10.5H29L18 28.5L7 10.5Z" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round"/>
-                        <path d="M18 10.5V28.5" stroke="#7dd3fc" stroke-width="1.8"/>
+                        <circle cx="21" cy="14" r="7" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>
+                        <ellipse cx="14" cy="22" rx="8" ry="4" fill="rgba(56,189,248,0.38)" stroke="#7dd3fc" stroke-width="1.8"/>
+                        <ellipse cx="14" cy="17" rx="8" ry="4" fill="rgba(56,189,248,0.48)" stroke="#bae6fd" stroke-width="1.8"/>
                     </svg>
                 </span>
                 <div class="eco-milestone-body">
                     <h4 data-i18n="vis_2_title">2. ORX Token (Future Milestone)</h4>
                     <p data-i18n="vis_2_desc">Real verifiable Jetton token on the TON blockchain.</p>
                 </div>
-                <span class="eco-milestone-chevron" aria-hidden="true">›</span>
             </div>
 
             <div class="vision-milestone-card eco-milestone-pill" onclick="window.openEconomyMilestoneCard('transparency_proofs')">
@@ -467,7 +621,6 @@
                     <h4 data-i18n="vis_3_title">3. ORX Transparency (Future Milestone)</h4>
                     <p data-i18n="vis_3_desc">Public dashboard for supply, wallets, and on-chain proofs.</p>
                 </div>
-                <span class="eco-milestone-chevron" aria-hidden="true">›</span>
             </div>
 
             <div class="vision-milestone-card eco-milestone-pill" onclick="window.openEconomyMilestoneCard('governance')">
@@ -483,7 +636,6 @@
                     <h4 data-i18n="vis_4_title">4. ORX Community (Future Milestone)</h4>
                     <p data-i18n="vis_4_desc">Decentralized governance, proposals, voting, and alliances.</p>
                 </div>
-                <span class="eco-milestone-chevron" aria-hidden="true">›</span>
             </div>
         </div>
     </section>
@@ -523,23 +675,103 @@
         </div>
     </section>
     <section id="profileTab" class="tab-section">
-        <div class="glass-card royal-profile-card" style="text-align:center;">
-            <img id="profileAvatarImg" src="logo.png.jpg?v=4.8" alt="Avatar" onerror="this.src='logo.png.jpg?v=4.8'" style="width:74px;height:74px;border-radius:50%;border:2px solid #f5b82e;object-fit:cover;margin-bottom:6px;">
-            <div>
-                <label for="profileAvatarFileInput" class="avatar-upload-label">
-                    <span>📷</span>
-                    <span data-i18n="change_avatar_btn">Change Avatar</span>
-                </label>
-                <input id="profileAvatarFileInput" type="file" accept="image/*" style="display:none;" onchange="window.handleRoyalAvatarUpload(event)">
+        <div class="glass-card royal-profile-card profile-horizon-hero" style="text-align:center;">
+            <svg class="profile-horizon-svg" viewBox="0 0 400 180" fill="none" aria-hidden="true">
+                <defs>
+                    <radialGradient id="profEarthGlow" cx="50%" cy="100%" r="72%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                        <stop offset="55%" stop-color="#0284c7" stop-opacity="0.14"/>
+                        <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <ellipse cx="200" cy="178" rx="185" ry="96" fill="url(#profEarthGlow)"/>
+                <ellipse cx="200" cy="178" rx="172" ry="84" stroke="#f5c342" stroke-opacity="0.48" stroke-width="1.4"/>
+                <ellipse cx="200" cy="178" rx="145" ry="68" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 4"/>
+                <path d="M18 118C125 60 275 60 382 118" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.2"/>
+            </svg>
+
+            <div class="profile-avatar-stage">
+                <div class="profile-avatar-gold-halo">
+                    <img id="profileAvatarImg" src="logo.png.jpg?v=4.8" alt="Avatar" referrerpolicy="no-referrer" onerror="this.src='logo.png.jpg?v=4.8'">
+                </div>
             </div>
-            <div id="profileNicknameDisplay" style="font-size:16px;font-weight:800;color:#ffffff;margin-top:8px;">Miner</div>
-            <div id="profileTgIdDisplay" class="ltr-num" dir="ltr" style="font-size:12px;color:#94a3b8;margin-top:3px;">ID: —</div>
-            <div style="font-size:12px;color:#ffd970;margin-top:5px;"><span data-i18n="hodl_bonus_lbl">HODL Bonus</span>: <span class="ltr-num" dir="ltr">+<span id="hodlMultiplierDisplay">0</span>%</span></div>
+
+            <div class="profile-avatar-actions">
+                <button type="button" class="avatar-upload-label" onclick="window.toggleAvatarPickerDrawer()">
+                    <span>🖼️</span>
+                    <span data-i18n="change_avatar_btn">Change Avatar</span>
+                </button>
+                <input id="profileAvatarFileInput" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="window.handleRoyalAvatarUpload(event)">
+            </div>
+
+            <div id="profileAvatarPickerDrawer" class="avatar-picker-drawer">
+                <div class="avatar-picker-head">
+                    <span data-i18n="avatar_picker_title">Choose Avatar</span>
+                    <label for="profileAvatarFileInput" class="avatar-upload-device-btn">
+                        <span>📷</span>
+                        <span data-i18n="upload_from_device">Upload Photo</span>
+                    </label>
+                </div>
+                <div class="avatar-presets-caption" data-i18n="royal_presets_lbl">Royal ORX Avatars</div>
+                <div id="orxAvatarPresetsGrid" class="avatar-presets-grid"></div>
+            </div>
+
+            <div id="profileNicknameDisplay" class="profile-display-name">Miner</div>
+            <div id="profileTgIdDisplay" class="ltr-num profile-display-id" dir="ltr">ID: —</div>
+            <div class="profile-hodl-pill"><span data-i18n="hodl_bonus_lbl">HODL Bonus</span>: <span class="ltr-num" dir="ltr">+<span id="hodlMultiplierDisplay">0</span>%</span></div>
+
             <div class="profile-edit-row">
                 <input id="profileNicknameInput" class="profile-nick-input" type="text" maxlength="24" placeholder="Enter nickname..." data-i18n-placeholder="nickname_placeholder">
                 <button id="saveNicknameBtn" class="gold-action-btn" type="button" onclick="window.saveRoyalNickname()" data-i18n="save_btn">Save</button>
             </div>
         </div>
+
+        <!-- Luxury 2x2 My Profile Stats Card -->
+        <div class="glass-card profile-stats-card">
+            <h3 class="section-heading profile-stats-heading">
+                <span class="profile-stats-user-ico" aria-hidden="true">👤</span>
+                <span data-i18n="my_profile_title">My Profile</span>
+            </h3>
+            <div class="profile-stats-grid">
+                <div class="profile-stat-tile">
+                    <span class="profile-stat-ico" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none"><polygon points="6,10 10,5 18,5 22,10 14,23" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                    </span>
+                    <div class="profile-stat-meta">
+                        <div class="profile-stat-lbl" data-i18n="stat_my_balance">My Balance</div>
+                        <div id="profileBalanceDisplay" class="profile-stat-val ltr-num" dir="ltr">0.0000 $ORX</div>
+                    </div>
+                </div>
+                <div class="profile-stat-tile">
+                    <span class="profile-stat-ico" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none"><polygon points="14,3 17.3,9.8 24.8,10.9 19.4,16.1 20.7,23.5 14,20 7.3,23.5 8.6,16.1 3.2,10.9 10.7,9.8" fill="#f5c342" stroke="#fff3b0" stroke-width="1.1" stroke-linejoin="round"/></svg>
+                    </span>
+                    <div class="profile-stat-meta">
+                        <div class="profile-stat-lbl" data-i18n="stat_my_rank">My Rank</div>
+                        <div id="profileRankDisplay" class="profile-stat-val">Beginner · LV 1</div>
+                    </div>
+                </div>
+                <div class="profile-stat-tile">
+                    <span class="profile-stat-ico" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none"><circle cx="11" cy="10" r="3.4" fill="#38bdf8"/><path d="M5 22C5 17.8 7.6 15.2 11 15.2C14.4 15.2 17 17.8 17 22Z" fill="#0ea5e9"/><circle cx="19" cy="11.2" r="2.7" fill="#60a5fa"/><path d="M15.8 22C16.1 18.6 17.7 16.5 20.2 16.5C22.2 16.5 23.6 18.2 24 22Z" fill="#2563eb"/></svg>
+                    </span>
+                    <div class="profile-stat-meta">
+                        <div class="profile-stat-lbl" data-i18n="stat_my_referrals">My Referrals</div>
+                        <div id="profileReferralsDisplay" class="profile-stat-val ltr-num" dir="ltr">0</div>
+                    </div>
+                </div>
+                <div class="profile-stat-tile">
+                    <span class="profile-stat-ico" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none"><rect x="4" y="6" width="20" height="17" rx="3.5" fill="#f5c342" stroke="#fff3b0" stroke-width="1.2"/><rect x="4" y="6" width="20" height="5.5" rx="2" fill="#b45309"/><rect x="8" y="3.5" width="3" height="4.5" rx="1" fill="#fde047"/><rect x="17" y="3.5" width="3" height="4.5" rx="1" fill="#fde047"/></svg>
+                    </span>
+                    <div class="profile-stat-meta">
+                        <div class="profile-stat-lbl" data-i18n="stat_join_date">Join Date</div>
+                        <div id="profileJoinDateDisplay" class="profile-stat-val">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="profileNotificationCard" class="glass-card notify-settings-card">
             <h3 class="section-heading">🔔 <span data-i18n="notify_settings_title">Smart Notifications</span></h3>
             <div class="notify-channel-row">
@@ -930,25 +1162,25 @@
         <div id="orxDocBody" class="orx-doc-body"></div>
     </div>
 </div>
-<script src="i18n-langs-1.js?v=5.2"></script>
-<script src="i18n-langs-2.js?v=5.2"></script>
-<script src="i18n-langs-3.js?v=5.2"></script>
+<script src="i18n-langs-1.js?v=6.1"></script>
+<script src="i18n-langs-2.js?v=6.1"></script>
+<script src="i18n-langs-3.js?v=6.1"></script>
 <script src="protocol-docs.js?v=4.8"></script>
 <script src="protocol-docs-2.js?v=4.8"></script>
 <script src="protocol-docs-3.js?v=4.8"></script>
 <script src="protocol-docs-i18n.js?v=4.8"></script>
-<script src="mining-tasks.js?v=5.2"></script>
+<script src="mining-tasks.js?v=6.1"></script>
 <script src="mining-ads.js?v=5.6"></script>
 <script src="mining-ads-2.js?v=5.5"></script>
 <script src="security-gate.js?v=5.7"></script>
 <script src="security-gate-2.js?v=5.2"></script>
-<script src="wallet-profile.js?v=4.8"></script>
-<script src="wallet-profile-2.js?v=4.8"></script>
-<script src="wallet-profile-3.js?v=4.8"></script>
+<script src="wallet-profile.js?v=6.1"></script>
+<script src="wallet-profile-2.js?v=6.1"></script>
+<script src="wallet-profile-3.js?v=6.1"></script>
 <script src="wallet-withdraw.js?v=4.8"></script>
-<script src="mining-core.js?v=5.5"></script>
-<script src="mining-core-2.js?v=5.5"></script>
-<script src="royal-metaverse-fx.js?v=6.0"></script>
+<script src="mining-core.js?v=6.1"></script>
+<script src="mining-core-2.js?v=6.1"></script>
+<script src="royal-metaverse-fx.js?v=6.1"></script>
 <script src="notifications-client.js?v=5.3"></script>
 <script>
     window.ORX_ECO_STATEMENTS = {
@@ -1043,6 +1275,8 @@
         const hodlEl = document.getElementById('hodlMultiplierDisplay');
         if (hodlEl && typeof window.getHodlMultiplierPercent === 'function') hodlEl.textContent = String(window.getHodlMultiplierPercent(u));
         window.syncDynamicLabelsByLang();
+        if (typeof window.enforceRoyalBrandAvatars === 'function') window.enforceRoyalBrandAvatars();
+        if (typeof window.renderOrxProfileStatsGrid === 'function') window.renderOrxProfileStatsGrid();
         if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
     };
     document.addEventListener('DOMContentLoaded', function () {

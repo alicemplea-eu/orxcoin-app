@@ -637,21 +637,21 @@ body.rtl-mode .miner-chip-arrow svg {
     radial-gradient(ellipse 95% 58% at 50% 24%, rgba(16, 48, 96, 0.56) 0%, rgba(7, 20, 46, 0.78) 46%, rgba(2, 5, 13, 1) 100%);
 }
 
-/* Portrait proportion lock: frames all 4 columns, capitals, bases & 3-step pedestal cleanly without clipping */
+/* Portrait proportion lock: elevated so all 4 columns, 3-step pedestal & exposed royal marble floor shine cleanly */
 #miningStageWrapper .mining-stage-frame {
   position: absolute;
   left: 50%;
-  top: 46%;
-  transform: translate(-50%, -46%);
-  width: min(100vw, calc(100dvh * 0.72));
-  height: calc(min(100vw, calc(100dvh * 0.72)) * 1.333333);
+  top: 37.5%;
+  transform: translate(-50%, -44%);
+  width: min(100vw, calc(100dvh * 0.66));
+  height: calc(min(100vw, calc(100dvh * 0.66)) * 1.333333);
   z-index: 1;
   -webkit-mask-image:
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.78) 4%, #000 10%, #000 92%, rgba(0, 0, 0, 0.6) 97%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.78) 4%, #000 10%, #000 88%, rgba(0, 0, 0, 0.72) 95%, transparent 100%),
     linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.78) 4%, #000 10%, #000 92%, rgba(0, 0, 0, 0.6) 97%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.78) 4%, #000 10%, #000 88%, rgba(0, 0, 0, 0.72) 95%, transparent 100%),
     linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
   mask-composite: intersect;
 }
@@ -701,27 +701,33 @@ body.mining-active #miningStageWrapper .energy-veins-layer,
   display: block;
 }
 
-/* Seamless Dark Obsidian Floor Continuation Beneath Stage & Behind Command Deck */
+/* Seamless Royal Obsidian & 24K Gold-Veined Marble Floor Continuation Beneath Pedestal */
 .royal-hall-marble-floor {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 36dvh;
-  z-index: 0;
+  height: 45dvh;
+  z-index: 2;
   pointer-events: none;
-  opacity: 0.52;
-  transition: opacity 0.85s ease;
+  opacity: 0.34;
+  filter: saturate(0.25) brightness(0.45);
+  transition: opacity 0.85s ease, filter 0.85s ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.45) 14%, rgba(0, 0, 0, 0.92) 28%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.45) 14%, rgba(0, 0, 0, 0.92) 28%, #000 100%);
   background:
-    linear-gradient(122deg, transparent 16%, rgba(255, 214, 102, 0.08) 16.4%, transparent 17%, transparent 62%, rgba(56, 189, 248, 0.07) 62.4%, transparent 63%),
-    linear-gradient(-124deg, transparent 34%, rgba(255, 214, 102, 0.07) 34.4%, transparent 35%, transparent 74%, rgba(186, 230, 253, 0.06) 74.4%, transparent 75%),
-    linear-gradient(180deg, transparent 0%, rgba(3, 8, 18, 0.82) 38%, rgba(2, 5, 13, 0.98) 100%);
+    radial-gradient(ellipse 68% 36% at 50% 24%, rgba(56, 189, 248, 0.14) 0%, rgba(245, 195, 66, 0.12) 45%, transparent 78%),
+    linear-gradient(122deg, transparent 14%, rgba(255, 214, 102, 0.22) 14.35%, rgba(255, 232, 160, 0.08) 14.7%, transparent 15.2%, transparent 59%, rgba(56, 189, 248, 0.16) 59.35%, transparent 60%),
+    linear-gradient(-124deg, transparent 31%, rgba(255, 214, 102, 0.20) 31.35%, rgba(255, 240, 180, 0.07) 31.7%, transparent 32.2%, transparent 72%, rgba(255, 214, 102, 0.16) 72.3%, transparent 72.9%),
+    linear-gradient(148deg, transparent 44%, rgba(245, 195, 66, 0.14) 44.25%, transparent 44.7%, transparent 82%, rgba(186, 230, 253, 0.11) 82.25%, transparent 82.7%),
+    linear-gradient(180deg, rgba(6, 14, 30, 0.12) 0%, rgba(4, 10, 24, 0.62) 32%, rgba(2, 6, 16, 0.88) 72%, rgba(2, 5, 13, 0.98) 100%);
 }
 
 body.mining-active .royal-hall-marble-floor,
 #miningStageWrapper.mining-active ~ .royal-hall-marble-floor,
 #miningStageWrapper.mining-active .royal-hall-marble-floor {
   opacity: 1;
+  filter: saturate(1.1) brightness(1.05);
 }
 
 .orx-floor-reflection-canvas {
@@ -1066,11 +1072,11 @@ body.mining-active #miningStageWrapper .stage-floor-glow,
   gap: 5px;
   padding: 5px;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(5, 11, 26, 0.36) 0%, rgba(3, 8, 19, 0.56) 100%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(5, 11, 26, 0.26) 0%, rgba(3, 8, 19, 0.46) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border: 1px solid rgba(245, 195, 66, 0.38);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 240, 179, 0.14);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 240, 179, 0.14);
 }
 
 #homeTab #mainMiningBtn.royal-pill-btn {
@@ -1368,16 +1374,16 @@ body.mining-active #miningStageWrapper .stage-floor-glow,
    -------------------------------------------------------------------------- */
 @media (min-aspect-ratio: 3/4) {
   #miningStageWrapper .mining-stage-frame {
-    top: 47%;
-    transform: translate(-50%, -47%);
-    width: min(100vw, calc(100dvh * 0.92));
-    height: calc(min(100vw, calc(100dvh * 0.92)) * 1.333333);
+    top: 39.5%;
+    transform: translate(-50%, -44%);
+    width: min(100vw, calc(100dvh * 0.84));
+    height: calc(min(100vw, calc(100dvh * 0.84)) * 1.333333);
     -webkit-mask-image:
-      linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.68) 5%, #000 12%, #000 90%, rgba(0, 0, 0, 0.56) 96%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.68) 5%, #000 12%, #000 88%, rgba(0, 0, 0, 0.66) 95%, transparent 100%),
       linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-image:
-      linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.68) 5%, #000 12%, #000 90%, rgba(0, 0, 0, 0.56) 96%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.68) 5%, #000 12%, #000 88%, rgba(0, 0, 0, 0.66) 95%, transparent 100%),
       linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
     mask-composite: intersect;
   }
@@ -1412,10 +1418,10 @@ body.mining-active #miningStageWrapper .stage-floor-glow,
 
 @media (max-height: 700px) {
   #miningStageWrapper .mining-stage-frame {
-    width: min(100vw, calc(100dvh * 0.56));
-    height: calc(min(100vw, calc(100dvh * 0.56)) * 1.333333);
-    top: 44%;
-    transform: translate(-50%, -44%);
+    width: min(100vw, calc(100dvh * 0.54));
+    height: calc(min(100vw, calc(100dvh * 0.54)) * 1.333333);
+    top: 36.5%;
+    transform: translate(-50%, -43%);
   }
 
   #homeTab {

@@ -366,7 +366,7 @@
         let lastTickMs = performance.now();
         let staticRendered = false;
 
-        // Clean dark marble continuation reflections (zero artificial wireframe ellipses)
+        // Royal black-and-gold marble floor tiles, golden veins & mirrored reflections
         function renderFloorReflection(timeSec, blend) {
             if (!floorCtx || !fWidth || !fHeight) return;
             floorCtx.clearRect(0, 0, fWidth, fHeight);
@@ -374,20 +374,75 @@
 
             const cx = fWidth * 0.5;
             const pulse = prefersReducedMotion ? 0.85 : (0.78 + 0.22 * Math.sin(timeSec * 1.4));
+            const horizonY = -fHeight * 0.28;
 
-            // Soft mirrored pillar reflection streaks along dark floor tiles
+            // Perspective royal marble tile joints radiating cleanly downward from pedestal
+            floorCtx.save();
+            floorCtx.lineWidth = 1;
+            const tileAngles = [-0.46, -0.28, -0.12, 0.12, 0.28, 0.46];
+            for (let t = 0; t < tileAngles.length; t++) {
+                const topX = cx + fWidth * tileAngles[t] * 0.65;
+                const botX = cx + fWidth * tileAngles[t] * 1.45;
+                const jGrad = floorCtx.createLinearGradient(topX, fHeight * 0.12, botX, fHeight * 0.88);
+                jGrad.addColorStop(0, 'rgba(245, 195, 66, ' + (0.24 * blend).toFixed(3) + ')');
+                jGrad.addColorStop(0.55, 'rgba(245, 195, 66, ' + (0.12 * blend).toFixed(3) + ')');
+                jGrad.addColorStop(1, 'rgba(2, 5, 13, 0)');
+                floorCtx.strokeStyle = jGrad;
+                floorCtx.beginPath();
+                floorCtx.moveTo(topX, Math.max(0, horizonY + fHeight * 0.40));
+                floorCtx.lineTo(botX, fHeight * 0.90);
+                floorCtx.stroke();
+            }
+
+            // Two subtle horizontal marble slab rows under pedestal
+            const rowYs = [fHeight * 0.28, fHeight * 0.50];
+            for (let r = 0; r < rowYs.length; r++) {
+                const ry = rowYs[r];
+                const hGrad = floorCtx.createLinearGradient(cx - fWidth * 0.45, ry, cx + fWidth * 0.45, ry);
+                hGrad.addColorStop(0, 'rgba(245, 195, 66, 0)');
+                hGrad.addColorStop(0.28, 'rgba(245, 195, 66, ' + (0.18 * blend * (r === 0 ? 1 : 0.7)).toFixed(3) + ')');
+                hGrad.addColorStop(0.5, 'rgba(255, 224, 130, ' + (0.26 * blend * (r === 0 ? 1 : 0.7)).toFixed(3) + ')');
+                hGrad.addColorStop(0.72, 'rgba(245, 195, 66, ' + (0.18 * blend * (r === 0 ? 1 : 0.7)).toFixed(3) + ')');
+                hGrad.addColorStop(1, 'rgba(245, 195, 66, 0)');
+                floorCtx.strokeStyle = hGrad;
+                floorCtx.beginPath();
+                floorCtx.moveTo(cx - fWidth * 0.46, ry);
+                floorCtx.lineTo(cx + fWidth * 0.46, ry);
+                floorCtx.stroke();
+            }
+            floorCtx.restore();
+
+            // Mirrored cyan holographic Earth + warm 24k gold coin floor reflection beneath center pedestal
+            const globeRef = floorCtx.createRadialGradient(cx, fHeight * 0.30, 8, cx, fHeight * 0.36, fWidth * 0.34);
+            globeRef.addColorStop(0, 'rgba(56, 204, 255, ' + (0.22 * blend * pulse).toFixed(3) + ')');
+            globeRef.addColorStop(0.45, 'rgba(245, 195, 66, ' + (0.16 * blend * pulse).toFixed(3) + ')');
+            globeRef.addColorStop(1, 'rgba(2, 5, 13, 0)');
+            floorCtx.fillStyle = globeRef;
+            floorCtx.beginPath();
+            floorCtx.ellipse(cx, fHeight * 0.32, fWidth * 0.34, fHeight * 0.24, 0, 0, Math.PI * 2);
+            floorCtx.fill();
+
+            const coinRef = floorCtx.createRadialGradient(cx - fWidth * 0.08, fHeight * 0.26, 4, cx - fWidth * 0.08, fHeight * 0.28, fWidth * 0.16);
+            coinRef.addColorStop(0, 'rgba(255, 224, 112, ' + (0.24 * blend * pulse).toFixed(3) + ')');
+            coinRef.addColorStop(1, 'rgba(245, 184, 46, 0)');
+            floorCtx.fillStyle = coinRef;
+            floorCtx.beginPath();
+            floorCtx.ellipse(cx - fWidth * 0.08, fHeight * 0.27, fWidth * 0.16, fHeight * 0.12, 0, 0, Math.PI * 2);
+            floorCtx.fill();
+
+            // Soft mirrored pillar reflection streaks along dark marble floor tiles
             const pillarOffsets = [-0.39, -0.27, 0.27, 0.39];
             for (let i = 0; i < pillarOffsets.length; i++) {
                 const px = cx + fWidth * pillarOffsets[i];
                 const isOuter = Math.abs(pillarOffsets[i]) > 0.32;
                 const pGrad = floorCtx.createLinearGradient(px, 0, px, fHeight * 0.85);
                 pGrad.addColorStop(0, isOuter
-                    ? 'rgba(255, 206, 76, ' + (0.22 * blend * pulse).toFixed(3) + ')'
-                    : 'rgba(56, 204, 255, ' + (0.16 * blend * pulse).toFixed(3) + ')');
-                pGrad.addColorStop(0.55, 'rgba(245, 184, 46, ' + (0.06 * blend).toFixed(3) + ')');
+                    ? 'rgba(255, 206, 76, ' + (0.26 * blend * pulse).toFixed(3) + ')'
+                    : 'rgba(56, 204, 255, ' + (0.19 * blend * pulse).toFixed(3) + ')');
+                pGrad.addColorStop(0.55, 'rgba(245, 184, 46, ' + (0.08 * blend).toFixed(3) + ')');
                 pGrad.addColorStop(1, 'rgba(2, 5, 13, 0)');
                 floorCtx.fillStyle = pGrad;
-                floorCtx.fillRect(px - (isOuter ? 14 : 10), 0, isOuter ? 28 : 20, fHeight * 0.85);
+                floorCtx.fillRect(px - (isOuter ? 15 : 11), 0, isOuter ? 30 : 22, fHeight * 0.85);
             }
         }
 

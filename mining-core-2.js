@@ -170,17 +170,35 @@ window.renderDailySevenDaysGrid = function () {
     const lastClaim = parseInt(user.last_claim || 0, 10);
     const claimedToday = lastClaim > 0 && (now - lastClaim) < dayMs;
     const streak = parseInt(user.daily_streak || 0, 10);
+    // Cycle 1 starts with all 7 lit; claiming Day 1 dims D1, claiming D2 dims D1-D2, ..., after D7 resets cleanly to D1 all lit
     const completedCount = claimedToday ? (((streak - 1) % 7) + 1) : (streak % 7);
 
-    const dayLabelText = window.orxCore2Tr('day_word', 'Day');
     let html = '';
     window.ORX_SEVEN_DAY_REWARDS.forEach(function (rew, idx) {
         const isCompleted = idx < completedCount;
         const isCurrent = !claimedToday && (idx === completedCount);
+        const isSeventh = idx === 6;
         const cls = isCompleted
             ? 'day-box done day-completed day-dimmed'
             : (isCurrent ? 'day-box current day-lit' : 'day-box day-lit');
-        html += `<div class="${cls}"><div class="day-lbl">${dayLabelText} <span dir="ltr">${idx + 1}</span></div><div class="day-val" dir="ltr">+${rew.toFixed(3)} $ORX</div></div>`;
+
+        const nodeIconSvg = isSeventh
+            ? `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                   <rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+                   <rect x="3" y="7" width="18" height="3.5" rx="1" stroke="currentColor" stroke-width="1.8"/>
+                   <path d="M12 7V20" stroke="currentColor" stroke-width="1.8"/>
+                   <path d="M12 7C10.5 4.5 7.5 4.5 7.5 6.5C7.5 7 9.5 7 12 7ZM12 7C13.5 4.5 16.5 4.5 16.5 6.5C16.5 7 14.5 7 12 7Z" stroke="currentColor" stroke-width="1.5"/>
+               </svg>`
+            : `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                   <path d="M6.5 12.5L10.2 16.2L17.8 8.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+               </svg>`;
+
+        html += `
+        <div class="${cls}">
+            <div class="day-circle-node">${nodeIconSvg}</div>
+            <div class="day-lbl" dir="ltr">D${idx + 1}</div>
+            <div class="day-val" dir="ltr">+${rew.toFixed(3)}</div>
+        </div>`;
     });
     grid.innerHTML = html;
 

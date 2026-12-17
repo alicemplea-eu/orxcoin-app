@@ -75,31 +75,6 @@ window.renderVideoBoostTasks = function () {
         ? `<button class="royal-task-btn locked" type="button" disabled id="visionTaskActionBtn">${window.orxTasksTr('task_status_cooldown', 'Cooldown')}</button>`
         : `<button class="royal-task-btn ready" type="button" id="visionTaskActionBtn" onclick="window.triggerVisionAd()">${window.orxTasksTr('watch_earn', 'WATCH & EARN')}</button>`;
 
-    // 2. Boost Mining Speed (+1.5% per video, 30 views / 24h renewal)
-    const boostLimit = window.ORX_BOOST_DAILY_LIMIT || 30;
-    const boostResetAt = parseInt(user.boost_reset || 0, 10);
-    const boostWindowActive = boostResetAt > serverNow;
-    const boostCount = boostWindowActive ? Math.min(boostLimit, parseInt(user.boost_count || 0, 10)) : 0;
-    const boostLeft = Math.max(0, boostLimit - boostCount);
-    const boostCompleted = boostCount >= boostLimit;
-    const boostRemainingMs = boostWindowActive ? Math.max(0, boostResetAt - serverNow) : 0;
-    const boostPct = Math.min(100, Math.round((boostCount / boostLimit) * 100));
-
-    const boostStatusCls = boostCompleted ? 'status-completed' : 'status-available';
-    const boostStatusTxt = boostCompleted
-        ? window.orxTasksTr('task_status_completed', 'Completed')
-        : window.orxTasksTr('task_status_available', 'Available');
-
-    const boostCountdownHtml = (boostWindowActive && boostRemainingMs > 0 && boostCount > 0)
-        ? `<span class="royal-task-timer-pill" id="boostTaskCountdown" dir="ltr">⏱ ${window.orxFormatTaskCountdown(boostRemainingMs)}</span>`
-        : '';
-
-    const boostBtnHtml = boostCompleted
-        ? `<button class="royal-task-btn claimed" type="button" disabled>✓ ${window.orxTasksTr('completed', 'Done')}</button>`
-        : `<button class="royal-task-btn ready" type="button" onclick="window.triggerBoostAd()">${window.orxTasksTr('watch_boost_btn', 'Boost +1.5%')}</button>`;
-
-    const remainingLabel = window.orxTasksTr('remaining_views_lbl', 'Remaining');
-
     container.innerHTML = `
         <div class="royal-task-card royal-featured-task-card">
             <div class="royal-task-head-row">
@@ -119,36 +94,6 @@ window.renderVideoBoostTasks = function () {
                     ${visionCountdownHtml}
                 </div>
                 <div class="royal-task-action">${visionBtnHtml}</div>
-            </div>
-        </div>
-
-        <div class="royal-task-card royal-featured-task-card">
-            <div class="royal-task-head-row">
-                <div class="royal-task-info">
-                    <span class="royal-task-icon royal-task-icon-badge">⚡</span>
-                    <div class="royal-task-text-wrap">
-                        <div class="royal-task-title">${window.orxTasksTr('boost_task_title', 'Boost Mining Speed')}</div>
-                        <div class="royal-task-sub">${window.orxTasksTr('boost_task_sub', 'Watch sponsor videos to boost mining speed (+1.5% each)')}</div>
-                    </div>
-                </div>
-                <span class="royal-task-status ${boostStatusCls}">${boostStatusTxt}</span>
-            </div>
-            <div class="royal-boost-progress-wrap">
-                <div class="royal-boost-progress-meta">
-                    <span class="ltr-num" dir="ltr">${boostCount}/${boostLimit}</span>
-                    <span>${remainingLabel}: <strong class="ltr-num" dir="ltr">${boostLeft}</strong></span>
-                </div>
-                <div class="royal-boost-progress-track">
-                    <div class="royal-boost-progress-fill" style="width:${boostPct}%"></div>
-                </div>
-            </div>
-            <div class="royal-task-foot-row">
-                <div class="royal-task-rewards-cluster">
-                    <span class="royal-reward-chip" dir="ltr">+1.5% / Ad</span>
-                    <span class="royal-cycle-chip" dir="ltr">24h</span>
-                    ${boostCountdownHtml}
-                </div>
-                <div class="royal-task-action">${boostBtnHtml}</div>
             </div>
         </div>
     `;
@@ -254,16 +199,47 @@ window.renderAllRoyalTasks = async function () {
     }
 };
 
+window.getOrxConnectedWalletHodlState = function () {
+    const user = window.currentUser || {};
+    const walletAddr = String(user.wallet_address || window.connectedWalletAddress || '').trim();
+    const hasConnectedWallet = walletAddr.length > 20;
+    const rawOnChain = Number(window.ORX_ONCHAIN_BALANCE || 0);
+    const walletOrxBal = (hasConnectedWallet && Number.isFinite(rawOnChain) && rawOnChain > 0) ? rawOnChain : 0;
+    return {
+        hasConnectedWallet: hasConnectedWallet,
+        walletAddr: walletAddr,
+        walletOrxBal: walletOrxBal
+    };
+};
+
 window.renderDailyHodlTasks = function () {
     const container = document.getElementById('hodlQuestsList');
     if (!container) return;
 
-    const user = window.currentUser || {};
-    const bal = parseFloat(user.balance || 0);
+    const hodlState = window.getOrxConnectedWalletHodlState();
+    const bal = hodlState.walletOrxBal;
+    const isConnected = hodlState.hasConnectedWallet;
 
-    let html = '';
+    const walletBalLbl = window.orxTasksTr('hodl_wallet_bal_lbl', 'Connected TON Wallet $ORX');
+    const connectPrompt = window.orxTasksTr('hodl_connect_prompt', 'Connect your TON wallet to verify on-chain $ORX holdings.');
+    const connectBtnTxt = window.orxTasksTr('connect_wallet', 'Connect TON Wallet');
+
+    let html = `
+        <div class="hodl-wallet-banner ${isConnected ? 'is-connected' : 'is-disconnected'}">
+            <div class="hodl-wallet-banner-top">
+                <span class="hodl-wallet-lbl">${window.orxFormatTokenDir(walletBalLbl)}</span>
+                <strong class="hodl-wallet-val ltr-num" dir="ltr">${bal.toFixed(2)} $ORX</strong>
+            </div>
+            ${isConnected ? '' : `
+            <div class="hodl-wallet-alert-row">
+                <span class="hodl-wallet-alert-txt">${window.orxFormatTokenDir(connectPrompt)}</span>
+                <button class="hodl-quick-connect-btn" type="button" onclick="window.connectSovereignWallet()">${connectBtnTxt}</button>
+            </div>`}
+        </div>
+    `;
+
     window.ORX_HODL_TIERS.forEach(function (tier) {
-        const isEligible = bal >= tier.req;
+        const isEligible = isConnected && (bal >= tier.req);
         const claimedThisTier = window.orxClaimedHodlToday.has(tier.id);
         const rawTitle = window.orxTasksTr(tier.titleKey, tier.fallback);
         const title = window.orxFormatTokenDir(rawTitle);
@@ -364,9 +340,13 @@ window.claimSingleHodlTask = async function (tierId, reqAmount, rewardAmount) {
             if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxTasksTr('task_conn_err', 'Connection error. Unable to verify task.'));
             return;
         }
-        const bal = parseFloat(window.currentUser.balance || 0);
-        if (bal < reqAmount) {
-            if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxFormatTokenDir(window.orxTasksTr('task_insufficient_err', 'Insufficient $ORX balance for this task.')));
+        const hodlState = window.getOrxConnectedWalletHodlState();
+        if (!hodlState.hasConnectedWallet) {
+            if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxFormatTokenDir(window.orxTasksTr('hodl_connect_prompt', 'Connect your TON wallet to verify on-chain $ORX holdings.')));
+            return;
+        }
+        if (hodlState.walletOrxBal < reqAmount) {
+            if (typeof window.showRoyalError === 'function') window.showRoyalError(window.orxFormatTokenDir(window.orxTasksTr('hodl_wallet_req_err', 'Your connected TON wallet must hold the required $ORX balance.')));
             return;
         }
         if (window.orxClaimedHodlToday.has(tierId)) {
@@ -375,7 +355,8 @@ window.claimSingleHodlTask = async function (tierId, reqAmount, rewardAmount) {
         }
 
         if (typeof window.playTaskTone === 'function') window.playTaskTone();
-        const newBal = parseFloat((bal + rewardAmount).toFixed(6));
+        const currentBotBal = parseFloat(window.currentUser.balance || 0);
+        const newBal = parseFloat((currentBotBal + rewardAmount).toFixed(6));
 
         const { error } = await window.sbClient
             .from('users')

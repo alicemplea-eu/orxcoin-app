@@ -1,70 +1,219 @@
 /* ORXcoin ($ORX) - Octagonal Nav, 7-Day Streak & Reference Cards (v4.9 - Part 2) */
 
-/* 3. Daily 7-Day Streak Horizontal Bar (#dailySevenDaysGrid) */
+/* 3. Daily 7-Day Streak Hero & Circular Timeline (#dailySevenDaysGrid) */
+.daily-streak-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.daily-streak-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.daily-7d-badge-wrap {
+  width: 72px;
+  height: 62px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 14px rgba(245, 195, 66, 0.42)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.35));
+}
+
+.daily-7d-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.daily-streak-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.daily-streak-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.daily-streak-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffe270;
+  line-height: 1.2;
+  margin-top: 1px;
+  text-shadow: 0 0 12px rgba(245, 195, 66, 0.35);
+}
+
+.daily-streak-sub {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
 #dailySevenDaysGrid.daily-seven-days-grid {
+  position: relative !important;
   display: grid !important;
   grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-  gap: 5px !important;
+  gap: 4px !important;
   width: 100% !important;
   direction: ltr !important;
-  margin: 12px 0 !important;
+  margin: 10px 0 12px 0 !important;
   padding: 6px 2px !important;
+}
+
+#dailySevenDaysGrid.daily-seven-days-grid::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 22px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(245, 195, 66, 0.45), rgba(255, 226, 112, 0.72), rgba(245, 195, 66, 0.45));
+  z-index: 0;
+  pointer-events: none;
 }
 
 #dailySevenDaysGrid .day-box {
   position: relative !important;
+  z-index: 1;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  justify-content: center !important;
-  padding: 7px 2px !important;
-  border-radius: 14px !important;
-  background: linear-gradient(180deg, rgba(20, 36, 70, 0.96), rgba(8, 16, 36, 0.98)) !important;
-  border: 1.5px solid rgba(245, 195, 66, 0.78) !important;
-  box-shadow: 0 0 12px rgba(245, 195, 66, 0.28), inset 0 0 8px rgba(34, 184, 255, 0.2) !important;
+  justify-content: flex-start !important;
+  padding: 2px 1px !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   min-width: 0 !important;
-  overflow: hidden !important;
   text-align: center !important;
-  transition: all 0.3s ease !important;
+  transition: all 0.28s ease !important;
+}
+
+#dailySevenDaysGrid .day-circle-node {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #ffe896 0%, #f5ba2e 65%, #b4690e 100%);
+  border: 2px solid #fff6cc;
+  color: #090d18;
+  box-shadow: 0 0 14px rgba(245, 195, 66, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+  transition: all 0.28s ease;
+}
+
+#dailySevenDaysGrid .day-circle-node svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+#dailySevenDaysGrid .day-box.current .day-circle-node {
+  transform: scale(1.1);
+  box-shadow: 0 0 18px rgba(255, 224, 102, 0.95), 0 0 8px rgba(56, 189, 248, 0.6);
 }
 
 #dailySevenDaysGrid .day-box .day-lbl {
-  font-size: 9.5px !important;
+  font-size: 10px !important;
   font-weight: 800 !important;
-  color: #ffe07d !important;
-  line-height: 1.2 !important;
-  white-space: nowrap !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  color: #ffe270 !important;
+  margin-top: 4px !important;
+  line-height: 1.1 !important;
 }
 
 #dailySevenDaysGrid .day-box .day-val {
   font-size: 8.5px !important;
   font-weight: 700 !important;
-  color: #e2e8f0 !important;
-  margin-top: 3px !important;
-  line-height: 1.2 !important;
-  white-space: nowrap !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  color: #cbd5e1 !important;
+  margin-top: 2px !important;
+  line-height: 1.1 !important;
 }
 
-#dailySevenDaysGrid .day-box.current {
-  border-color: #ffe07d !important;
-  box-shadow: 0 0 16px rgba(245, 195, 66, 0.65), inset 0 0 10px rgba(245, 195, 66, 0.35) !important;
-  transform: translateY(-2px) !important;
-}
-
-#dailySevenDaysGrid .day-box.done,
-#dailySevenDaysGrid .day-box.day-completed,
-#dailySevenDaysGrid .day-box.day-dimmed {
-  opacity: 0.42 !important;
-  filter: grayscale(0.8) brightness(0.68) !important;
-  border-color: rgba(140, 155, 185, 0.35) !important;
+#dailySevenDaysGrid .day-box.done .day-circle-node,
+#dailySevenDaysGrid .day-box.day-completed .day-circle-node,
+#dailySevenDaysGrid .day-box.day-dimmed .day-circle-node {
+  background: rgba(24, 34, 58, 0.88) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: rgba(148, 163, 184, 0.65) !important;
   box-shadow: none !important;
   transform: none !important;
+}
+
+#dailySevenDaysGrid .day-box.done .day-lbl,
+#dailySevenDaysGrid .day-box.day-completed .day-lbl,
+#dailySevenDaysGrid .day-box.day-dimmed .day-lbl,
+#dailySevenDaysGrid .day-box.done .day-val,
+#dailySevenDaysGrid .day-box.day-completed .day-val,
+#dailySevenDaysGrid .day-box.day-dimmed .day-val {
+  opacity: 0.45 !important;
+  color: #94a3b8 !important;
+}
+
+/* Connected Wallet HODL Banner in Tasks Tab */
+.hodl-wallet-banner {
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: rgba(7, 14, 30, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+}
+
+.hodl-wallet-banner.is-disconnected {
+  border-color: rgba(245, 195, 66, 0.48);
+  background: linear-gradient(160deg, rgba(28, 22, 9, 0.55), rgba(7, 13, 26, 0.92));
+}
+
+.hodl-wallet-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hodl-wallet-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.hodl-wallet-val {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffe270;
+}
+
+.hodl-wallet-alert-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(245, 195, 66, 0.22);
+}
+
+.hodl-wallet-alert-txt {
+  font-size: 11px;
+  color: #fde68a;
+  line-height: 1.35;
+  flex: 1 1 auto;
+}
+
+.hodl-quick-connect-btn {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid #fff2b2;
+  background: linear-gradient(180deg, #ffe28a, #f5ba2e);
+  color: #090d1a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 /* 4. Octagonal Royal Bottom Navigation Bar (.bottom-nav) */
@@ -140,30 +289,214 @@ nav.bottom-nav {
   max-width: 100% !important;
 }
 
-/* 5. Profile Globe Arch & Economy Royal Cards */
-#profileTab .royal-profile-card {
+/* 5. Profile Cyber Horizon Hero + Avatar Picker + 2x2 My Profile Stats */
+#profileTab .royal-profile-card.profile-horizon-hero {
   position: relative !important;
   overflow: hidden !important;
+  padding: 18px 14px 16px 14px !important;
   background:
-    radial-gradient(ellipse at 50% 112%, rgba(34, 184, 255, 0.36) 0%, rgba(245, 195, 66, 0.26) 36%, transparent 66%),
-    linear-gradient(180deg, rgba(10, 22, 48, 0.95), rgba(5, 10, 24, 0.98)) !important;
-  border: 1.5px solid rgba(245, 195, 66, 0.58) !important;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.72), inset 0 0 22px rgba(34, 184, 255, 0.2) !important;
+    radial-gradient(ellipse 90% 62% at 50% 65%, rgba(14, 165, 233, 0.24) 0%, rgba(10, 22, 48, 0.92) 55%, rgba(4, 9, 22, 0.99) 100%) !important;
+  border: 1.5px solid rgba(245, 195, 66, 0.68) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78), inset 0 0 24px rgba(56, 189, 248, 0.2) !important;
+}
+
+.profile-horizon-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 175px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.profile-horizon-hero > *:not(.profile-horizon-svg) {
+  position: relative;
+  z-index: 1;
+}
+
+.profile-avatar-stage {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.profile-avatar-gold-halo {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(from 30deg, #9e6a10, #fff4b8, #f5c342, #78350f, #ffe28a, #9e6a10);
+  box-shadow: 0 0 26px rgba(245, 195, 66, 0.52), 0 0 18px rgba(56, 189, 248, 0.45);
 }
 
 #profileAvatarImg,
 #topUserAvatar {
-  border: 2.5px solid #f5c342 !important;
-  box-shadow: 0 0 0 2.5px rgba(8, 16, 36, 0.95), 0 0 18px rgba(34, 184, 255, 0.65) !important;
+  border: 2px solid #091228 !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.5) !important;
 }
 
-#economyTab .economy-donut-card {
-  background:
-    radial-gradient(circle at 50% 28%, rgba(34, 184, 255, 0.25) 0%, rgba(12, 34, 78, 0.45) 38%, rgba(5, 10, 22, 0.96) 75%) !important;
-  border: 1.5px solid rgba(245, 195, 66, 0.55) !important;
-  border-radius: 20px !important;
-  padding: 16px !important;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(34, 184, 255, 0.16) !important;
+#profileAvatarImg {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-picker-drawer {
+  display: none;
+  margin: 10px 0 8px 0;
+  padding: 11px;
+  border-radius: 14px;
+  background: rgba(6, 12, 26, 0.94);
+  border: 1px solid rgba(245, 195, 66, 0.52);
+  text-align: start;
+}
+
+.avatar-picker-drawer.is-open {
+  display: block;
+}
+
+.avatar-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffe28a;
+  margin-bottom: 8px;
+}
+
+.avatar-upload-device-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe28a, #f5ba2e);
+  color: #090d1a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.avatar-presets-caption {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 7px;
+}
+
+.avatar-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.avatar-preset-btn {
+  padding: 3px;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  background: rgba(12, 24, 52, 0.9);
+  border: 1.5px solid rgba(245, 195, 66, 0.45);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.avatar-preset-btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-preset-btn.is-selected {
+  border-color: #fff3b0;
+  box-shadow: 0 0 14px rgba(245, 195, 66, 0.78);
+  transform: scale(1.06);
+}
+
+.profile-display-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  margin-top: 8px;
+}
+
+.profile-display-id {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.profile-hodl-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(245, 195, 66, 0.14);
+  border: 1px solid rgba(245, 195, 66, 0.45);
+  color: #ffe28a;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.profile-stats-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px !important;
+}
+
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.profile-stat-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(7, 13, 28, 0.88);
+  border: 1px solid rgba(245, 195, 66, 0.36);
+}
+
+.profile-stat-ico {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.profile-stat-ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.profile-stat-meta {
+  min-width: 0;
+}
+
+.profile-stat-lbl {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.profile-stat-val {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #economyTab .vision-milestone-card,
