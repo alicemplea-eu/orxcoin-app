@@ -1,6 +1,6 @@
 // =========================================================================
 // ORXcoin ($ORX) - 3D Metaverse Earth, Veins/Roots, Coin & Marble Reflections
-// Dormant Quiet Temple when OFF -> Full Living Awakening when Mining LIVE (v5.5)
+// Dormant Quiet Temple when OFF -> Full Living Awakening when Mining LIVE (v5.9)
 // =========================================================================
 
 (function () {
@@ -92,19 +92,22 @@
     ];
 
     const WRAP_RINGS = [
-        { tiltX: 0.42, tiltZ: -0.26, radiusMult: 1.13, speed: 0.54, gold: true, phase: 0.1 },
-        { tiltX: -0.34, tiltZ: 0.28, radiusMult: 1.17, speed: -0.45, gold: false, phase: 1.9 },
-        { tiltX: 0.18, tiltZ: 0.14, radiusMult: 1.09, speed: 0.62, gold: true, phase: 3.3 },
-        { tiltX: -0.52, tiltZ: -0.18, radiusMult: 1.21, speed: -0.38, gold: false, phase: 4.8 }
+        { tiltX: 0.42, tiltZ: -0.26, radiusMult: 1.12, speed: 0.56, gold: true, phase: 0.1 },
+        { tiltX: -0.34, tiltZ: 0.28, radiusMult: 1.17, speed: -0.46, gold: false, phase: 1.9 },
+        { tiltX: 0.18, tiltZ: 0.14, radiusMult: 1.07, speed: 0.64, gold: true, phase: 3.3 },
+        { tiltX: -0.52, tiltZ: -0.18, radiusMult: 1.22, speed: -0.40, gold: false, phase: 4.8 },
+        { tiltX: 0.62, tiltZ: 0.36, radiusMult: 1.14, speed: 0.49, gold: true, phase: 2.5 }
     ];
 
     const ROOT_VEINS = [
-        { startX: -0.44, endX: -1.16, reachY: 1.44, curve: -0.24, speed: 0.85, phase: 0.2, gold: true },
-        { startX: -0.22, endX: -0.68, reachY: 1.54, curve: -0.14, speed: 1.05, phase: 1.5, gold: false },
-        { startX: -0.08, endX: -0.26, reachY: 1.60, curve: -0.08, speed: 0.92, phase: 2.9, gold: true },
-        { startX: 0.08, endX: 0.28, reachY: 1.60, curve: 0.09, speed: 0.98, phase: 3.7, gold: false },
-        { startX: 0.24, endX: 0.72, reachY: 1.54, curve: 0.16, speed: 1.12, phase: 0.8, gold: true },
-        { startX: 0.44, endX: 1.16, reachY: 1.44, curve: 0.25, speed: 0.88, phase: 4.4, gold: false }
+        { startX: -0.54, endX: -1.32, reachY: 1.38, curve: -0.28, speed: 0.82, phase: 0.1, gold: true },
+        { startX: -0.38, endX: -1.04, reachY: 1.50, curve: -0.21, speed: 0.96, phase: 1.1, gold: false },
+        { startX: -0.21, endX: -0.66, reachY: 1.59, curve: -0.14, speed: 1.08, phase: 2.1, gold: true },
+        { startX: -0.07, endX: -0.25, reachY: 1.66, curve: -0.07, speed: 0.92, phase: 3.0, gold: false },
+        { startX: 0.08, endX: 0.26, reachY: 1.66, curve: 0.08, speed: 0.98, phase: 3.8, gold: true },
+        { startX: 0.22, endX: 0.68, reachY: 1.59, curve: 0.15, speed: 1.12, phase: 0.7, gold: false },
+        { startX: 0.39, endX: 1.06, reachY: 1.50, curve: 0.22, speed: 0.90, phase: 4.5, gold: true },
+        { startX: 0.54, endX: 1.32, reachY: 1.38, curve: 0.28, speed: 0.84, phase: 5.2, gold: false }
     ];
 
     const PARTICLE_COUNT = prefersReducedMotion ? 0 : (lowHardware ? 10 : 20);
@@ -166,14 +169,18 @@
 
     function drawWrapRingPass(ctx, ring, cx, cy, radius, timeSec, blend, frontPass) {
         if (blend <= 0.02) return;
-        const segments = 56;
-        const baseAlpha = blend * (ring.gold ? 0.44 : 0.38);
-        const glowColor = ring.gold ? 'rgba(255, 214, 98, ' : 'rgba(78, 224, 255, ';
+        const segments = 60;
+        const breath = prefersReducedMotion ? 0.9 : (0.86 + 0.14 * Math.sin(timeSec * 1.4 + ring.phase));
+        const baseAlpha = blend * breath * (ring.gold ? 0.74 : 0.66);
+        const glowColor = ring.gold ? 'rgba(255, 214, 92, ' : 'rgba(72, 224, 255, ';
+        const hotCoreColor = ring.gold ? 'rgba(255, 248, 212, ' : 'rgba(210, 248, 255, ';
 
         ctx.save();
         ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
 
-        for (let pass = 0; pass < 2; pass++) {
+        const passes = frontPass ? 3 : 2;
+        for (let pass = 0; pass < passes; pass++) {
             ctx.beginPath();
             let drawing = false;
             for (let s = 0; s <= segments; s++) {
@@ -193,11 +200,14 @@
             }
 
             if (pass === 0) {
-                ctx.strokeStyle = glowColor + (baseAlpha * (frontPass ? 0.32 : 0.14)).toFixed(3) + ')';
-                ctx.lineWidth = frontPass ? 5.2 : 3.2;
+                ctx.strokeStyle = glowColor + (baseAlpha * (frontPass ? 0.28 : 0.13)).toFixed(3) + ')';
+                ctx.lineWidth = frontPass ? 8.2 : 4.6;
+            } else if (pass === 1) {
+                ctx.strokeStyle = glowColor + (baseAlpha * (frontPass ? 0.92 : 0.42)).toFixed(3) + ')';
+                ctx.lineWidth = frontPass ? 2.15 : 1.2;
             } else {
-                ctx.strokeStyle = glowColor + (baseAlpha * (frontPass ? 1.0 : 0.44)).toFixed(3) + ')';
-                ctx.lineWidth = frontPass ? 1.55 : 1.05;
+                ctx.strokeStyle = hotCoreColor + (blend * breath * 0.62).toFixed(3) + ')';
+                ctx.lineWidth = 0.85;
             }
             ctx.stroke();
         }
@@ -208,12 +218,21 @@
                 const sp = projectWrapRingPoint(sparkTheta, ring, cx, cy, radius);
                 const onSide = frontPass ? (sp.z >= 0) : (sp.z < 0);
                 if (onSide) {
-                    const sparkAlpha = blend * (frontPass ? 0.9 : 0.45);
+                    const sparkAlpha = blend * (frontPass ? 0.95 : 0.46);
+                    if (frontPass) {
+                        const sGlow = ctx.createRadialGradient(sp.x, sp.y, 0.5, sp.x, sp.y, 7.5);
+                        sGlow.addColorStop(0, ring.gold ? 'rgba(255, 240, 178, ' + (sparkAlpha * 0.68).toFixed(2) + ')' : 'rgba(186, 246, 255, ' + (sparkAlpha * 0.68).toFixed(2) + ')');
+                        sGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        ctx.fillStyle = sGlow;
+                        ctx.beginPath();
+                        ctx.arc(sp.x, sp.y, 7.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
                     ctx.fillStyle = ring.gold
-                        ? 'rgba(255, 236, 168, ' + sparkAlpha.toFixed(2) + ')'
-                        : 'rgba(186, 246, 255, ' + sparkAlpha.toFixed(2) + ')';
+                        ? 'rgba(255, 246, 206, ' + sparkAlpha.toFixed(2) + ')'
+                        : 'rgba(218, 250, 255, ' + sparkAlpha.toFixed(2) + ')';
                     ctx.beginPath();
-                    ctx.arc(sp.x, sp.y, frontPass ? 2.2 : 1.4, 0, Math.PI * 2);
+                    ctx.arc(sp.x, sp.y, frontPass ? 2.4 : 1.45, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
@@ -658,101 +677,207 @@
                 drawWrapRingPass(ctx, WRAP_RINGS[r], cx, cy, radius, timeSec, liveBlend, true);
             }
 
-            // 4. Warm Glowing Golden ORX Coin (dormant when OFF, luminous & shimmering when LIVE)
+            // 4. Prominent Warm Glowing Golden ORX Coin (dormant when OFF, richly radiant when LIVE)
             if (liveBlend > 0.02) {
-                const coinPulse = prefersReducedMotion ? 0.65 : (0.55 + 0.45 * Math.sin(timeSec * 1.7));
+                const coinPulse = prefersReducedMotion ? 0.85 : (0.76 + 0.24 * Math.sin(timeSec * 1.55));
                 ctx.save();
                 ctx.translate(coinCx, coinCy);
                 ctx.rotate(-0.14);
 
-                const coinGlow = ctx.createRadialGradient(0, 0, coinRx * 0.68, 0, 0, coinRx * 1.42);
-                coinGlow.addColorStop(0, 'rgba(255, 232, 142, ' + (0.28 * coinPulse * liveBlend).toFixed(3) + ')');
-                coinGlow.addColorStop(0.52, 'rgba(245, 184, 46, ' + (0.18 * coinPulse * liveBlend).toFixed(3) + ')');
-                coinGlow.addColorStop(1, 'rgba(245, 184, 46, 0)');
-                ctx.fillStyle = coinGlow;
+                // Outer solar golden corona (warm, radiant, non-glaring)
+                const coinCorona = ctx.createRadialGradient(0, 0, coinRx * 0.78, 0, 0, coinRx * 1.62);
+                coinCorona.addColorStop(0, 'rgba(255, 224, 118, ' + (0.40 * coinPulse * liveBlend).toFixed(3) + ')');
+                coinCorona.addColorStop(0.45, 'rgba(245, 184, 46, ' + (0.28 * coinPulse * liveBlend).toFixed(3) + ')');
+                coinCorona.addColorStop(0.76, 'rgba(217, 138, 12, ' + (0.11 * coinPulse * liveBlend).toFixed(3) + ')');
+                coinCorona.addColorStop(1, 'rgba(245, 184, 46, 0)');
+                ctx.fillStyle = coinCorona;
                 ctx.beginPath();
-                ctx.ellipse(0, 0, coinRx * 1.42, coinRy * 1.42, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, coinRx * 1.62, coinRy * 1.62, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Metallic specular sweep across the embossed coin face
+                // Edge-lit warm golden illumination over the coin relief (keeps griffin & ORX sharp)
                 ctx.save();
                 ctx.beginPath();
-                ctx.ellipse(0, 0, coinRx * 0.96, coinRy * 0.96, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, coinRx * 0.98, coinRy * 0.98, 0, 0, Math.PI * 2);
                 ctx.clip();
-                const sheenOffset = prefersReducedMotion ? 0 : (((timeSec * 0.38) % 2.4) - 1.2) * coinRx * 1.4;
-                const sheenGrad = ctx.createLinearGradient(sheenOffset - coinRx * 0.44, -coinRy, sheenOffset + coinRx * 0.44, coinRy);
-                sheenGrad.addColorStop(0, 'rgba(255, 232, 150, 0)');
-                sheenGrad.addColorStop(0.5, 'rgba(255, 244, 198, ' + (0.28 * liveBlend).toFixed(3) + ')');
-                sheenGrad.addColorStop(1, 'rgba(255, 232, 150, 0)');
+
+                const faceRimLight = ctx.createRadialGradient(0, 0, coinRx * 0.14, 0, 0, coinRx * 0.98);
+                faceRimLight.addColorStop(0, 'rgba(255, 232, 146, ' + (0.07 * liveBlend).toFixed(3) + ')');
+                faceRimLight.addColorStop(0.62, 'rgba(255, 214, 96, ' + (0.17 * coinPulse * liveBlend).toFixed(3) + ')');
+                faceRimLight.addColorStop(0.92, 'rgba(255, 236, 162, ' + (0.30 * coinPulse * liveBlend).toFixed(3) + ')');
+                faceRimLight.addColorStop(1, 'rgba(255, 244, 198, ' + (0.36 * liveBlend).toFixed(3) + ')');
+                ctx.fillStyle = faceRimLight;
+                ctx.fillRect(-coinRx, -coinRy, coinRx * 2, coinRy * 2);
+
+                // Smooth metallic specular sweep across the embossed coin face
+                const sheenOffset = prefersReducedMotion ? 0 : (((timeSec * 0.36) % 2.4) - 1.2) * coinRx * 1.45;
+                const sheenGrad = ctx.createLinearGradient(sheenOffset - coinRx * 0.46, -coinRy, sheenOffset + coinRx * 0.46, coinRy);
+                sheenGrad.addColorStop(0, 'rgba(255, 236, 164, 0)');
+                sheenGrad.addColorStop(0.5, 'rgba(255, 248, 214, ' + (0.34 * liveBlend).toFixed(3) + ')');
+                sheenGrad.addColorStop(1, 'rgba(255, 236, 164, 0)');
                 ctx.fillStyle = sheenGrad;
                 ctx.fillRect(-coinRx * 1.1, -coinRy * 1.1, coinRx * 2.2, coinRy * 2.2);
                 ctx.restore();
 
+                // Soft glowing beveled gold rim bloom + crisp molten rim
                 ctx.beginPath();
                 ctx.ellipse(0, 0, coinRx, coinRy, 0, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255, 228, 132, ' + (0.66 * (0.7 + 0.3 * coinPulse) * liveBlend).toFixed(3) + ')';
-                ctx.lineWidth = 2.2;
+                ctx.strokeStyle = 'rgba(255, 206, 72, ' + (0.36 * coinPulse * liveBlend).toFixed(3) + ')';
+                ctx.lineWidth = 7.2;
                 ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(0, 0, coinRx, coinRy, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 240, 178, ' + (0.86 * coinPulse * liveBlend).toFixed(3) + ')';
+                ctx.lineWidth = 2.4;
+                ctx.stroke();
+
+                // Orbital rim glint + subtle diamond glints along outer coin rim
+                if (!prefersReducedMotion) {
+                    const rimAngle = timeSec * 1.05;
+                    const gx = Math.cos(rimAngle) * coinRx;
+                    const gy = Math.sin(rimAngle) * coinRy;
+                    const glintGlow = ctx.createRadialGradient(gx, gy, 0.5, gx, gy, 11);
+                    glintGlow.addColorStop(0, 'rgba(255, 252, 232, ' + (0.92 * liveBlend).toFixed(2) + ')');
+                    glintGlow.addColorStop(0.35, 'rgba(255, 218, 108, ' + (0.48 * liveBlend).toFixed(2) + ')');
+                    glintGlow.addColorStop(1, 'rgba(255, 218, 108, 0)');
+                    ctx.fillStyle = glintGlow;
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 11, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const starAngles = [0.65, 2.35, 3.85, 5.45];
+                    for (let sg = 0; sg < starAngles.length; sg++) {
+                        const twinkle = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(timeSec * 1.85 + sg * 1.6), 2);
+                        const sx = Math.cos(starAngles[sg]) * (coinRx * 1.02);
+                        const sy = Math.sin(starAngles[sg]) * (coinRy * 1.02);
+                        const sr = (3.4 + twinkle * 2.8) * liveBlend;
+                        ctx.save();
+                        ctx.translate(sx, sy);
+                        ctx.fillStyle = 'rgba(255, 246, 204, ' + (0.76 * twinkle * liveBlend).toFixed(2) + ')';
+                        ctx.beginPath();
+                        ctx.moveTo(0, -sr);
+                        ctx.lineTo(sr * 0.24, -sr * 0.24);
+                        ctx.lineTo(sr, 0);
+                        ctx.lineTo(sr * 0.24, sr * 0.24);
+                        ctx.lineTo(0, sr);
+                        ctx.lineTo(-sr * 0.24, sr * 0.24);
+                        ctx.lineTo(-sr, 0);
+                        ctx.lineTo(-sr * 0.24, -sr * 0.24);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
                 ctx.restore();
             }
 
-            // 5. Branching Luminous Roots Into Pedestal (LIVE only)
+            // 5. Prominent Branching Luminous Energy Roots Into Pedestal (LIVE only)
             if (liveBlend > 0.02) {
                 for (let v = 0; v < ROOT_VEINS.length; v++) {
                     const root = ROOT_VEINS[v];
                     const wave = prefersReducedMotion
-                        ? 0.65
-                        : (0.42 + 0.58 * Math.pow(0.5 + 0.5 * Math.sin(timeSec * root.speed + root.phase), 2));
-                    const rootAlpha = wave * 0.54 * liveBlend;
+                        ? 0.85
+                        : (0.64 + 0.36 * Math.sin(timeSec * root.speed + root.phase));
+                    const rootAlpha = Math.min(0.92, wave * 0.86) * liveBlend;
 
                     const sx = cx + root.startX * radius;
-                    const sy = cy + radius * 0.78;
+                    const sy = cy + radius * 0.74;
                     const ex = cx + root.endX * radius;
                     const ey = cy + radius * root.reachY;
-                    const c1x = sx + root.curve * radius * 0.8 + Math.sin(timeSec * 0.9 + root.phase) * 3;
+                    const c1x = sx + root.curve * radius * 0.85 + Math.sin(timeSec * 0.9 + root.phase) * 3;
                     const c1y = sy + radius * 0.28;
                     const c2x = ex - root.curve * radius * 0.45;
                     const c2y = ey - radius * 0.22;
 
-                    const strokeColor = root.gold ? 'rgba(255, 212, 92, ' : 'rgba(72, 220, 255, ';
+                    const strokeColor = root.gold ? 'rgba(255, 214, 92, ' : 'rgba(66, 222, 255, ';
+                    const coreHot = root.gold ? 'rgba(255, 248, 210, ' : 'rgba(208, 248, 255, ';
 
+                    // Outer soft luminescence
+                    ctx.save();
+                    ctx.lineCap = 'round';
                     ctx.beginPath();
                     ctx.moveTo(sx, sy);
                     ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey);
-                    ctx.strokeStyle = strokeColor + (rootAlpha * 0.32).toFixed(3) + ')';
-                    ctx.lineWidth = 4.4;
+                    ctx.strokeStyle = strokeColor + (rootAlpha * 0.24).toFixed(3) + ')';
+                    ctx.lineWidth = 8.8;
                     ctx.stroke();
 
+                    // Mid glow sheath
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey);
+                    ctx.strokeStyle = strokeColor + (rootAlpha * 0.52).toFixed(3) + ')';
+                    ctx.lineWidth = 4.2;
+                    ctx.stroke();
+
+                    // Vivid primary vein core
                     ctx.beginPath();
                     ctx.moveTo(sx, sy);
                     ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey);
                     ctx.strokeStyle = strokeColor + rootAlpha.toFixed(3) + ')';
-                    ctx.lineWidth = 1.45;
+                    ctx.lineWidth = 1.95;
                     ctx.stroke();
 
+                    // Inner bright filament highlight
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey);
+                    ctx.strokeStyle = coreHot + (rootAlpha * 0.62).toFixed(3) + ')';
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+
+                    // Secondary branching tendril
                     const bx = (sx + ex) * 0.5 + root.curve * radius * 0.3;
                     const by = (sy + ey) * 0.52;
-                    const bex = ex + root.curve * radius * 0.42;
+                    const bex = ex + root.curve * radius * 0.44;
                     const bey = ey - radius * 0.08;
                     ctx.beginPath();
                     ctx.moveTo(bx, by);
                     ctx.quadraticCurveTo((bx + bex) * 0.5, by + radius * 0.14, bex, bey);
-                    ctx.strokeStyle = strokeColor + (rootAlpha * 0.68).toFixed(3) + ')';
-                    ctx.lineWidth = 1.0;
+                    ctx.strokeStyle = strokeColor + (rootAlpha * 0.34).toFixed(3) + ')';
+                    ctx.lineWidth = 3.4;
                     ctx.stroke();
 
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.quadraticCurveTo((bx + bex) * 0.5, by + radius * 0.14, bex, bey);
+                    ctx.strokeStyle = strokeColor + (rootAlpha * 0.84).toFixed(3) + ')';
+                    ctx.lineWidth = 1.25;
+                    ctx.stroke();
+
+                    // Soft pedestal anchor flare where root meets marble stage
+                    const anchorGrad = ctx.createRadialGradient(ex, ey, 0.5, ex, ey, 9);
+                    anchorGrad.addColorStop(0, strokeColor + (rootAlpha * 0.55).toFixed(3) + ')');
+                    anchorGrad.addColorStop(1, strokeColor + '0)');
+                    ctx.fillStyle = anchorGrad;
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, 9, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Flowing luminous energy droplets descending the roots
                     if (!prefersReducedMotion) {
-                        const st = 1 - ((timeSec * 0.52 + root.phase * 0.25) % 1);
-                        const u = 1 - st;
-                        const rx = u * u * u * sx + 3 * u * u * st * c1x + 3 * u * st * st * c2x + st * st * st * ex;
-                        const ry = u * u * u * sy + 3 * u * u * st * c1y + 3 * u * st * st * c2y + st * st * st * ey;
-                        ctx.fillStyle = root.gold
-                            ? 'rgba(255, 236, 166, ' + Math.min(0.88, rootAlpha * 1.45).toFixed(3) + ')'
-                            : 'rgba(186, 246, 255, ' + Math.min(0.88, rootAlpha * 1.45).toFixed(3) + ')';
-                        ctx.beginPath();
-                        ctx.arc(rx, ry, 1.85, 0, Math.PI * 2);
-                        ctx.fill();
+                        for (let dp = 0; dp < 2; dp++) {
+                            const st = (timeSec * 0.54 + root.phase * 0.25 + dp * 0.5) % 1;
+                            const u = 1 - st;
+                            const rx = u * u * u * sx + 3 * u * u * st * c1x + 3 * u * st * st * c2x + st * st * st * ex;
+                            const ry = u * u * u * sy + 3 * u * u * st * c1y + 3 * u * st * st * c2y + st * st * st * ey;
+
+                            const dGlow = ctx.createRadialGradient(rx, ry, 0.4, rx, ry, 6.2);
+                            dGlow.addColorStop(0, coreHot + (0.85 * liveBlend).toFixed(2) + ')');
+                            dGlow.addColorStop(1, strokeColor + '0)');
+                            ctx.fillStyle = dGlow;
+                            ctx.beginPath();
+                            ctx.arc(rx, ry, 6.2, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            ctx.fillStyle = coreHot + Math.min(0.96, rootAlpha * 1.3).toFixed(2) + ')';
+                            ctx.beginPath();
+                            ctx.arc(rx, ry, 1.9, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
                     }
+                    ctx.restore();
                 }
             }
 
