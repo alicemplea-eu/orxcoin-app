@@ -291,13 +291,13 @@
             floorCtx.clearRect(0, 0, fWidth, fHeight);
 
             const cx = fWidth * 0.5;
-            // Positioned directly in the clearly visible marble area right under the pedestal
-            const ry = fHeight * 0.25;
-            const globeRx = Math.min(fWidth * 0.30, fHeight * 0.72);
-            const globeRy = Math.min(fHeight * 0.26, globeRx * 0.48);
+            // Positioned visibly in the open marble belt right beneath the pedestal and above the glass deck
+            const ry = fHeight * 0.19;
+            const globeRx = Math.min(fWidth * 0.31, fHeight * 0.68);
+            const globeRy = Math.min(fHeight * 0.24, globeRx * 0.46);
 
             // 1. Perspective Royal Marble Slab Grid & Golden Veining (always subtly visible, brighter when live)
-            const tileAlpha = 0.08 + blend * 0.12;
+            const tileAlpha = 0.09 + blend * 0.14;
             floorCtx.save();
             floorCtx.strokeStyle = 'rgba(245, 195, 66, ' + tileAlpha.toFixed(3) + ')';
             floorCtx.lineWidth = 0.9;
@@ -497,13 +497,13 @@
                 cx + radius * 0.28,
                 cy - radius * 0.24,
                 radius * 0.08,
-                cx - radius * 0.1,
-                cy + radius * 0.1,
+                cx - radius * 0.12,
+                cy + radius * 0.12,
                 radius * 1.05
             );
-            sphereTint.addColorStop(0, 'rgba(72, 205, 255, ' + (0.04 + 0.11 * liveBlend).toFixed(3) + ')');
-            sphereTint.addColorStop(0.62, 'rgba(14, 116, 144, ' + (0.04 + 0.08 * liveBlend).toFixed(3) + ')');
-            sphereTint.addColorStop(1, 'rgba(3, 10, 24, 0.34)');
+            sphereTint.addColorStop(0, 'rgba(92, 218, 255, ' + (0.04 + 0.14 * liveBlend).toFixed(3) + ')');
+            sphereTint.addColorStop(0.58, 'rgba(14, 116, 144, ' + (0.04 + 0.10 * liveBlend).toFixed(3) + ')');
+            sphereTint.addColorStop(1, 'rgba(2, 8, 20, 0.42)');
             ctx.fillStyle = sphereTint;
             ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
@@ -665,24 +665,24 @@
                 ctx.translate(coinCx, coinCy);
                 ctx.rotate(-0.14);
 
-                const coinGlow = ctx.createRadialGradient(0, 0, coinRx * 0.72, 0, 0, coinRx * 1.3);
-                coinGlow.addColorStop(0, 'rgba(255, 224, 128, ' + (0.24 * coinPulse * liveBlend).toFixed(3) + ')');
-                coinGlow.addColorStop(0.55, 'rgba(245, 184, 46, ' + (0.16 * coinPulse * liveBlend).toFixed(3) + ')');
+                const coinGlow = ctx.createRadialGradient(0, 0, coinRx * 0.68, 0, 0, coinRx * 1.42);
+                coinGlow.addColorStop(0, 'rgba(255, 232, 142, ' + (0.28 * coinPulse * liveBlend).toFixed(3) + ')');
+                coinGlow.addColorStop(0.52, 'rgba(245, 184, 46, ' + (0.18 * coinPulse * liveBlend).toFixed(3) + ')');
                 coinGlow.addColorStop(1, 'rgba(245, 184, 46, 0)');
                 ctx.fillStyle = coinGlow;
                 ctx.beginPath();
-                ctx.ellipse(0, 0, coinRx * 1.3, coinRy * 1.3, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, coinRx * 1.42, coinRy * 1.42, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Metallic specular sweep
+                // Metallic specular sweep across the embossed coin face
                 ctx.save();
                 ctx.beginPath();
                 ctx.ellipse(0, 0, coinRx * 0.96, coinRy * 0.96, 0, 0, Math.PI * 2);
                 ctx.clip();
-                const sheenOffset = prefersReducedMotion ? 0 : (((timeSec * 0.36) % 2.4) - 1.2) * coinRx * 1.4;
-                const sheenGrad = ctx.createLinearGradient(sheenOffset - coinRx * 0.42, -coinRy, sheenOffset + coinRx * 0.42, coinRy);
+                const sheenOffset = prefersReducedMotion ? 0 : (((timeSec * 0.38) % 2.4) - 1.2) * coinRx * 1.4;
+                const sheenGrad = ctx.createLinearGradient(sheenOffset - coinRx * 0.44, -coinRy, sheenOffset + coinRx * 0.44, coinRy);
                 sheenGrad.addColorStop(0, 'rgba(255, 232, 150, 0)');
-                sheenGrad.addColorStop(0.5, 'rgba(255, 238, 178, ' + (0.24 * liveBlend).toFixed(3) + ')');
+                sheenGrad.addColorStop(0.5, 'rgba(255, 244, 198, ' + (0.28 * liveBlend).toFixed(3) + ')');
                 sheenGrad.addColorStop(1, 'rgba(255, 232, 150, 0)');
                 ctx.fillStyle = sheenGrad;
                 ctx.fillRect(-coinRx * 1.1, -coinRy * 1.1, coinRx * 2.2, coinRy * 2.2);
@@ -690,8 +690,8 @@
 
                 ctx.beginPath();
                 ctx.ellipse(0, 0, coinRx, coinRy, 0, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255, 224, 122, ' + (0.58 * (0.7 + 0.3 * coinPulse) * liveBlend).toFixed(3) + ')';
-                ctx.lineWidth = 2.1;
+                ctx.strokeStyle = 'rgba(255, 228, 132, ' + (0.66 * (0.7 + 0.3 * coinPulse) * liveBlend).toFixed(3) + ')';
+                ctx.lineWidth = 2.2;
                 ctx.stroke();
                 ctx.restore();
             }

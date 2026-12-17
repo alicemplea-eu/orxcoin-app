@@ -16,29 +16,37 @@ window.orxBootEpochMs = Date.now();
 window.orxCaptchaCooldownUntil = 0;
 
 window.ORX_GATE_LABELS = {
-    en: 'Tap to Enter <span dir="ltr">ORX</span> World',
-    ar: 'اضغط لدخول عالم <span dir="ltr">ORX</span>',
-    fa: 'برای ورود به دنیای <span dir="ltr">ORX</span> لمس کنید',
-    ru: 'Нажмите, чтобы войти в мир <span dir="ltr">ORX</span>',
-    tr: '<span dir="ltr">ORX</span> Dünyasına Girmek İçin Dokun',
-    fr: 'Appuyez pour entrer dans l’univers <span dir="ltr">ORX</span>',
-    es: 'Toca para entrar al mundo <span dir="ltr">ORX</span>',
-    de: 'Tippen, um die <span dir="ltr">ORX</span>-Welt zu betreten',
-    hi: '<span dir="ltr">ORX</span> की दुनिया में प्रवेश के लिए टैप करें',
-    zh: '点击进入 <span dir="ltr">ORX</span> 世界',
-    pt: 'Toque para entrar no mundo <span dir="ltr">ORX</span>'
+    en: { action: 'Tap to Enter', brand: 'ORX WORLD', dir: 'ltr' },
+    ar: { action: 'اضغط لدخول عالم', brand: 'ORX', dir: 'rtl' },
+    fa: { action: 'برای ورود به دنیای', brand: 'ORX', dir: 'rtl' },
+    ru: { action: 'Нажмите, чтобы войти в мир', brand: 'ORX', dir: 'ltr' },
+    tr: { action: 'Dünyasına Girmek İçin Dokun', brand: 'ORX', dir: 'ltr' },
+    fr: { action: 'Appuyez pour entrer dans l’univers', brand: 'ORX', dir: 'ltr' },
+    es: { action: 'Toca para entrar al mundo', brand: 'ORX', dir: 'ltr' },
+    de: { action: 'Tippen, um einzutreten in', brand: 'ORX', dir: 'ltr' },
+    hi: { action: 'प्रवेश करने के लिए टैप करें', brand: 'ORX', dir: 'ltr' },
+    zh: { action: '点击进入世界', brand: 'ORX', dir: 'ltr' },
+    pt: { action: 'Toque para entrar no mundo', brand: 'ORX', dir: 'ltr' }
 };
 
 window.syncRoyalGateEnterLabel = function () {
     try {
         const lbl = document.getElementById('royalGateEnterLabel');
+        const wrap = document.getElementById('royalGateLabelWrap');
+        const brandEl = document.querySelector('#royalGateBrandSub .royal-gate-brand-word');
+        const btn = document.getElementById('royalGateEnterBtn');
         if (!lbl) return;
         const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe)
             ? window.Telegram.WebApp.initDataUnsafe.user
             : null;
         const tgLang = tgUser && tgUser.language_code ? tgUser.language_code.slice(0, 2).toLowerCase() : null;
         const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || tgLang || 'en';
-        lbl.innerHTML = window.ORX_GATE_LABELS[lang] || window.ORX_GATE_LABELS.en;
+        const cfg = window.ORX_GATE_LABELS[lang] || window.ORX_GATE_LABELS.en;
+        lbl.textContent = cfg.action;
+        lbl.setAttribute('dir', cfg.dir || 'ltr');
+        if (wrap) wrap.setAttribute('dir', cfg.dir || 'ltr');
+        if (brandEl) brandEl.textContent = cfg.brand || 'ORX';
+        if (btn) btn.setAttribute('aria-label', cfg.action + ' ' + (cfg.brand || 'ORX'));
     } catch (e) {}
 };
 

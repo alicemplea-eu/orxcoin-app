@@ -13,11 +13,11 @@
     <link rel="stylesheet" href="style-royal-ext-3.css?v=4.8">
     <link rel="stylesheet" href="style-royal-ext-4.css?v=4.8">
     <link rel="stylesheet" href="style-royal-nav.css?v=5.2">
-    <link rel="stylesheet" href="style-royal-metaverse.css?v=5.6">
+    <link rel="stylesheet" href="style-royal-metaverse.css?v=5.7">
     <link rel="stylesheet" href="style-royal-economy-notify.css?v=5.3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
@@ -86,48 +86,68 @@
     <div class="gate-center-trigger">
         <button id="royalGateEnterBtn" type="button" class="royal-gate-enter-btn" aria-label="اضغط لدخول عالم ORX">
             <span class="royal-gate-plaque-sheen" aria-hidden="true"></span>
-            <span class="royal-gate-plaque-frame" aria-hidden="true">
-                <svg class="royal-filigree-corner royal-filigree-tl" viewBox="0 0 28 28" fill="none">
+            <span class="royal-gate-crest" aria-hidden="true">
+                <svg viewBox="0 0 180 34" fill="none">
                     <defs>
-                        <linearGradient id="orxPlaqueGold" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#fff0b8"/>
-                            <stop offset="50%" stop-color="#f5c342"/>
-                            <stop offset="100%" stop-color="#b98318"/>
+                        <linearGradient id="orxPlaqueGold" x1="0" y1="0" x2="180" y2="34" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#9c6a12"/>
+                            <stop offset="28%" stop-color="#ffe9a3"/>
+                            <stop offset="50%" stop-color="#fff6cf"/>
+                            <stop offset="72%" stop-color="#f5c342"/>
+                            <stop offset="100%" stop-color="#8f5f0e"/>
+                        </linearGradient>
+                        <linearGradient id="orxSapphireGem" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#bae6fd"/>
+                            <stop offset="50%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#0284c7"/>
                         </linearGradient>
                     </defs>
-                    <path d="M2 24V7C2 4.2 4.2 2 7 2H24" stroke="url(#orxPlaqueGold)" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M6 18C6 10.5 10.5 6 18 6" stroke="url(#orxPlaqueGold)" stroke-width="1.15" stroke-linecap="round"/>
-                    <circle cx="7" cy="7" r="2.1" fill="#38bdf8" stroke="#ffe89e" stroke-width="1"/>
-                </svg>
-                <svg class="royal-filigree-corner royal-filigree-tr" viewBox="0 0 28 28" fill="none">
-                    <path d="M2 24V7C2 4.2 4.2 2 7 2H24" stroke="url(#orxPlaqueGold)" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M6 18C6 10.5 10.5 6 18 6" stroke="url(#orxPlaqueGold)" stroke-width="1.15" stroke-linecap="round"/>
-                    <circle cx="7" cy="7" r="2.1" fill="#38bdf8" stroke="#ffe89e" stroke-width="1"/>
-                </svg>
-                <svg class="royal-filigree-corner royal-filigree-bl" viewBox="0 0 28 28" fill="none">
-                    <path d="M2 24V7C2 4.2 4.2 2 7 2H24" stroke="url(#orxPlaqueGold)" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M6 18C6 10.5 10.5 6 18 6" stroke="url(#orxPlaqueGold)" stroke-width="1.15" stroke-linecap="round"/>
-                    <circle cx="7" cy="7" r="2.1" fill="#38bdf8" stroke="#ffe89e" stroke-width="1"/>
-                </svg>
-                <svg class="royal-filigree-corner royal-filigree-br" viewBox="0 0 28 28" fill="none">
-                    <path d="M2 24V7C2 4.2 4.2 2 7 2H24" stroke="url(#orxPlaqueGold)" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M6 18C6 10.5 10.5 6 18 6" stroke="url(#orxPlaqueGold)" stroke-width="1.15" stroke-linecap="round"/>
-                    <circle cx="7" cy="7" r="2.1" fill="#38bdf8" stroke="#ffe89e" stroke-width="1"/>
+                    <path d="M12 24C34 24 44 16 58 17C64 17.5 68 20 72 22" stroke="url(#orxPlaqueGold)" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M24 27C40 27 48 22 61 23" stroke="url(#orxPlaqueGold)" stroke-width="1" stroke-linecap="round" opacity="0.75"/>
+                    <path d="M168 24C146 24 136 16 122 17C116 17.5 112 20 108 22" stroke="url(#orxPlaqueGold)" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M156 27C140 27 132 22 119 23" stroke="url(#orxPlaqueGold)" stroke-width="1" stroke-linecap="round" opacity="0.75"/>
+                    <path d="M75 23L73 10L82 15.5L90 4L98 15.5L107 10L105 23H75Z" fill="url(#orxPlaqueGold)" stroke="#fff7d6" stroke-width="0.9" stroke-linejoin="round"/>
+                    <rect x="75" y="24.5" width="30" height="3.2" rx="1.6" fill="url(#orxPlaqueGold)"/>
+                    <polygon points="90,12 93,16 90,20 87,16" fill="url(#orxSapphireGem)" stroke="#e0f2fe" stroke-width="0.7"/>
+                    <circle cx="81.5" cy="18.5" r="1.4" fill="#38bdf8"/>
+                    <circle cx="98.5" cy="18.5" r="1.4" fill="#38bdf8"/>
                 </svg>
             </span>
-            <span class="royal-gate-crest" aria-hidden="true">
-                <svg viewBox="0 0 36 28" fill="none">
-                    <path d="M4 21L2.5 8.5L11 14L18 4L25 14L33.5 8.5L32 21H4Z" fill="url(#orxPlaqueGold)" stroke="#fff5cc" stroke-width="1.1" stroke-linejoin="round"/>
-                    <rect x="4" y="22.5" width="28" height="3" rx="1.5" fill="url(#orxPlaqueGold)"/>
-                    <polygon points="18,11 20.6,14.5 18,18 15.4,14.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.8"/>
-                    <circle cx="11" cy="17.5" r="1.4" fill="#38bdf8"/>
-                    <circle cx="25" cy="17.5" r="1.4" fill="#38bdf8"/>
+            <span class="royal-gate-plaque-frame" aria-hidden="true">
+                <svg class="royal-filigree-corner royal-filigree-tl" viewBox="0 0 34 34" fill="none">
+                    <path d="M3 28V9C3 5.2 5.2 3 9 3H28" stroke="url(#orxPlaqueGold)" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M7 22C7 13 13 7 22 7" stroke="url(#orxPlaqueGold)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M3 16C7 16 10 13 10 9" stroke="url(#orxPlaqueGold)" stroke-width="1" stroke-linecap="round" opacity="0.85"/>
+                    <polygon points="8.5,5.5 11.5,8.5 8.5,11.5 5.5,8.5" fill="url(#orxSapphireGem)" stroke="#fff2be" stroke-width="0.8"/>
+                </svg>
+                <svg class="royal-filigree-corner royal-filigree-tr" viewBox="0 0 34 34" fill="none">
+                    <path d="M3 28V9C3 5.2 5.2 3 9 3H28" stroke="url(#orxPlaqueGold)" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M7 22C7 13 13 7 22 7" stroke="url(#orxPlaqueGold)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M3 16C7 16 10 13 10 9" stroke="url(#orxPlaqueGold)" stroke-width="1" stroke-linecap="round" opacity="0.85"/>
+                    <polygon points="8.5,5.5 11.5,8.5 8.5,11.5 5.5,8.5" fill="url(#orxSapphireGem)" stroke="#fff2be" stroke-width="0.8"/>
+                </svg>
+                <svg class="royal-filigree-corner royal-filigree-bl" viewBox="0 0 34 34" fill="none">
+                    <path d="M3 28V9C3 5.2 5.2 3 9 3H28" stroke="url(#orxPlaqueGold)" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M7 22C7 13 13 7 22 7" stroke="url(#orxPlaqueGold)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M3 16C7 16 10 13 10 9" stroke="url(#orxPlaqueGold)" stroke-width="1" stroke-linecap="round" opacity="0.85"/>
+                    <polygon points="8.5,5.5 11.5,8.5 8.5,11.5 5.5,8.5" fill="url(#orxSapphireGem)" stroke="#fff2be" stroke-width="0.8"/>
+                </svg>
+                <svg class="royal-filigree-corner royal-filigree-br" viewBox="0 0 34 34" fill="none">
+                    <path d="M3 28V9C3 5.2 5.2 3 9 3H28" stroke="url(#orxPlaqueGold)" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M7 22C7 13 13 7 22 7" stroke="url(#orxPlaqueGold)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M3 16C7 16 10 13 10 9" stroke="url(#orxPlaqueGold)" stroke-width="1" stroke-linecap="round" opacity="0.85"/>
+                    <polygon points="8.5,5.5 11.5,8.5 8.5,11.5 5.5,8.5" fill="url(#orxSapphireGem)" stroke="#fff2be" stroke-width="0.8"/>
                 </svg>
             </span>
-            <span class="royal-gate-label-wrap">
-                <span class="royal-gate-divider-orn" aria-hidden="true">✦</span>
-                <span id="royalGateEnterLabel">اضغط لدخول عالم <span dir="ltr">ORX</span></span>
-                <span class="royal-gate-divider-orn" aria-hidden="true">✦</span>
+            <span id="royalGateLabelWrap" class="royal-gate-label-wrap" dir="rtl">
+                <span id="royalGateEnterLabel" class="royal-gate-enter-action">اضغط لدخول عالم</span>
+                <span id="royalGateBrandSub" class="royal-gate-brand-sub" dir="ltr">
+                    <span class="royal-gate-wing-line" aria-hidden="true"></span>
+                    <span class="royal-gate-divider-orn" aria-hidden="true">◆</span>
+                    <span class="royal-gate-brand-word">ORX</span>
+                    <span class="royal-gate-divider-orn" aria-hidden="true">◆</span>
+                    <span class="royal-gate-wing-line royal-gate-wing-right" aria-hidden="true"></span>
+                </span>
             </span>
         </button>
     </div>
@@ -917,7 +937,7 @@
 <script src="mining-tasks.js?v=5.2"></script>
 <script src="mining-ads.js?v=5.6"></script>
 <script src="mining-ads-2.js?v=5.5"></script>
-<script src="security-gate.js?v=5.6"></script>
+<script src="security-gate.js?v=5.7"></script>
 <script src="security-gate-2.js?v=5.2"></script>
 <script src="wallet-profile.js?v=4.8"></script>
 <script src="wallet-profile-2.js?v=4.8"></script>
@@ -925,7 +945,7 @@
 <script src="wallet-withdraw.js?v=4.8"></script>
 <script src="mining-core.js?v=5.5"></script>
 <script src="mining-core-2.js?v=5.5"></script>
-<script src="royal-metaverse-fx.js?v=5.5"></script>
+<script src="royal-metaverse-fx.js?v=5.7"></script>
 <script src="notifications-client.js?v=5.3"></script>
 <script>
     window.ORX_ECO_STATEMENTS = {
