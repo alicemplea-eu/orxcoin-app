@@ -297,19 +297,33 @@ window.triggerVisionAd = async function () {
 
 window.startSmartRoyalAudio = function () {
     if (window.orxAudioMuted) return;
-    if (!window.orxWelcomeFinished && typeof window.playWelcomeSound === 'function') {
-        window.playWelcomeSound();
+    if (!window.orxWelcomeFinished) {
+        const sinceGateMs = window.orxGateStartedAt ? (Date.now() - window.orxGateStartedAt) : 0;
+        if (sinceGateMs <= 7000 && typeof window.playRoyalGateDoorSound === 'function') {
+            window.playRoyalGateDoorSound();
+        }
+        if (typeof window.playWelcomeSound === 'function') {
+            window.playWelcomeSound();
+        }
     } else if (typeof window.startBgmSafely === 'function') {
         window.startBgmSafely();
     }
 };
 
-['pointerdown', 'touchstart', 'keydown'].forEach(function (evtName) {
-    window.addEventListener(evtName, function () {
-        if (!window.orxAudioUnlocked && !window.orxAudioMuted) {
-            window.startSmartRoyalAudio();
-        }
-    }, { once: true, passive: true });
+function handleAudioAutoUnlock() {
+    if (window.orxAudioUnlocked) {
+        ['click', 'touchend', 'touchstart', 'pointerdown', 'keydown'].forEach(function (evtName) {
+            window.removeEventListener(evtName, handleAudioAutoUnlock, true);
+        });
+        return;
+    }
+    if (!window.orxAudioMuted) {
+        window.startSmartRoyalAudio();
+    }
+}
+
+['click', 'touchend', 'touchstart', 'pointerdown', 'keydown'].forEach(function (evtName) {
+    window.addEventListener(evtName, handleAudioAutoUnlock, { capture: true, passive: true });
 });
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -318,6 +332,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof window.syncOrxServerClock === 'function') window.syncOrxServerClock(true);
     const audioBtn = document.getElementById('audioToggleBtn');
     if (audioBtn) audioBtn.onclick = window.toggleRoyalAudio;
+    window.startSmartRoyalAudio();
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
         if (typeof tg.ready === 'function') tg.ready();

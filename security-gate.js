@@ -3,9 +3,10 @@
 // Part 1/2: Center-Split Gate + Device Hash + Anti-Sybil + Anti-Cheat
 // =========================================================================
 
-window.ORX_GATE_DURATION_MS = 3850;
+window.ORX_GATE_DURATION_MS = 3900;
 window.orxGateOpened = false;
 window.orxGateSequenceStarted = false;
+window.orxGateStartedAt = 0;
 window.orxFarmBlocked = false;
 window.orxReferralRestricted = false;
 window.orxBootPerfMs = (window.performance && typeof window.performance.now === 'function')
@@ -74,6 +75,7 @@ window.initTelegramEnvironment = function () {
 window.startRoyalGateSequence = function () {
     if (window.orxGateSequenceStarted || window.orxGateOpened) return;
     window.orxGateSequenceStarted = true;
+    window.orxGateStartedAt = Date.now();
 
     const gate = document.getElementById('royalGateOverlay');
     if (!gate) {
@@ -91,29 +93,29 @@ window.startRoyalGateSequence = function () {
     gate.style.opacity = '1';
     gate.style.visibility = 'visible';
 
-    if (typeof window.playRoyalGateAudioSequence === 'function') {
-        window.playRoyalGateAudioSequence();
-    }
-
     const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
     const totalMs = reducedMotion ? 550 : window.ORX_GATE_DURATION_MS;
 
+    // Trigger visual split and entrance door + welcome audio in the exact same animation frame
     requestAnimationFrame(function () {
         requestAnimationFrame(function () {
             gate.classList.add('gate-doors-open');
             window.orxGateOpened = true;
+            if (typeof window.playRoyalGateAudioSequence === 'function') {
+                window.playRoyalGateAudioSequence();
+            }
         });
     });
 
     setTimeout(function () {
         document.body.classList.add('royal-gate-settled');
-    }, Math.max(400, totalMs - 200));
+    }, Math.max(400, totalMs - 150));
 
     setTimeout(function () {
         window.completeRoyalGateOpening();
-    }, totalMs);
+    }, totalMs + 650);
 };
 
 window.completeRoyalGateOpening = function () {
@@ -123,10 +125,13 @@ window.completeRoyalGateOpening = function () {
     if (gate) {
         gate.classList.add('gate-doors-open');
         gate.style.pointerEvents = 'none';
+        gate.style.opacity = '0';
+        gate.style.visibility = 'hidden';
+        gate.style.display = 'none';
         gate.setAttribute('aria-hidden', 'true');
     }
 
-    if (typeof window.playRoyalGateAudioSequence === 'function' && !window.orxGateAudioPlayed) {
+    if (typeof window.playRoyalGateAudioSequence === 'function' && !window.orxGateAudioPlayed && !window.orxWelcomePlaying) {
         window.playRoyalGateAudioSequence();
     } else if (typeof window.startBgmSafely === 'function') {
         window.startBgmSafely();

@@ -54,6 +54,7 @@ window.initRoyalAudio = function () {
 
 window.orxGateAudioPlayed = false;
 window.orxAudioBlocked = false;
+window._orxDoorSoundLastPlayedAt = 0;
 
 window.unlockAudioContextSilently = function () {
     try {
@@ -62,9 +63,12 @@ window.unlockAudioContextSilently = function () {
             window._orxSharedCtx = new AudioCtx();
         }
         if (window._orxSharedCtx && window._orxSharedCtx.state === 'suspended') {
-            window._orxSharedCtx.resume().catch(function () {});
+            return window._orxSharedCtx.resume().catch(function () {});
         }
-    } catch (e) {}
+        return Promise.resolve();
+    } catch (e) {
+        return Promise.resolve();
+    }
 };
 
 window.showAudioUnlockPrompt = function () {
@@ -83,52 +87,63 @@ window.hideAudioUnlockPrompt = function () {
     if (bar) bar.classList.remove('visible');
 };
 
+function scheduleRoyalDoorSlideSynth(ctx) {
+    if (!ctx || ctx.state !== 'running' || window.orxAudioMuted) return;
+    const nowMs = Date.now();
+    if (nowMs - (window._orxDoorSoundLastPlayedAt || 0) < 2500) return;
+    window._orxDoorSoundLastPlayedAt = nowMs;
+
+    const now = ctx.currentTime;
+
+    // 1. Resonant heavy palace stone & bronze sliding rumble synced to 3.85s gate travel
+    const oscLow = ctx.createOscillator();
+    const gainLow = ctx.createGain();
+    oscLow.type = 'triangle';
+    oscLow.frequency.setValueAtTime(76, now);
+    oscLow.frequency.exponentialRampToValueAtTime(42, now + 3.4);
+    gainLow.gain.setValueAtTime(0.001, now);
+    gainLow.gain.linearRampToValueAtTime(0.11, now + 0.28);
+    gainLow.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+    oscLow.connect(gainLow);
+    gainLow.connect(ctx.destination);
+    oscLow.start(now);
+    oscLow.stop(now + 3.65);
+
+    // 2. Majestic royal brass & crystal chime overtone as center seam parts
+    [220, 329.63, 440, 554.37].forEach(function (freq, i) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + 0.1 + i * 0.14);
+        g.gain.setValueAtTime(0.0005, now + 0.1 + i * 0.14);
+        g.gain.linearRampToValueAtTime(0.032, now + 0.45 + i * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + 0.1 + i * 0.14);
+        osc.stop(now + 3.55);
+    });
+}
+
 window.playRoyalGateDoorSound = function () {
     if (window.orxAudioMuted) return;
     try {
-        window.unlockAudioContextSilently();
+        const resumePromise = window.unlockAudioContextSilently();
         const ctx = window._orxSharedCtx;
-        if (!ctx || ctx.state !== 'running') return;
-
-        const now = ctx.currentTime;
-
-        // Low resonant stone-and-bronze palace door slide
-        const oscLow = ctx.createOscillator();
-        const gainLow = ctx.createGain();
-        oscLow.type = 'triangle';
-        oscLow.frequency.setValueAtTime(68, now);
-        oscLow.frequency.exponentialRampToValueAtTime(42, now + 2.4);
-        gainLow.gain.setValueAtTime(0.001, now);
-        gainLow.gain.linearRampToValueAtTime(0.11, now + 0.25);
-        gainLow.gain.exponentialRampToValueAtTime(0.0001, now + 2.55);
-        oscLow.connect(gainLow);
-        gainLow.connect(ctx.destination);
-        oscLow.start(now);
-        oscLow.stop(now + 2.6);
-
-        // Soft warm brass harmonic shimmer synced with opening
-        [220, 329.63, 440].forEach(function (freq, i) {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + 0.15 + i * 0.12);
-            g.gain.setValueAtTime(0.0005, now + 0.15 + i * 0.12);
-            g.gain.linearRampToValueAtTime(0.035, now + 0.55 + i * 0.12);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 2.65);
-            osc.connect(g);
-            g.connect(ctx.destination);
-            osc.start(now + 0.15 + i * 0.12);
-            osc.stop(now + 2.7);
-        });
+        if (!ctx) return;
+        if (ctx.state === 'running') {
+            scheduleRoyalDoorSlideSynth(ctx);
+        } else if (resumePromise && typeof resumePromise.then === 'function') {
+            resumePromise.then(function () {
+                scheduleRoyalDoorSlideSynth(ctx);
+            }).catch(function () {});
+        }
     } catch (e) {}
 };
 
 window.playRoyalGateAudioSequence = function () {
-    if (window.orxGateAudioPlayed) return;
-    window.orxGateAudioPlayed = true;
+    if (window.orxAudioMuted || window.orxGateAudioPlayed) return;
     window.initRoyalAudio();
-    if (window.orxAudioMuted) return;
-
     window.playRoyalGateDoorSound();
     window.playWelcomeSound();
 };
@@ -150,7 +165,7 @@ window.unlockRoyalAudioFromPrompt = function () {
 
 window.playWelcomeSound = function () {
     window.initRoyalAudio();
-    if (window.orxAudioMuted || window.orxWelcomeFinished) return;
+    if (window.orxAudioMuted || window.orxWelcomeFinished || window.orxWelcomePlaying) return;
 
     const players = window.getOrxAudioElements();
     window.unlockAudioContextSilently();
@@ -158,13 +173,17 @@ window.playWelcomeSound = function () {
     try {
         if (!players.bgm.paused) players.bgm.pause();
         players.welcome.muted = false;
-        players.welcome.volume = 0.58;
+        players.welcome.volume = 0.62;
+        if (players.welcome.currentTime > 0 && players.welcome.paused) {
+            players.welcome.currentTime = 0;
+        }
 
         const playPromise = players.welcome.play();
         if (playPromise && typeof playPromise.then === 'function') {
             playPromise.then(function () {
                 window.orxWelcomePlaying = true;
                 window.orxAudioUnlocked = true;
+                window.orxGateAudioPlayed = true;
                 window.orxAudioBlocked = false;
                 window.hideAudioUnlockPrompt();
             }).catch(function () {
@@ -172,6 +191,11 @@ window.playWelcomeSound = function () {
                 window.orxAudioBlocked = true;
                 window.showAudioUnlockPrompt();
             });
+        } else {
+            window.orxWelcomePlaying = true;
+            window.orxAudioUnlocked = true;
+            window.orxGateAudioPlayed = true;
+            window.hideAudioUnlockPrompt();
         }
     } catch (e) {
         window.orxWelcomePlaying = false;
@@ -185,7 +209,7 @@ window.startBgmSafely = function () {
     const players = window.getOrxAudioElements();
     try {
         players.bgm.muted = false;
-        players.bgm.volume = 0.26;
+        players.bgm.volume = 0.28;
         if (players.bgm.paused) {
             players.bgm.play().then(function () {
                 window.orxAudioUnlocked = true;
@@ -195,6 +219,9 @@ window.startBgmSafely = function () {
                 window.orxAudioBlocked = true;
                 window.showAudioUnlockPrompt();
             });
+        } else {
+            window.orxAudioUnlocked = true;
+            window.hideAudioUnlockPrompt();
         }
     } catch (e) {}
 };
