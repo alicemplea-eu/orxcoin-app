@@ -311,6 +311,7 @@ window.startSmartRoyalAudio = function () {
 };
 
 function handleAudioAutoUnlock() {
+    if (!window.orxGateOpened) return;
     if (window.orxAudioUnlocked) {
         ['click', 'touchend', 'touchstart', 'pointerdown', 'keydown'].forEach(function (evtName) {
             window.removeEventListener(evtName, handleAudioAutoUnlock, true);
@@ -332,7 +333,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof window.syncOrxServerClock === 'function') window.syncOrxServerClock(true);
     const audioBtn = document.getElementById('audioToggleBtn');
     if (audioBtn) audioBtn.onclick = window.toggleRoyalAudio;
-    window.startSmartRoyalAudio();
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
         if (typeof tg.ready === 'function') tg.ready();
@@ -340,10 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
         if (typeof tg.onEvent === 'function') {
             tg.onEvent('activated', function () {
-                if (!window.orxAudioMuted) window.startSmartRoyalAudio();
-            });
-            tg.onEvent('viewportChanged', function () {
-                if (!window.orxAudioMuted) window.startSmartRoyalAudio();
+                if (window.orxGateOpened && !window.orxAudioMuted) window.startSmartRoyalAudio();
             });
         }
     }

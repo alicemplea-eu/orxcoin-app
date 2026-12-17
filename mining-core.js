@@ -149,10 +149,13 @@ window.updateMiningStageVisuals = function (isLive, isReadyToClaim) {
     const badge = document.getElementById('miningLiveBadge');
     const t = window.t || ((k, f) => f || k);
 
+    document.body.classList.toggle('mining-active', Boolean(isLive));
+    document.body.classList.toggle('mining-off', !isLive);
+
     if (stage) {
-        stage.classList.toggle('mining-active', isLive);
+        stage.classList.toggle('mining-active', Boolean(isLive));
         stage.classList.toggle('mining-off', !isLive);
-        stage.classList.toggle('mining-ready', isReadyToClaim);
+        stage.classList.toggle('mining-ready', Boolean(isReadyToClaim));
     }
     if (badge) {
         badge.className = isLive ? 'royal-live-badge is-live' : 'royal-live-badge is-off';

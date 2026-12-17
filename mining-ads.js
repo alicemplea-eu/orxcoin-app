@@ -48,6 +48,10 @@ window.initRoyalAudio = function () {
             });
             players.welcome._orxBound = true;
         }
+        try {
+            if (players.welcome.preload !== 'auto') players.welcome.preload = 'auto';
+            if (players.bgm.preload !== 'auto') players.bgm.preload = 'auto';
+        } catch (e) {}
         window.syncAudioToggleButton();
     } catch (e) {}
 };
@@ -72,7 +76,8 @@ window.unlockAudioContextSilently = function () {
 };
 
 window.showAudioUnlockPrompt = function () {
-    if (window.orxAudioMuted || window.orxAudioUnlocked) return;
+    // Only display audio recovery prompt after gate has already opened
+    if (window.orxAudioMuted || window.orxAudioUnlocked || !window.orxGateOpened) return;
     const bar = document.getElementById('royalAudioUnlockBar');
     const lbl = document.getElementById('royalAudioUnlockLabel');
     if (lbl) {
@@ -95,33 +100,33 @@ function scheduleRoyalDoorSlideSynth(ctx) {
 
     const now = ctx.currentTime;
 
-    // 1. Resonant heavy palace stone & bronze sliding rumble synced to 3.85s gate travel
+    // 1. Resonant heavy palace stone & bronze sliding rumble synced to 3.25s gate split
     const oscLow = ctx.createOscillator();
     const gainLow = ctx.createGain();
     oscLow.type = 'triangle';
-    oscLow.frequency.setValueAtTime(76, now);
-    oscLow.frequency.exponentialRampToValueAtTime(42, now + 3.4);
+    oscLow.frequency.setValueAtTime(78, now);
+    oscLow.frequency.exponentialRampToValueAtTime(42, now + 3.0);
     gainLow.gain.setValueAtTime(0.001, now);
-    gainLow.gain.linearRampToValueAtTime(0.11, now + 0.28);
-    gainLow.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+    gainLow.gain.linearRampToValueAtTime(0.12, now + 0.22);
+    gainLow.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
     oscLow.connect(gainLow);
     gainLow.connect(ctx.destination);
     oscLow.start(now);
-    oscLow.stop(now + 3.65);
+    oscLow.stop(now + 3.25);
 
-    // 2. Majestic royal brass & crystal chime overtone as center seam parts
+    // 2. Majestic royal brass & crystal harmonic chord as center opens
     [220, 329.63, 440, 554.37].forEach(function (freq, i) {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + 0.1 + i * 0.14);
-        g.gain.setValueAtTime(0.0005, now + 0.1 + i * 0.14);
-        g.gain.linearRampToValueAtTime(0.032, now + 0.45 + i * 0.14);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
+        osc.frequency.setValueAtTime(freq, now + 0.08 + i * 0.12);
+        g.gain.setValueAtTime(0.0005, now + 0.08 + i * 0.12);
+        g.gain.linearRampToValueAtTime(0.036, now + 0.4 + i * 0.12);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.15);
         osc.connect(g);
         g.connect(ctx.destination);
-        osc.start(now + 0.1 + i * 0.14);
-        osc.stop(now + 3.55);
+        osc.start(now + 0.08 + i * 0.12);
+        osc.stop(now + 3.2);
     });
 }
 
@@ -173,7 +178,7 @@ window.playWelcomeSound = function () {
     try {
         if (!players.bgm.paused) players.bgm.pause();
         players.welcome.muted = false;
-        players.welcome.volume = 0.62;
+        players.welcome.volume = 0.65;
         if (players.welcome.currentTime > 0 && players.welcome.paused) {
             players.welcome.currentTime = 0;
         }

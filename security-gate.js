@@ -3,7 +3,7 @@
 // Part 1/2: Center-Split Gate + Device Hash + Anti-Sybil + Anti-Cheat
 // =========================================================================
 
-window.ORX_GATE_DURATION_MS = 3900;
+window.ORX_GATE_DURATION_MS = 3250;
 window.orxGateOpened = false;
 window.orxGateSequenceStarted = false;
 window.orxGateStartedAt = 0;
@@ -14,6 +14,33 @@ window.orxBootPerfMs = (window.performance && typeof window.performance.now === 
     : 0;
 window.orxBootEpochMs = Date.now();
 window.orxCaptchaCooldownUntil = 0;
+
+window.ORX_GATE_LABELS = {
+    en: 'Tap to Enter Royal Palace',
+    ar: 'اضغط لدخول القصر الملكي',
+    fa: 'برای ورود به کاخ سلطنتی لمس کنید',
+    ru: 'Нажмите, чтобы войти во дворец',
+    tr: 'Kraliyet Sarayına Girmek İçin Dokun',
+    fr: 'Appuyez pour entrer au Palais Royal',
+    es: 'Toca para entrar al Palacio Real',
+    de: 'Tippen, um den Königspalast zu betreten',
+    hi: 'रॉयल पैलेस में प्रवेश करने के लिए टैप करें',
+    zh: '点击进入皇家殿堂',
+    pt: 'Toque para entrar no Palácio Real'
+};
+
+window.syncRoyalGateEnterLabel = function () {
+    try {
+        const lbl = document.getElementById('royalGateEnterLabel');
+        if (!lbl) return;
+        const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe)
+            ? window.Telegram.WebApp.initDataUnsafe.user
+            : null;
+        const tgLang = tgUser && tgUser.language_code ? tgUser.language_code.slice(0, 2).toLowerCase() : null;
+        const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || tgLang || 'en';
+        lbl.textContent = window.ORX_GATE_LABELS[lang] || window.ORX_GATE_LABELS.en;
+    } catch (e) {}
+};
 
 window.computeRoyalDeviceHash = async function () {
     try {
@@ -77,45 +104,76 @@ window.startRoyalGateSequence = function () {
     window.orxGateSequenceStarted = true;
     window.orxGateStartedAt = Date.now();
 
+    // Synchronously unlock & play entrance SFX + welcome audio inside this user gesture
+    if (typeof window.playRoyalGateAudioSequence === 'function') {
+        window.playRoyalGateAudioSequence();
+    }
+
     const gate = document.getElementById('royalGateOverlay');
     if (!gate) {
         window.orxGateOpened = true;
-        if (typeof window.playRoyalGateAudioSequence === 'function') {
-            window.playRoyalGateAudioSequence();
-        } else if (typeof window.startBgmSafely === 'function') {
-            window.startBgmSafely();
-        }
         return;
     }
 
     gate.style.pointerEvents = 'none';
     gate.style.display = 'flex';
-    gate.style.opacity = '1';
     gate.style.visibility = 'visible';
+    gate.style.opacity = '1';
 
     const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
-    const totalMs = reducedMotion ? 550 : window.ORX_GATE_DURATION_MS;
+    const totalMs = reducedMotion ? 450 : window.ORX_GATE_DURATION_MS;
 
-    // Trigger visual split and entrance door + welcome audio in the exact same animation frame
     requestAnimationFrame(function () {
         requestAnimationFrame(function () {
             gate.classList.add('gate-doors-open');
             window.orxGateOpened = true;
-            if (typeof window.playRoyalGateAudioSequence === 'function') {
-                window.playRoyalGateAudioSequence();
-            }
         });
     });
 
     setTimeout(function () {
         document.body.classList.add('royal-gate-settled');
-    }, Math.max(400, totalMs - 150));
+    }, Math.max(250, totalMs - 200));
 
     setTimeout(function () {
         window.completeRoyalGateOpening();
-    }, totalMs + 650);
+    }, totalMs + 420);
+};
+
+window.setupInteractiveRoyalGate = function () {
+    const gate = document.getElementById('royalGateOverlay');
+    const enterBtn = document.getElementById('royalGateEnterBtn');
+    window.syncRoyalGateEnterLabel();
+
+    if (!gate) {
+        window.orxGateOpened = true;
+        return;
+    }
+    if (window.orxGateSequenceStarted || window.orxGateOpened) return;
+
+    gate.style.display = 'flex';
+    gate.style.opacity = '1';
+    gate.style.visibility = 'visible';
+    gate.style.pointerEvents = 'auto';
+
+    const triggerEnter = function (ev) {
+        if (ev && ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        window.startRoyalGateSequence();
+    };
+
+    if (!gate._orxBound) {
+        gate.addEventListener('click', triggerEnter);
+        gate.addEventListener('keydown', triggerEnter);
+        if (enterBtn) {
+            enterBtn.addEventListener('click', function (ev) {
+                if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+                triggerEnter(ev);
+            });
+        }
+        gate._orxBound = true;
+    }
 };
 
 window.completeRoyalGateOpening = function () {
@@ -131,10 +189,8 @@ window.completeRoyalGateOpening = function () {
         gate.setAttribute('aria-hidden', 'true');
     }
 
-    if (typeof window.playRoyalGateAudioSequence === 'function' && !window.orxGateAudioPlayed && !window.orxWelcomePlaying) {
-        window.playRoyalGateAudioSequence();
-    } else if (typeof window.startBgmSafely === 'function') {
-        window.startBgmSafely();
+    if (typeof window.hideAudioUnlockPrompt === 'function') {
+        window.hideAudioUnlockPrompt();
     }
 };
 

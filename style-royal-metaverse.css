@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ORXcoin ($ORX) — Royal 3D Metaverse Full-Screen Experience Stylesheet (v5.4)
-   Full-Bleed Palace Hall + Polished Marble Floor Reflection + Mobile Scroll
+   ORXcoin ($ORX) — Royal 3D Metaverse Full-Screen Experience Stylesheet (v5.5)
+   Option A Interactive Gate + 4-Pillar Perspective + Living Marble Reflections
    ========================================================================== */
 
 :root {
@@ -29,10 +29,10 @@ body.home-tab-active {
 }
 
 /* --------------------------------------------------------------------------
-   1. Royal 3D Palace Gate Overlay (#royalGateOverlay)
-      - Locked to LTR so Arabic/RTL never breaks left/right split
-      - Starts sealed at exact 50% center, then both wings glide smoothly
-        straight left & right in perfect symmetry over 3.9s and fade out cleanly
+   1. Royal Palace Entrance Gate (#royalGateOverlay - Option A Interactive Seal)
+      - Sealed cleanly at center with hardware-accelerated cropped img halves
+      - One tap on gate/seal unlocks WebAudio + music and parts both wings
+        smoothly left & right at 60fps, then fades away completely
    -------------------------------------------------------------------------- */
 #royalGateOverlay,
 .royal-gate-overlay {
@@ -44,43 +44,66 @@ body.home-tab-active {
   align-items: center !important;
   justify-content: center !important;
   overflow: hidden !important;
-  background: radial-gradient(circle at 50% 45%, rgba(7, 14, 28, 0.56), rgba(2, 4, 10, 0.88)) !important;
+  background: #02050d !important;
   opacity: 1 !important;
   visibility: visible !important;
-  pointer-events: none !important;
-  transition: opacity 0.65s ease 3.85s, visibility 0.65s ease 3.85s, background 1.2s ease 0.15s !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.45s ease 2.9s, visibility 0.45s ease 2.9s, background 0.9s ease !important;
 }
 
 #royalGateOverlay .gate-door {
   position: absolute !important;
   top: 0 !important;
   height: 100% !important;
-  width: 50.25% !important;
-  background-image: url('royal-gate.png?v=4.9') !important;
-  background-size: 200% 100% !important;
-  background-repeat: no-repeat !important;
+  width: 50% !important;
+  flex: none !important;
+  overflow: hidden !important;
+  background: #040812 !important;
+  background-image: none !important;
   backface-visibility: hidden !important;
-  will-change: transform, opacity !important;
+  will-change: transform !important;
   pointer-events: none !important;
-  transition: transform 3.85s cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+  transition: transform 3.25s cubic-bezier(0.22, 0.61, 0.36, 1) !important;
 }
 
 #royalGateOverlay .gate-door-left {
   left: 0 !important;
   right: auto !important;
-  background-position: 0% 50% !important;
   transform: translate3d(0, 0, 0) !important;
-  border-right: 1.5px solid rgba(245, 195, 66, 0.72) !important;
-  box-shadow: inset -12px 0 30px rgba(0, 0, 0, 0.72), 10px 0 34px rgba(0, 0, 0, 0.9) !important;
+  border-right: 1px solid rgba(245, 195, 66, 0.72) !important;
+  box-shadow: 8px 0 28px rgba(0, 0, 0, 0.86) !important;
 }
 
 #royalGateOverlay .gate-door-right {
   right: 0 !important;
   left: auto !important;
-  background-position: 100% 50% !important;
   transform: translate3d(0, 0, 0) !important;
-  border-left: 1.5px solid rgba(245, 195, 66, 0.72) !important;
-  box-shadow: inset 12px 0 30px rgba(0, 0, 0, 0.72), -10px 0 34px rgba(0, 0, 0, 0.9) !important;
+  border-left: 1px solid rgba(245, 195, 66, 0.72) !important;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.86) !important;
+}
+
+#royalGateOverlay .gate-door-img {
+  position: absolute !important;
+  top: 0 !important;
+  width: 200% !important;
+  max-width: none !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  display: block !important;
+}
+
+#royalGateOverlay .gate-door-img-left {
+  left: 0 !important;
+}
+
+#royalGateOverlay .gate-door-img-right {
+  right: 0 !important;
+  left: auto !important;
 }
 
 #royalGateOverlay .gate-seam-glow {
@@ -88,26 +111,73 @@ body.home-tab-active {
   top: 0 !important;
   bottom: 0 !important;
   left: 50% !important;
-  width: 4px !important;
-  transform: translateX(-50%) scaleY(0.98) !important;
+  width: 3px !important;
+  transform: translateX(-50%) !important;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(245, 195, 66, 0.45) 18%,
-    rgba(255, 232, 152, 0.96) 50%,
-    rgba(245, 195, 66, 0.45) 82%,
+    rgba(245, 195, 66, 0.4) 18%,
+    rgba(255, 234, 158, 0.95) 50%,
+    rgba(245, 195, 66, 0.4) 82%,
     transparent 100%
   );
-  box-shadow: 0 0 22px rgba(245, 195, 66, 0.8), 0 0 42px rgba(56, 189, 248, 0.38);
-  opacity: 0.92;
+  box-shadow: 0 0 18px rgba(245, 195, 66, 0.75), 0 0 36px rgba(56, 189, 248, 0.32);
+  opacity: 0.9;
   pointer-events: none !important;
   z-index: 3 !important;
-  transition: opacity 0.9s ease 0.15s, transform 1.2s ease !important;
+  transition: opacity 0.75s ease 0.1s, transform 0.9s ease !important;
 }
 
-/* Keep the carved ORX crest on royal-gate.png clean and unobstructed */
-#royalGateOverlay .gate-center-emblem {
-  display: none !important;
+#royalGateOverlay .gate-center-trigger {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: calc(13% + env(safe-area-inset-bottom, 0px)) !important;
+  transform: translateX(-50%) !important;
+  z-index: 5 !important;
+  width: max-content !important;
+  max-width: 88vw !important;
+  pointer-events: auto !important;
+  transition: opacity 0.32s ease, transform 0.35s ease !important;
+}
+
+.royal-gate-enter-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(12, 20, 42, 0.94) 0%, rgba(5, 10, 22, 0.97) 100%);
+  border: 1.5px solid rgba(255, 215, 102, 0.85);
+  color: #ffe89e;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.82),
+    0 0 22px rgba(245, 195, 66, 0.35),
+    inset 0 1px 0 rgba(255, 244, 196, 0.25);
+  animation: royalSealPulse 2.2s ease-in-out infinite;
+}
+
+.royal-gate-enter-btn:active {
+  transform: scale(0.96);
+}
+
+.royal-gate-btn-crown {
+  font-size: 17px;
+  line-height: 1;
+}
+
+@keyframes royalSealPulse {
+  0%, 100% {
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.82), 0 0 18px rgba(245, 195, 66, 0.32), inset 0 1px 0 rgba(255, 244, 196, 0.25);
+  }
+  50% {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.86), 0 0 30px rgba(245, 195, 66, 0.56), inset 0 1px 0 rgba(255, 244, 196, 0.38);
+  }
 }
 
 #royalGateOverlay.gate-doors-open {
@@ -118,16 +188,22 @@ body.home-tab-active {
 }
 
 #royalGateOverlay.gate-doors-open .gate-door-left {
-  transform: translate3d(-104%, 0, 0) !important;
+  transform: translate3d(-103%, 0, 0) !important;
 }
 
 #royalGateOverlay.gate-doors-open .gate-door-right {
-  transform: translate3d(104%, 0, 0) !important;
+  transform: translate3d(103%, 0, 0) !important;
 }
 
 #royalGateOverlay.gate-doors-open .gate-seam-glow {
   opacity: 0 !important;
-  transform: translateX(-50%) scaleX(4) !important;
+  transform: translateX(-50%) scaleX(3.5) !important;
+}
+
+#royalGateOverlay.gate-doors-open .gate-center-trigger {
+  opacity: 0 !important;
+  transform: translateX(-50%) scale(0.88) !important;
+  pointer-events: none !important;
 }
 
 @keyframes royalGateSettle {
@@ -310,35 +386,36 @@ body.home-tab-active .miner-chip {
     radial-gradient(ellipse 95% 58% at 50% 24%, rgba(16, 48, 96, 0.56) 0%, rgba(7, 20, 46, 0.78) 46%, rgba(2, 5, 13, 1) 100%);
 }
 
-/* Portrait phone proportion lock: preserves all 4 pillars + coin + Earth + pedestal bases */
+/* Portrait proportion lock: keeps all 4 columns, capitals, plinths & pedestal cleanly framed */
 #miningStageWrapper .mining-stage-frame {
   position: absolute;
   left: 50%;
-  top: 41%;
-  transform: translate(-50%, -41%);
-  width: clamp(100vw, 102vw, calc(100dvh * 0.68));
-  height: calc(clamp(100vw, 102vw, calc(100dvh * 0.68)) * 1.333333);
+  top: 37%;
+  transform: translate(-50%, -37%);
+  width: min(100vw, calc(100dvh * 0.66));
+  height: calc(min(100vw, calc(100dvh * 0.66)) * 1.333333);
   z-index: 1;
   -webkit-mask-image: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(0, 0, 0, 0.58) 4%,
-    #000 11%,
+    rgba(0, 0, 0, 0.65) 3%,
+    #000 9%,
     #000 84%,
-    rgba(0, 0, 0, 0.55) 94%,
+    rgba(0, 0, 0, 0.45) 95%,
     transparent 100%
   );
   mask-image: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(0, 0, 0, 0.58) 4%,
-    #000 11%,
+    rgba(0, 0, 0, 0.65) 3%,
+    #000 9%,
     #000 84%,
-    rgba(0, 0, 0, 0.55) 94%,
+    rgba(0, 0, 0, 0.45) 95%,
     transparent 100%
   );
 }
 
+/* Dormant OFF State: quiet darkened resting temple */
 #miningStageWrapper .mining-stage-bg {
   width: 100% !important;
   height: 100% !important;
@@ -347,18 +424,19 @@ body.home-tab-active .miner-chip {
   object-position: center center !important;
   display: block !important;
   margin: 0 !important;
-  filter: brightness(0.9) contrast(1.03) saturate(0.96) !important;
-  transition: filter 0.7s ease !important;
+  filter: brightness(0.46) contrast(1.02) saturate(0.46) !important;
+  transition: filter 0.85s ease !important;
   animation: none !important;
 }
 
+/* LIVE Active Mining State: balanced luminous palace */
 body.mining-active #miningStageWrapper .mining-stage-bg,
 #miningStageWrapper.mining-active .mining-stage-bg {
-  filter: brightness(1.0) contrast(1.05) saturate(1.04) !important;
+  filter: brightness(1.02) contrast(1.05) saturate(1.04) !important;
   animation: none !important;
 }
 
-/* Neutralize legacy boxed/cropped globe overlay from style-royal-ext-4.css */
+/* Ambient halo behind cyber globe — OFF when resting, glowing when LIVE */
 #miningStageWrapper .metaverse-globe-layer {
   background-image: none !important;
   -webkit-mask-image: none !important;
@@ -370,17 +448,17 @@ body.mining-active #miningStageWrapper .mining-stage-bg,
   height: auto !important;
   aspect-ratio: 1 / 1 !important;
   border-radius: 50% !important;
-  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14) 0%, rgba(34, 184, 255, 0.05) 56%, transparent 74%) !important;
-  box-shadow: 0 0 24px rgba(56, 189, 248, 0.22), inset 0 0 16px rgba(56, 189, 248, 0.12) !important;
-  opacity: 0.8 !important;
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(34, 184, 255, 0.06) 56%, transparent 74%) !important;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.28), inset 0 0 18px rgba(245, 195, 66, 0.12) !important;
+  opacity: 0 !important;
+  transition: opacity 0.85s ease !important;
   animation: none !important;
   z-index: 2 !important;
 }
 
 body.mining-active #miningStageWrapper .metaverse-globe-layer,
 #miningStageWrapper.mining-active .metaverse-globe-layer {
-  opacity: 0.96 !important;
-  box-shadow: 0 0 28px rgba(56, 189, 248, 0.3), inset 0 0 18px rgba(245, 195, 66, 0.12) !important;
+  opacity: 0.95 !important;
   animation: none !important;
 }
 
@@ -394,22 +472,30 @@ body.mining-active #miningStageWrapper .metaverse-globe-layer,
   display: block;
 }
 
-/* Clear Polished Royal Marble Floor + Vein Accents + Mirror Reflections */
+/* Clearly Visible Polished Royal Marble Floor + Mirror Reflections Above & Behind Deck */
 .royal-hall-marble-floor {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 44dvh;
+  height: 41dvh;
   z-index: 2;
   pointer-events: none;
+  opacity: 0.45;
+  transition: opacity 0.85s ease;
   background:
-    linear-gradient(122deg, transparent 17%, rgba(255, 214, 102, 0.11) 17.5%, transparent 18.2%, transparent 61%, rgba(56, 189, 248, 0.08) 61.5%, transparent 62.2%),
-    linear-gradient(-128deg, transparent 32%, rgba(255, 214, 102, 0.09) 32.5%, transparent 33.2%, transparent 74%, rgba(186, 230, 253, 0.08) 74.5%, transparent 75.2%),
-    linear-gradient(90deg, transparent 0%, rgba(245, 195, 66, 0.08) 50%, transparent 100%),
-    radial-gradient(ellipse 96% 68% at 50% 24%, rgba(20, 48, 92, 0.54) 0%, rgba(8, 19, 40, 0.82) 48%, rgba(3, 8, 18, 0.96) 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.65) 14%, #000 32%, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.65) 14%, #000 32%, #000 100%);
+    linear-gradient(118deg, transparent 15%, rgba(255, 214, 102, 0.13) 15.5%, transparent 16.2%, transparent 59%, rgba(56, 189, 248, 0.11) 59.5%, transparent 60.2%),
+    linear-gradient(-124deg, transparent 31%, rgba(255, 214, 102, 0.11) 31.5%, transparent 32.2%, transparent 73%, rgba(186, 230, 253, 0.10) 73.5%, transparent 74.2%),
+    linear-gradient(90deg, rgba(2, 6, 16, 0.15) 0%, rgba(245, 195, 66, 0.10) 50%, rgba(2, 6, 16, 0.15) 100%),
+    radial-gradient(ellipse 96% 74% at 50% 18%, rgba(24, 56, 106, 0.56) 0%, rgba(9, 21, 44, 0.84) 50%, rgba(3, 8, 18, 0.96) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 8%, #000 18%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 8%, #000 18%, #000 100%);
+}
+
+body.mining-active .royal-hall-marble-floor,
+#miningStageWrapper.mining-active ~ .royal-hall-marble-floor,
+#miningStageWrapper.mining-active .royal-hall-marble-floor {
+  opacity: 1;
 }
 
 .orx-floor-reflection-canvas {
@@ -421,50 +507,51 @@ body.mining-active #miningStageWrapper .metaverse-globe-layer,
   pointer-events: none;
 }
 
-/* Classical Stone Pillars — Balanced Shaft Light + Warm Golden Capitals & Plinths */
+/* 4-Pillar Perspective Lighting (Matched to outer x=10.8% / 89.2% & inner x=23% / 77%) */
 .pillar-capital-glow {
   position: absolute;
-  top: 8%;
+  top: 9%;
   left: 0;
   right: 0;
   height: 24%;
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 14% 52% at 12.5% 42%, rgba(255, 216, 106, 0.44), rgba(245, 184, 46, 0.14) 55%, transparent 78%),
-    radial-gradient(ellipse 12% 48% at 24% 64%, rgba(255, 216, 106, 0.36), rgba(245, 184, 46, 0.11) 55%, transparent 78%),
-    radial-gradient(ellipse 14% 52% at 87.5% 42%, rgba(255, 216, 106, 0.44), rgba(245, 184, 46, 0.14) 55%, transparent 78%),
-    radial-gradient(ellipse 12% 48% at 76% 64%, rgba(255, 216, 106, 0.36), rgba(245, 184, 46, 0.11) 55%, transparent 78%);
+    radial-gradient(ellipse 11% 46% at 10.8% 34%, rgba(255, 214, 102, 0.46), rgba(245, 184, 46, 0.14) 55%, transparent 78%),
+    radial-gradient(ellipse 9% 42% at 23% 68%, rgba(255, 214, 102, 0.36), rgba(245, 184, 46, 0.10) 55%, transparent 78%),
+    radial-gradient(ellipse 11% 46% at 89.2% 34%, rgba(255, 214, 102, 0.46), rgba(245, 184, 46, 0.14) 55%, transparent 78%),
+    radial-gradient(ellipse 9% 42% at 77% 68%, rgba(255, 214, 102, 0.36), rgba(245, 184, 46, 0.10) 55%, transparent 78%);
   mix-blend-mode: screen;
-  opacity: 0.72;
-  transition: opacity 0.65s ease;
+  opacity: 0 !important;
+  transition: opacity 0.85s ease !important;
 }
 
 .pillar-base-glow {
   position: absolute;
-  bottom: 9%;
+  bottom: 13%;
   left: 0;
   right: 0;
-  height: 21%;
+  height: 20%;
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 14% 48% at 12.5% 60%, rgba(255, 210, 92, 0.46), rgba(245, 184, 46, 0.14) 56%, transparent 78%),
-    radial-gradient(ellipse 12% 44% at 24% 46%, rgba(255, 210, 92, 0.34), rgba(56, 189, 248, 0.1) 58%, transparent 78%),
-    radial-gradient(ellipse 14% 48% at 87.5% 60%, rgba(255, 210, 92, 0.46), rgba(245, 184, 46, 0.14) 56%, transparent 78%),
-    radial-gradient(ellipse 12% 44% at 76% 46%, rgba(255, 210, 92, 0.34), rgba(56, 189, 248, 0.1) 58%, transparent 78%);
+    radial-gradient(ellipse 12% 44% at 10.8% 66%, rgba(255, 210, 92, 0.48), rgba(245, 184, 46, 0.15) 56%, transparent 78%),
+    radial-gradient(ellipse 9.5% 40% at 23% 34%, rgba(255, 210, 92, 0.36), rgba(56, 189, 248, 0.10) 58%, transparent 78%),
+    radial-gradient(ellipse 12% 44% at 89.2% 66%, rgba(255, 210, 92, 0.48), rgba(245, 184, 46, 0.15) 56%, transparent 78%),
+    radial-gradient(ellipse 9.5% 40% at 77% 34%, rgba(255, 210, 92, 0.36), rgba(56, 189, 248, 0.10) 58%, transparent 78%);
   mix-blend-mode: screen;
-  opacity: 0.68;
-  transition: opacity 0.65s ease;
+  opacity: 0 !important;
+  transition: opacity 0.85s ease !important;
 }
 
 #miningStageWrapper .pillar-golden-aura {
   background:
-    radial-gradient(ellipse 8% 58% at 12.5% 50%, rgba(255, 212, 98, 0.24), transparent 72%),
-    radial-gradient(ellipse 6.5% 50% at 24% 52%, rgba(56, 189, 248, 0.18), transparent 72%),
-    radial-gradient(ellipse 6.5% 50% at 76% 52%, rgba(56, 189, 248, 0.18), transparent 72%),
-    radial-gradient(ellipse 8% 58% at 87.5% 50%, rgba(255, 212, 98, 0.24), transparent 72%) !important;
-  opacity: 0.56 !important;
+    radial-gradient(ellipse 6.5% 58% at 10.8% 49%, rgba(255, 214, 102, 0.25), transparent 72%),
+    radial-gradient(ellipse 5.5% 48% at 23% 50%, rgba(56, 189, 248, 0.18), transparent 72%),
+    radial-gradient(ellipse 5.5% 48% at 77% 50%, rgba(56, 189, 248, 0.18), transparent 72%),
+    radial-gradient(ellipse 6.5% 58% at 89.2% 49%, rgba(255, 214, 102, 0.25), transparent 72%) !important;
+  opacity: 0 !important;
+  transition: opacity 0.85s ease !important;
   animation: none !important;
 }
 
@@ -472,24 +559,25 @@ body.mining-active .pillar-capital-glow,
 body.mining-active .pillar-base-glow,
 #miningStageWrapper.mining-active .pillar-capital-glow,
 #miningStageWrapper.mining-active .pillar-base-glow {
-  opacity: 0.9;
+  opacity: 0.92 !important;
 }
 
 body.mining-active #miningStageWrapper .pillar-golden-aura,
 #miningStageWrapper.mining-active .pillar-golden-aura {
-  opacity: 0.78 !important;
+  opacity: 0.8 !important;
   animation: royalPillarAmbient 5.5s ease-in-out infinite alternate !important;
 }
 
 @keyframes royalPillarAmbient {
   0% { opacity: 0.68; }
-  100% { opacity: 0.84; }
+  100% { opacity: 0.86; }
 }
 
 #miningStageWrapper .stage-floor-glow {
   height: 26% !important;
-  background: radial-gradient(ellipse at 50% 90%, rgba(56, 189, 248, 0.22), rgba(245, 195, 66, 0.16) 44%, transparent 74%) !important;
-  opacity: 0.64 !important;
+  background: radial-gradient(ellipse at 50% 88%, rgba(56, 189, 248, 0.22), rgba(245, 195, 66, 0.16) 44%, transparent 74%) !important;
+  opacity: 0 !important;
+  transition: opacity 0.85s ease !important;
   animation: none !important;
 }
 
@@ -612,13 +700,13 @@ body.mining-active #miningStageWrapper .stage-floor-glow,
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 7px;
+  padding: 6px;
   border-radius: 17px;
-  background: linear-gradient(180deg, rgba(6, 13, 28, 0.62) 0%, rgba(4, 9, 20, 0.8) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(180deg, rgba(6, 13, 28, 0.34) 0%, rgba(4, 9, 20, 0.54) 100%);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
   border: 1px solid rgba(245, 195, 66, 0.34);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 240, 179, 0.12);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 240, 179, 0.12);
 }
 
 #homeTab #mainMiningBtn.royal-pill-btn {
