@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Triangular Referral Pyramid (10% / 5%) & Allies (v6.3)
+// ORXcoin ($ORX) - Triangular Referral Pyramid (10% / 5%) & Allies (v7.1)
 // Privacy-Masked Referrals via hyper-worker (Zero tg_id Exposure)
 // =========================================================================
 
@@ -15,6 +15,7 @@ window.orxRefTr = function (key, fallbackEn) {
 };
 
 window.loadReferralHierarchy = async function () {
+    const listEl = document.getElementById('invitedAlliesList');
     try {
         if (typeof window.orxInvokeWorker !== 'function' || !window.currentUser || !window.currentUser.tg_id) {
             window.renderTriangularReferralPyramid([], 0);
@@ -22,9 +23,13 @@ window.loadReferralHierarchy = async function () {
             return;
         }
 
+        if (listEl && !listEl.querySelector('.ally-row-card')) {
+            listEl.innerHTML = `<div class="empty-allies-note">${window.orxRefTr('leaderboard_loading', 'Loading allies...')}</div>`;
+        }
+
         const res = await window.orxInvokeWorker('get_referrals', {});
         if (!res.ok || !res.data) {
-            throw new Error((res.data && res.data.error) || 'Failed to load referrals');
+            throw new Error((res.data && res.data.error) || ('HTTP ' + (res.status || 0)));
         }
 
         const directAllies = Array.isArray(res.data.allies) ? res.data.allies : [];
@@ -51,7 +56,10 @@ window.loadReferralHierarchy = async function () {
     } catch (err) {
         console.error('loadReferralHierarchy error:', err);
         window.renderTriangularReferralPyramid([], 0);
-        window.renderDirectAlliesList([]);
+        if (listEl) {
+            const errMsg = window.escapeOrxHtml(String(err && err.message ? err.message : err));
+            listEl.innerHTML = `<div class="empty-allies-note" style="color:#fca5a5;">${errMsg}</div>`;
+        }
     }
 };
 
