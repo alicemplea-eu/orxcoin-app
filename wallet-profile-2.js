@@ -61,7 +61,7 @@ window.escapeOrxHtml = function (str) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(new RegExp(String.fromCharCode(39), 'g'), '&#39;');
+        .replace(new RegExp(String.fromCharCode(39), 'g'), String.fromCharCode(38, 35, 51, 57, 59));
 };
 
 window.renderTriangularReferralPyramid = function (tier1Allies, tier2AlliesOrCount) {
