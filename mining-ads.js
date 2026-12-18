@@ -78,9 +78,77 @@ window.hideAudioUnlockPrompt = function () {
     if (bar) bar.classList.remove('visible');
 };
 
+window.clearOrxAudioTimers = function () {
+    if (window._orxBgmFadeTimer) {
+        clearInterval(window._orxBgmFadeTimer);
+        window._orxBgmFadeTimer = null;
+    }
+    if (window._orxWelcomeWatchdogTimer) {
+        clearTimeout(window._orxWelcomeWatchdogTimer);
+        window._orxWelcomeWatchdogTimer = null;
+    }
+};
+
+window.fadeInOrxBgm = function (targetVol) {
+    if (window.orxAudioMuted || window._orxWelcomePlaying) return;
+    const players = window.getOrxAudioElements();
+    const bgm = players.bgm;
+    if (!bgm) return;
+
+    const goal = typeof targetVol === 'number' ? targetVol : 0.26;
+    if (window._orxBgmFadeTimer) {
+        clearInterval(window._orxBgmFadeTimer);
+        window._orxBgmFadeTimer = null;
+    }
+
+    try {
+        bgm.loop = true;
+        bgm.muted = false;
+        bgm.volume = 0.02;
+        const startFade = function () {
+            let step = 0;
+            const totalSteps = 12;
+            window._orxBgmFadeTimer = setInterval(function () {
+                if (window.orxAudioMuted || window._orxWelcomePlaying) {
+                    clearInterval(window._orxBgmFadeTimer);
+                    window._orxBgmFadeTimer = null;
+                    return;
+                }
+                step += 1;
+                const nextVol = 0.02 + ((goal - 0.02) * (step / totalSteps));
+                bgm.volume = Math.min(goal, nextVol);
+                if (step >= totalSteps) {
+                    clearInterval(window._orxBgmFadeTimer);
+                    window._orxBgmFadeTimer = null;
+                }
+            }, 50);
+        };
+
+        if (bgm.paused) {
+            const p = bgm.play();
+            if (p && typeof p.then === 'function') {
+                p.then(function () {
+                    window.orxAudioUnlocked = true;
+                    window.orxAudioBlocked = false;
+                    window.hideAudioUnlockPrompt();
+                    startFade();
+                }).catch(function () {
+                    window.orxAudioBlocked = true;
+                    window.showAudioUnlockPrompt();
+                });
+            } else {
+                startFade();
+            }
+        } else {
+            startFade();
+        }
+    } catch (e) {}
+};
+
 window.unlockRoyalAudioFromPrompt = function () {
     window.orxAudioMuted = false;
     window.orxAudioBlocked = false;
+    window._orxWelcomePlaying = false;
     window.unlockAudioContextSilently();
     window.hideAudioUnlockPrompt();
     window.startBgmSafely();
@@ -88,56 +156,110 @@ window.unlockRoyalAudioFromPrompt = function () {
 };
 
 window.playRoyalGateAudioSequence = function () {
+    window.clearOrxAudioTimers();
     window.initRoyalAudio();
     if (window.orxAudioMuted) return;
     window.unlockAudioContextSilently();
+
     const players = window.getOrxAudioElements();
+    const welcome = players.welcome;
+    const bgm = players.bgm;
+
+    // Stop any running BGM immediately so welcome.mp3 plays solo with zero overlap
+    window._orxWelcomePlaying = true;
     try {
-        players.welcome.muted = false;
-        players.welcome.volume = 0.88;
-        players.welcome.currentTime = 0;
-        const wPlay = players.welcome.play();
+        if (bgm) {
+            bgm.pause();
+            bgm.currentTime = 0;
+            bgm.volume = 0;
+        }
+    } catch (e) {}
+
+    // Silently prime BGM within the user tap gesture so mobile WebView permits delayed handoff
+    try {
+        if (bgm && !window._orxBgmPrimed) {
+            bgm.muted = true;
+            bgm.volume = 0;
+            const primePromise = bgm.play();
+            if (primePromise && typeof primePromise.then === 'function') {
+                primePromise.then(function () {
+                    window._orxBgmPrimed = true;
+                    if (window._orxWelcomePlaying || window.orxAudioMuted) {
+                        bgm.pause();
+                        bgm.currentTime = 0;
+                        bgm.muted = window.orxAudioMuted;
+                    }
+                }).catch(function () {});
+            }
+        }
+    } catch (e) {}
+
+    let bgmStarted = false;
+    const handoffToBgm = function () {
+        if (bgmStarted) return;
+        bgmStarted = true;
+        window._orxWelcomePlaying = false;
+        window.clearOrxAudioTimers();
+        if (welcome) {
+            welcome.onended = null;
+            welcome.onerror = null;
+        }
+        if (!window.orxAudioMuted) {
+            window.fadeInOrxBgm(0.26);
+        }
+    };
+
+    try {
+        welcome.loop = false;
+        welcome.muted = false;
+        welcome.volume = 0.88;
+        welcome.currentTime = 0;
+        welcome.onended = handoffToBgm;
+        welcome.onerror = handoffToBgm;
+
+        const armWatchdog = function () {
+            if (window._orxWelcomeWatchdogTimer) clearTimeout(window._orxWelcomeWatchdogTimer);
+            const durSec = Number(welcome.duration);
+            const waitMs = (Number.isFinite(durSec) && durSec > 0.2)
+                ? Math.ceil(durSec * 1000) + 250
+                : 9000;
+            window._orxWelcomeWatchdogTimer = setTimeout(function () {
+                if (!bgmStarted && (welcome.ended || welcome.paused || welcome.readyState === 0)) {
+                    handoffToBgm();
+                } else if (!bgmStarted) {
+                    window._orxWelcomeWatchdogTimer = setTimeout(handoffToBgm, 3000);
+                }
+            }, waitMs);
+        };
+
+        welcome.onloadedmetadata = armWatchdog;
+        armWatchdog();
+
+        const wPlay = welcome.play();
         if (wPlay && typeof wPlay.then === 'function') {
             wPlay.then(function () {
                 window.orxAudioUnlocked = true;
                 window.orxAudioBlocked = false;
                 window.hideAudioUnlockPrompt();
-            }).catch(function () {});
+                armWatchdog();
+            }).catch(function () {
+                handoffToBgm();
+            });
         }
-    } catch (e) {}
+    } catch (e) {
+        handoffToBgm();
+    }
 
-    // Unlock and start looping BGM inside the same user tap gesture for Telegram WebView
-    try {
-        players.bgm.muted = false;
-        players.bgm.volume = 0.20;
-        if (players.bgm.paused) {
-            const bPlay = players.bgm.play();
-            if (bPlay && typeof bPlay.then === 'function') {
-                bPlay.then(function () {
-                    window.orxAudioUnlocked = true;
-                    window.orxAudioBlocked = false;
-                    window.hideAudioUnlockPrompt();
-                }).catch(function () {
-                    window.orxAudioBlocked = true;
-                });
-            }
-        }
-        players.welcome.onended = function () {
-            if (!window.orxAudioMuted && players.bgm) {
-                players.bgm.volume = 0.28;
-            }
-        };
-    } catch (e) {}
     window.syncAudioToggleButton();
 };
 
 window.startBgmSafely = function () {
     window.initRoyalAudio();
-    if (window.orxAudioMuted) return;
+    if (window.orxAudioMuted || window._orxWelcomePlaying) return;
     const players = window.getOrxAudioElements();
     try {
         players.bgm.muted = false;
-        players.bgm.volume = 0.28;
+        players.bgm.volume = 0.26;
         if (players.bgm.paused) {
             players.bgm.play().then(function () {
                 window.orxAudioUnlocked = true;
@@ -194,6 +316,15 @@ window.toggleRoyalAudio = function () {
     window.orxAudioMuted = !window.orxAudioMuted;
     const players = window.getOrxAudioElements();
 
+    if (window.orxAudioMuted) {
+        window._orxWelcomePlaying = false;
+        window.clearOrxAudioTimers();
+        if (players.welcome) {
+            players.welcome.onended = null;
+            players.welcome.onerror = null;
+        }
+    }
+
     Object.keys(players).forEach(function (key) {
         const p = players[key];
         if (p) {
@@ -204,7 +335,9 @@ window.toggleRoyalAudio = function () {
 
     if (!window.orxAudioMuted) {
         window.hideAudioUnlockPrompt();
-        window.startBgmSafely();
+        if (!window._orxWelcomePlaying) {
+            window.startBgmSafely();
+        }
         window.playTaskTone();
     } else {
         window.hideAudioUnlockPrompt();

@@ -932,7 +932,7 @@ serve(async (req: Request) => {
       const deviceHash = String(body.device_hash || '').trim().slice(0, 64);
       const preferredLang = ALLOWED_LANGS.has(String(body.lang || '').toLowerCase())
         ? String(body.lang).toLowerCase()
-        : (ALLOWED_LANGS.has(auth.langCode) ? auth.langCode : 'en');
+        : 'en';
 
       const { data: bootRes, error: bootErr } = await supabase.rpc('orx_boot_or_sync_user', {
         p_tg_id: tgId,

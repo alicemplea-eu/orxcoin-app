@@ -12,7 +12,7 @@ window.orxConsumeCaptchaProof = function () {
 };
 
 window.orxGateTr = function (key, fallbackEn) {
-    const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+    const lang = window.currentLang || localStorage.getItem('orx_lang_chosen') || (window.currentUser && window.currentUser.lang) || 'en';
     const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N.en) || {};
     if (dict[key]) return dict[key];
     if (typeof window.t === 'function') {
@@ -279,16 +279,19 @@ window.guardRoyalAction = async function (actionName, optionalCallback) {
 
 window.syncSavedUserLanguage = async function (userRecord) {
     try {
-        const localLang = localStorage.getItem('orx_lang_chosen');
-        const dbLang = userRecord && userRecord.lang ? userRecord.lang : null;
-        const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe)
-            ? window.Telegram.WebApp.initDataUnsafe.user
-            : null;
-        const tgLang = tgUser && tgUser.language_code ? tgUser.language_code.slice(0, 2).toLowerCase() : null;
+        const dicts = window.ORX_I18N || {};
+        const rawLocal = localStorage.getItem('orx_lang_chosen');
+        const localLang = (rawLocal && dicts[rawLocal]) ? rawLocal : null;
+        const rawDb = userRecord && userRecord.lang ? String(userRecord.lang).trim().toLowerCase() : null;
+        const dbLang = (rawDb && dicts[rawDb]) ? rawDb : null;
+        const pendingSync = localStorage.getItem('orx_lang_pending_sync') === '1';
 
-        const chosen = localLang || dbLang || tgLang || 'en';
+        const chosen = localLang || dbLang || 'en';
+        const shouldPersistToServer = Boolean(localLang && (pendingSync || localLang !== dbLang));
+        const persistMode = shouldPersistToServer ? true : ((localLang || dbLang) ? false : 'init');
+
         if (typeof window.setLanguage === 'function') {
-            await window.setLanguage(chosen, false);
+            await window.setLanguage(chosen, persistMode);
         }
         if (typeof window.syncRoyalGateEnterLabel === 'function') {
             window.syncRoyalGateEnterLabel();

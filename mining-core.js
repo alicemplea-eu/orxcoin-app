@@ -92,7 +92,7 @@ window.bootOrxUserSession = async function () {
         const deviceHash = (typeof window.computeRoyalDeviceHash === 'function')
             ? await window.computeRoyalDeviceHash()
             : '';
-        const chosenLang = localStorage.getItem('orx_lang_chosen') || '';
+        const chosenLang = localStorage.getItem('orx_lang_chosen') || 'en';
 
         const res = await window.orxInvokeWorker('boot_user', {
             device_hash: deviceHash,
@@ -101,9 +101,15 @@ window.bootOrxUserSession = async function () {
         });
 
         if (!res.ok || !res.data || !res.data.user) {
+            if (res.data && typeof res.data.notified_mining !== 'undefined') {
+                window._orxBootErrorCode = 'BACKEND_UPGRADE_REQUIRED';
+            } else {
+                window._orxBootErrorCode = 'BOOT_FAILED';
+            }
             throw new Error((res.data && res.data.error) || 'Failed to boot session');
         }
 
+        window._orxBootErrorCode = null;
         window.currentUser = res.data.user;
         window.ORX_HODL_CONTRACT_PENDING = !Boolean(res.data.hodl_contract_active);
 
@@ -119,11 +125,17 @@ window.bootOrxUserSession = async function () {
         if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
         if (typeof window.initRoyalNotifications === 'function') window.initRoyalNotifications();
     } catch (err) {
-        console.error('bootOrxUserSession error:', err);
+        console.error('bootOrxUserSession error:', err, window._orxBootErrorCode || '');
         window.updateMiningStageVisuals(false, false);
         if (typeof window.renderDailySevenDaysGrid === 'function') window.renderDailySevenDaysGrid();
         if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
         if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
+        if (typeof window.showRoyalError === 'function') {
+            const msg = typeof window.t === 'function'
+                ? window.t('conn_error', 'Connection error. Please reload inside Telegram.')
+                : 'Connection error. Please reload inside Telegram.';
+            window.showRoyalError(msg);
+        }
     }
 };
 

@@ -57,9 +57,16 @@ window.t = function (key, fallback) {
 };
 
 window.setLanguage = async function (langCode, persistToServer) {
-    const code = (langCode && window.ORX_I18N[langCode]) ? langCode : 'en';
+    const rawCode = String(langCode || '').trim().toLowerCase();
+    const code = (rawCode && window.ORX_I18N[rawCode]) ? rawCode : 'en';
     window.currentLang = code;
-    localStorage.setItem('orx_lang_chosen', code);
+
+    if (persistToServer !== 'init') {
+        try { localStorage.setItem('orx_lang_chosen', code); } catch (e) {}
+    }
+    if (window.currentUser) {
+        window.currentUser.lang = code;
+    }
 
     const isRtl = (code === 'ar' || code === 'fa');
     document.documentElement.lang = code;
@@ -74,18 +81,35 @@ window.setLanguage = async function (langCode, persistToServer) {
         if (key) el.textContent = window.t(key, el.textContent);
     });
 
+    if (typeof window.syncDynamicLabelsByLang === 'function') window.syncDynamicLabelsByLang();
+    if (typeof window.syncRoyalGateEnterLabel === 'function') window.syncRoyalGateEnterLabel();
     if (typeof window.renderDailySevenDaysGrid === 'function') window.renderDailySevenDaysGrid();
     if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
     if (typeof window.renderWalletStatusUI === 'function') window.renderWalletStatusUI();
     if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
     if (typeof window.renderNotificationSettingsUI === 'function') window.renderNotificationSettingsUI();
-    if (typeof window.updateUI === 'function') window.updateUI();
+    if (window.currentUser && typeof window.updateUI === 'function') {
+        window.updateUI();
+    } else if (typeof window.updateMiningStageVisuals === 'function') {
+        window.updateMiningStageVisuals(false, false);
+    }
 
-    if (persistToServer !== false && typeof window.orxInvokeWorker === 'function' && window.currentUser && window.currentUser.tg_id) {
-        try {
-            const res = await window.orxInvokeWorker('set_language', { lang: code });
-            if (res.ok) window.currentUser.lang = code;
-        } catch (e) {}
+    if (persistToServer === true) {
+        if (typeof window.orxInvokeWorker === 'function' && window.currentUser && window.currentUser.tg_id) {
+            try {
+                const res = await window.orxInvokeWorker('set_language', { lang: code });
+                if (res && res.ok) {
+                    window.currentUser.lang = code;
+                    try { localStorage.removeItem('orx_lang_pending_sync'); } catch (e) {}
+                } else {
+                    try { localStorage.setItem('orx_lang_pending_sync', '1'); } catch (e) {}
+                }
+            } catch (e) {
+                try { localStorage.setItem('orx_lang_pending_sync', '1'); } catch (err) {}
+            }
+        } else {
+            try { localStorage.setItem('orx_lang_pending_sync', '1'); } catch (e) {}
+        }
     }
 };
 
@@ -126,6 +150,8 @@ window.ORX_I18N.en = {
     vis_3_title: '3. ORX Transparency (Future Milestone)', vis_3_desc: 'Public dashboard for supply, wallets, and on-chain proofs.',
     vis_4_title: '4. ORX Community (Future Milestone)', vis_4_desc: 'Decentralized governance, proposals, voting, and alliances.',
     conn_error: 'Connection error. Please reload inside Telegram.',
+    mining_start_failed: 'Failed to start mining session. Please try again.',
+    mining_claim_failed: 'Failed to claim mined $ORX. Please retry.',
     task_conn_err: 'Connection error. Unable to verify task.',
     task_insufficient_err: 'Insufficient $ORX balance for this task.',
     task_already_claimed_err: 'This daily task was already claimed today.',
@@ -244,6 +270,8 @@ window.ORX_I18N.ar = {
     vis_3_title: '3. ORX Transparency (مستقبلي)', vis_3_desc: 'منصة عامة لعرض المعروض والتوزيع والمحافظ والمعاملات.',
     vis_4_title: '4. ORX Community (مستقبلي)', vis_4_desc: 'حوكمة ومقترحات وتصويت وسفراء وشراكات مجتمعية.',
     conn_error: 'خطأ في الاتصال. يرجى إعادة فتح التطبيق داخل تليجرام.',
+    mining_start_failed: 'تعذّر بدء جلسة التعدين. يرجى المحاولة مرة أخرى.',
+    mining_claim_failed: 'تعذّر جمع $ORX المعدّن. يرجى المحاولة مجدداً.',
     task_conn_err: 'خطأ في الاتصال. تعذّر التحقق من المهمة.',
     task_insufficient_err: 'رصيد $ORX غير كافٍ لإتمام هذه المهمة.',
     task_already_claimed_err: 'تم جمع مكافأة هذه المهمة اليومية بالفعل اليوم.',

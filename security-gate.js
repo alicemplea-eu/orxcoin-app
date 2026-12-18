@@ -36,11 +36,7 @@ window.syncRoyalGateEnterLabel = function () {
         const brandEl = document.querySelector('#royalGateBrandSub .royal-gate-brand-word');
         const btn = document.getElementById('royalGateEnterBtn');
         if (!lbl) return;
-        const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe)
-            ? window.Telegram.WebApp.initDataUnsafe.user
-            : null;
-        const tgLang = tgUser && tgUser.language_code ? tgUser.language_code.slice(0, 2).toLowerCase() : null;
-        const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || tgLang || 'en';
+        const lang = window.currentLang || localStorage.getItem('orx_lang_chosen') || (window.currentUser && window.currentUser.lang) || 'en';
         const cfg = window.ORX_GATE_LABELS[lang] || window.ORX_GATE_LABELS.en;
         lbl.textContent = cfg.action;
         lbl.setAttribute('dir', cfg.dir || 'ltr');

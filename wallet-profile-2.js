@@ -4,7 +4,7 @@
 // =========================================================================
 
 window.orxRefTr = function (key, fallbackEn) {
-    const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+    const lang = window.currentLang || localStorage.getItem('orx_lang_chosen') || (window.currentUser && window.currentUser.lang) || 'en';
     const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N['en']) || {};
     if (dict[key]) return dict[key];
     if (typeof window.t === 'function') {

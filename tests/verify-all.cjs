@@ -1046,11 +1046,144 @@ async function runPartCTests() {
   logPass('Test 18: Privacy-masked Referrals + Always-Visible 10%/5% Pyramid + Live Masked Leaderboard verified');
 }
 
+async function runLanguageAndAudioTests() {
+  // Test 19A: Strict English default (ignores tg language_code) + persistent saved user language
+  const store = new Map();
+  const ls = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); },
+    removeItem: (k) => { store.delete(k); }
+  };
+  const badgeNode = { textContent: 'EN' };
+  const bodyClasses = new Set();
+  const langSandbox = {
+    window: {
+      ORX_I18N: {},
+      Telegram: {
+        WebApp: {
+          initData: '',
+          initDataUnsafe: { user: { id: 42, language_code: 'ar' } }
+        }
+      },
+      currentUser: { tg_id: 42, lang: 'en' },
+      orxInvokeWorker: async (action, payload) => ({ ok: true, status: 200, data: { ok: true, action, payload } }),
+      syncDynamicLabelsByLang: () => {},
+      syncRoyalGateEnterLabel: () => {},
+      updateUI: () => {}
+    },
+    localStorage: ls,
+    document: {
+      readyState: 'complete',
+      documentElement: { lang: 'en', dir: 'ltr' },
+      body: { classList: { toggle: (c, f) => { if (f) bodyClasses.add(c); else bodyClasses.delete(c); } } },
+      getElementById: (id) => (id === 'currentLangCode' ? badgeNode : null),
+      querySelectorAll: () => [],
+      addEventListener: () => {}
+    }
+  };
+  langSandbox.window.window = langSandbox.window;
+  langSandbox.window.localStorage = ls;
+  langSandbox.window.document = langSandbox.document;
+
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'i18n-langs-1.js'), 'utf8'), langSandbox, { filename: 'i18n-langs-1.js' });
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'i18n-langs-2.js'), 'utf8'), langSandbox, { filename: 'i18n-langs-2.js' });
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'security-gate-2.js'), 'utf8'), langSandbox, { filename: 'security-gate-2.js' });
+
+  // Even when Telegram reports 'ar', untouched user stays on 'en'
+  await langSandbox.window.syncSavedUserLanguage({ tg_id: 42, lang: 'en' });
+  assert.strictEqual(langSandbox.window.currentLang, 'en');
+  assert.strictEqual(badgeNode.textContent, 'EN');
+  assert.strictEqual(langSandbox.document.documentElement.dir, 'ltr');
+
+  // User picks 'ar' -> persisted in localStorage + applied immediately
+  await langSandbox.window.setLanguage('ar', true);
+  assert.strictEqual(store.get('orx_lang_chosen'), 'ar');
+  assert.strictEqual(badgeNode.textContent, 'AR');
+  assert.strictEqual(langSandbox.document.documentElement.dir, 'rtl');
+  assert.strictEqual(langSandbox.window.t('start_mining'), 'بدء التعدين');
+
+  // Simulate app restart where HTML initially shows EN -> syncSavedUserLanguage restores 'ar'
+  badgeNode.textContent = 'EN';
+  await langSandbox.window.syncSavedUserLanguage({ tg_id: 42, lang: 'en' });
+  assert.strictEqual(langSandbox.window.currentLang, 'ar');
+  assert.strictEqual(badgeNode.textContent, 'AR');
+
+  // Test 19B: Non-overlapping Royal Gate Audio (welcome.mp3 plays solo, bgm starts ONLY after welcome.onended)
+  function makeMockAudio(duration) {
+    return {
+      paused: true,
+      ended: false,
+      muted: false,
+      volume: 1,
+      loop: false,
+      duration: duration,
+      currentTime: 0,
+      readyState: 4,
+      preload: 'none',
+      onended: null,
+      onerror: null,
+      onloadedmetadata: null,
+      playCount: 0,
+      play() {
+        this.paused = false;
+        this.ended = false;
+        this.playCount += 1;
+        return Promise.resolve();
+      },
+      pause() {
+        this.paused = true;
+      }
+    };
+  }
+  const welcomeAudio = makeMockAudio(2.4);
+  const bgmAudio = makeMockAudio(30);
+  const rewardAudio = makeMockAudio(1.2);
+
+  const audioSandbox = {
+    window: {},
+    document: {
+      documentElement: { dir: 'ltr' },
+      getElementById: (id) => ({
+        welcomeAudio,
+        bgmAudio,
+        rewardAudio
+      })[id] || null
+    },
+    setInterval: () => 1,
+    clearInterval: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  audioSandbox.window = audioSandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'mining-ads.js'), 'utf8'), audioSandbox, { filename: 'mining-ads.js' });
+
+  audioSandbox.window.playRoyalGateAudioSequence();
+  await new Promise((r) => setImmediate(r));
+  assert.strictEqual(welcomeAudio.paused, false, 'welcome.mp3 must play on Royal Gate tap');
+  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must stay paused while welcome.mp3 is playing');
+  assert.strictEqual(audioSandbox.window._orxWelcomePlaying, true);
+
+  // Mid-welcome startBgmSafely attempt must NOT overlap welcome
+  audioSandbox.window.startBgmSafely();
+  assert.strictEqual(bgmAudio.paused, true, 'startBgmSafely must not interrupt active welcome.mp3');
+
+  // When welcome finishes -> bgm starts cleanly
+  welcomeAudio.paused = true;
+  welcomeAudio.ended = true;
+  welcomeAudio.onended();
+  await new Promise((r) => setImmediate(r));
+  assert.strictEqual(audioSandbox.window._orxWelcomePlaying, false);
+  assert.strictEqual(bgmAudio.paused, false, 'bgm.mp3 must start cleanly after welcome.onended');
+
+  logPass('Test 19: Strict English default + persistent saved language + sequential non-overlapping gate audio verified');
+}
+
 (async function main() {
   try {
     await runPartBTests();
     await runPartCTests();
-    console.log('\nALL 18 END-TO-END TESTS PASSED');
+    await runLanguageAndAudioTests();
+    console.log('\nALL 19 END-TO-END TESTS PASSED');
   } catch (err) {
     console.error('TEST FAILURE:', err);
     process.exit(1);

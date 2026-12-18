@@ -6,7 +6,7 @@
 window.ORX_PENDING_AVATAR_URL = null;
 
 window.orxProfTr = function (key, fallbackEn) {
-    const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+    const lang = window.currentLang || localStorage.getItem('orx_lang_chosen') || (window.currentUser && window.currentUser.lang) || 'en';
     const dict = (window.ORX_I18N && window.ORX_I18N[lang]) || (window.ORX_I18N && window.ORX_I18N['en']) || {};
     if (dict[key]) return dict[key];
     if (typeof window.t === 'function') {
@@ -131,7 +131,7 @@ window.renderOrxProfileStatsGrid = function () {
         if (rawDate) {
             try {
                 const d = new Date(rawDate);
-                const lang = (user.lang || localStorage.getItem('orx_lang_chosen') || 'en');
+                const lang = window.currentLang || localStorage.getItem('orx_lang_chosen') || user.lang || 'en';
                 joinEl.textContent = d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', {
                     year: 'numeric',
                     month: 'short',

@@ -223,14 +223,14 @@ window.triggerVisionAd = async function () {
 };
 
 window.startSmartRoyalAudio = function () {
-    if (window.orxAudioMuted || !window.orxGateOpened) return;
+    if (window.orxAudioMuted || !window.orxGateOpened || window._orxWelcomePlaying) return;
     if (typeof window.startBgmSafely === 'function') {
         window.startBgmSafely();
     }
 };
 
 function handleAudioAutoUnlock() {
-    if (!window.orxGateOpened) return;
+    if (!window.orxGateOpened || window._orxWelcomePlaying) return;
     if (window.orxAudioUnlocked) {
         ['click', 'touchend', 'touchstart', 'pointerdown', 'keydown'].forEach(function (evtName) {
             window.removeEventListener(evtName, handleAudioAutoUnlock, true);

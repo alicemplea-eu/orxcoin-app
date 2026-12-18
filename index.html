@@ -124,12 +124,12 @@
             </span>
             <span class="royal-clasp-plate">
                 <span class="royal-gate-plaque-sheen" aria-hidden="true"></span>
-                <span id="royalGateLabelWrap" class="royal-gate-label-wrap" dir="rtl">
-                    <span id="royalGateEnterLabel" class="royal-gate-enter-action">اضغط لدخول عالم</span>
+                <span id="royalGateLabelWrap" class="royal-gate-label-wrap" dir="ltr">
+                    <span id="royalGateEnterLabel" class="royal-gate-enter-action">Tap to Enter</span>
                     <span id="royalGateBrandSub" class="royal-gate-brand-sub" dir="ltr">
                         <span class="royal-gate-wing-line" aria-hidden="true"></span>
                         <span class="royal-gate-divider-orn" aria-hidden="true">◆</span>
-                        <span class="royal-gate-brand-word">ORX</span>
+                        <span class="royal-gate-brand-word">ORX WORLD</span>
                         <span class="royal-gate-divider-orn" aria-hidden="true">◆</span>
                         <span class="royal-gate-wing-line royal-gate-wing-right" aria-hidden="true"></span>
                     </span>
@@ -1164,24 +1164,24 @@
         <div id="orxDocBody" class="orx-doc-body"></div>
     </div>
 </div>
-<script defer src="i18n-langs-1.js?v=6.3"></script>
-<script defer src="i18n-langs-2.js?v=6.3"></script>
-<script defer src="i18n-langs-3.js?v=6.3"></script>
+<script defer src="i18n-langs-1.js?v=6.6"></script>
+<script defer src="i18n-langs-2.js?v=6.6"></script>
+<script defer src="i18n-langs-3.js?v=6.6"></script>
 <script defer src="protocol-docs.js?v=4.8"></script>
 <script defer src="protocol-docs-2.js?v=4.8"></script>
 <script defer src="protocol-docs-3.js?v=4.8"></script>
 <script defer src="protocol-docs-i18n.js?v=4.8"></script>
-<script defer src="mining-tasks.js?v=6.3"></script>
-<script defer src="mining-ads.js?v=6.4"></script>
-<script defer src="mining-ads-2.js?v=6.3"></script>
-<script defer src="security-gate.js?v=6.5"></script>
-<script defer src="security-gate-2.js?v=6.3"></script>
-<script defer src="wallet-profile.js?v=6.3"></script>
-<script defer src="wallet-profile-2.js?v=6.4"></script>
-<script defer src="wallet-profile-3.js?v=6.3"></script>
+<script defer src="mining-tasks.js?v=6.6"></script>
+<script defer src="mining-ads.js?v=6.6"></script>
+<script defer src="mining-ads-2.js?v=6.6"></script>
+<script defer src="security-gate.js?v=6.6"></script>
+<script defer src="security-gate-2.js?v=6.6"></script>
+<script defer src="wallet-profile.js?v=6.6"></script>
+<script defer src="wallet-profile-2.js?v=6.6"></script>
+<script defer src="wallet-profile-3.js?v=6.6"></script>
 <script defer src="wallet-withdraw.js?v=6.3"></script>
-<script defer src="mining-core.js?v=6.4"></script>
-<script defer src="mining-core-2.js?v=6.3"></script>
+<script defer src="mining-core.js?v=6.6"></script>
+<script defer src="mining-core-2.js?v=6.6"></script>
 <script defer src="royal-metaverse-fx.js?v=6.1"></script>
 <script defer src="notifications-client.js?v=5.3"></script>
 <script>
@@ -1199,7 +1199,7 @@
         pt: '<span dir="ltr">ORXcoin</span> - Um projeto digital com ambição global'
     };
     window.syncDynamicLabelsByLang = function () {
-        const lang = (window.currentUser && window.currentUser.lang) || localStorage.getItem('orx_lang_chosen') || 'en';
+        const lang = window.currentLang || localStorage.getItem('orx_lang_chosen') || (window.currentUser && window.currentUser.lang) || 'en';
         const ecoEl = document.getElementById('economyInstitutionalStatement');
         if (ecoEl) ecoEl.innerHTML = window.ORX_ECO_STATEMENTS[lang] || window.ORX_ECO_STATEMENTS.en;
         const nickIn = document.getElementById('profileNicknameInput');
@@ -1333,7 +1333,18 @@
         if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
     };
     document.addEventListener('DOMContentLoaded', function () {
-        window.syncDynamicLabelsByLang();
+        if (typeof window.protectSpanTagsOnLanguageChange === 'function') {
+            window.protectSpanTagsOnLanguageChange();
+        }
+        const savedLang = (function () {
+            try { return localStorage.getItem('orx_lang_chosen'); } catch (e) { return null; }
+        })();
+        const hasValidSaved = Boolean(savedLang && window.ORX_I18N && window.ORX_I18N[savedLang]);
+        if (typeof window.setLanguage === 'function') {
+            window.setLanguage(hasValidSaved ? savedLang : 'en', hasValidSaved ? false : 'init');
+        } else {
+            window.syncDynamicLabelsByLang();
+        }
         if (typeof window.renderFullDocsDirectory === 'function') window.renderFullDocsDirectory();
     });
 </script>
