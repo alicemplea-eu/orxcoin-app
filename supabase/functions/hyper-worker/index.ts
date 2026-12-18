@@ -712,6 +712,7 @@ serve(async (req: Request) => {
     const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY') || '';
     const vapidSubject = Deno.env.get('VAPID_SUBJECT') || 'mailto:support@orxcoin.app';
     const internalSecret = Deno.env.get('INTERNAL_CRON_SECRET') || '';
+    const tgWebhookSecret = Deno.env.get('TELEGRAM_WEBHOOK_SECRET') || '';
     const adsgramS2sSecret = Deno.env.get('ADSGRAM_S2S_SECRET') || '';
     const requireAdsgramS2s = Deno.env.get('REQUIRE_ADSGRAM_S2S') === 'true' && Boolean(adsgramS2sSecret);
     const tonApiKey = Deno.env.get('TONAPI_KEY') || '';
@@ -836,6 +837,154 @@ serve(async (req: Request) => {
     }
 
     // -------------------------------------------------------------------------
+    // Internal Setup: Register Telegram Bot Webhook & WebApp Menu Button
+    // -------------------------------------------------------------------------
+    if (action === 'setup_telegram_webhook') {
+      if (!isInternalCall) return jsonResponse({ ok: false, error: 'Unauthorized setup call' }, 401);
+      if (!botToken) {
+        return jsonResponse({
+          ok: false,
+          code: 'MISSING_BOT_TOKEN',
+          error: 'TELEGRAM_BOT_TOKEN is missing in Supabase Edge Function secrets'
+        }, 412);
+      }
+
+      const webhookUrl = `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/hyper-worker`;
+      const hookPayload: Record<string, unknown> = {
+        url: webhookUrl,
+        allowed_updates: ['message', 'callback_query'],
+        drop_pending_updates: false
+      };
+      if (tgWebhookSecret) hookPayload.secret_token = tgWebhookSecret;
+
+      const [hookResp, menuResp, meResp] = await Promise.all([
+        fetch(`https://api.telegram.org/bot${botToken}/setWebhook`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(hookPayload)
+        }),
+        fetch(`https://api.telegram.org/bot${botToken}/setChatMenuButton`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            menu_button: {
+              type: 'web_app',
+              text: 'ORXcoin',
+              web_app: { url: miniAppUrl }
+            }
+          })
+        }),
+        fetch(`https://api.telegram.org/bot${botToken}/getMe`)
+      ]);
+
+      const hookJson = await hookResp.json().catch(() => ({})) as Record<string, unknown>;
+      const menuJson = await menuResp.json().catch(() => ({})) as Record<string, unknown>;
+      const meJson = await meResp.json().catch(() => ({})) as { ok?: boolean; result?: { username?: string } };
+
+      return jsonResponse({
+        ok: Boolean(hookJson.ok),
+        bot_username: String(meJson?.result?.username || ''),
+        webhook_url: webhookUrl,
+        webhook_set: Boolean(hookJson.ok),
+        menu_set: Boolean(menuJson.ok),
+        telegram_error: String(hookJson.description || '')
+      }, hookJson.ok ? 200 : 502);
+    }
+
+    // -------------------------------------------------------------------------
+    // Telegram Bot API Webhook Updates (/start, /mine, /app, /help, callback_query)
+    // -------------------------------------------------------------------------
+    if (!action && typeof body.update_id === 'number' && (body.message || body.callback_query || body.edited_message)) {
+      if (tgWebhookSecret) {
+        const hdrSecret = req.headers.get('x-telegram-bot-api-secret-token') || '';
+        if (!hdrSecret || !timingSafeEqual(hdrSecret, tgWebhookSecret)) {
+          return jsonResponse({ ok: false, error: 'Unauthorized Telegram webhook signature' }, 401);
+        }
+      }
+      if (!botToken) {
+        return jsonResponse({ ok: false, error: 'Missing TELEGRAM_BOT_TOKEN' }, 500);
+      }
+
+      const cbQuery = body.callback_query as { id?: string; from?: { id?: number; language_code?: string } } | undefined;
+      if (cbQuery?.id) {
+        await fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: cbQuery.id })
+        }).catch(() => {});
+        return jsonResponse({ ok: true, handled: 'callback_query' });
+      }
+
+      const msg = (body.message || body.edited_message) as {
+        chat?: { id?: number; type?: string };
+        from?: { id?: number; first_name?: string; language_code?: string };
+        text?: string;
+      } | undefined;
+
+      const chatId = Number(msg?.chat?.id || 0);
+      const chatType = String(msg?.chat?.type || '');
+      if (!chatId || (chatType && chatType !== 'private')) {
+        return jsonResponse({ ok: true, ignored: true });
+      }
+
+      const rawText = String(msg?.text || '').trim();
+      const firstName = String(msg?.from?.first_name || '').trim();
+      const fromId = Number(msg?.from?.id || chatId);
+      const langCode = String(msg?.from?.language_code || '').toLowerCase();
+
+      let refParam = '';
+      if (rawText.startsWith('/start')) {
+        const parts = rawText.split(/\s+/);
+        const arg = String(parts[1] || '').trim();
+        const refMatch = arg.match(/^(?:ref_)?(\d+)$/);
+        if (refMatch) {
+          const parsedRef = parseInt(refMatch[1], 10);
+          if (Number.isFinite(parsedRef) && parsedRef > 0 && parsedRef !== fromId) {
+            refParam = `ref_${parsedRef}`;
+          }
+        }
+      }
+
+      const launchUrl = refParam
+        ? `${miniAppUrl}/?tgWebAppStartParam=${encodeURIComponent(refParam)}&ref=${encodeURIComponent(refParam)}`
+        : miniAppUrl;
+
+      const isAr = langCode.startsWith('ar');
+      const isFa = langCode.startsWith('fa');
+      const isRu = langCode.startsWith('ru');
+
+      let replyText = '';
+      let buttonText = '';
+      if (isAr) {
+        replyText = `👑 أهلاً بك${firstName ? ' ' + firstName : ''} في بوابة ORXcoin ($ORX) الملكية على شبكة TON!\n\n⛏️ ابدأ دورات التعدين كل 8 ساعات، واجمع مكافآت الحضور اليومي، وابنِ شبكة حلفائك (10% + 5%).\n\nاضغط على الزر أدناه لفتح القصر واستعراض رصيدك وتعدينك مباشرة:`;
+        buttonText = '🏰 دخول عالم ORXcoin ($ORX)';
+      } else if (isFa) {
+        replyText = `👑 خوش آمدید${firstName ? ' ' + firstName : ''} به دروازه سلطنتی ORXcoin ($ORX) روی شبکه TON!\n\n⛏️ استخراج ۸ ساعته را آغاز کنید و پاداش‌های روزانه را دریافت نمایید.\n\nبرای ورود به مینی‌اپ دکمه زیر را لمس کنید:`;
+        buttonText = '🏰 ورود به دنیای ORXcoin ($ORX)';
+      } else if (isRu) {
+        replyText = `👑 Добро пожаловать${firstName ? ', ' + firstName : ''} в королевский протокол ORXcoin ($ORX) на TON!\n\n⛏️ Запускайте 8-часовые циклы майнинга и управляйте балансом и рефералами.\n\nНажмите кнопку ниже, чтобы открыть приложение:`;
+        buttonText = '🏰 Открыть ORXcoin ($ORX)';
+      } else {
+        replyText = `👑 Welcome${firstName ? ' ' + firstName : ''} to the ORXcoin ($ORX) Royal Palace on TON!\n\n⛏️ Start 8-hour mining cycles, claim daily check-in streaks, and grow your 10% + 5% ally network.\n\nTap the button below to enter your palace and view your balance:`;
+        buttonText = '🏰 Open ORXcoin ($ORX) Palace';
+      }
+
+      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: replyText,
+          reply_markup: {
+            inline_keyboard: [[{ text: buttonText, web_app: { url: launchUrl } }]]
+          }
+        })
+      }).catch(() => {});
+
+      return jsonResponse({ ok: true, handled: 'telegram_message', ref_attached: Boolean(refParam) });
+    }
+
+    // -------------------------------------------------------------------------
     // Client-Authenticated Actions (Strictly Telegram initData HMAC)
     // -------------------------------------------------------------------------
     const initData = String(body.initData || '');
@@ -924,8 +1073,9 @@ serve(async (req: Request) => {
 
       const startParam = auth.startParam || String(body.start_param || '').trim();
       let refId: number | null = null;
-      if (startParam.startsWith('ref_')) {
-        const parsed = parseInt(startParam.replace('ref_', ''), 10);
+      const refMatch = startParam.match(/^(?:ref_)?(\d+)$/);
+      if (refMatch) {
+        const parsed = parseInt(refMatch[1], 10);
         if (Number.isFinite(parsed) && parsed > 0 && parsed !== tgId) refId = parsed;
       }
 

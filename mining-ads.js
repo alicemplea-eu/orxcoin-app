@@ -41,6 +41,7 @@ window.initRoyalAudio = function () {
         }
 
         try {
+            if (players.welcome.preload !== 'auto') players.welcome.preload = 'auto';
             if (players.bgm.preload !== 'auto') players.bgm.preload = 'auto';
         } catch (e) {}
         window.syncAudioToggleButton();
@@ -96,6 +97,10 @@ window.clearOrxAudioTimers = function () {
     if (window._orxWelcomeSyncTimer) {
         clearTimeout(window._orxWelcomeSyncTimer);
         window._orxWelcomeSyncTimer = null;
+    }
+    if (window._orxAudioStartFallbackTimer) {
+        clearTimeout(window._orxAudioStartFallbackTimer);
+        window._orxAudioStartFallbackTimer = null;
     }
     if (window._orxWelcomeWatchdogTimer) {
         clearTimeout(window._orxWelcomeWatchdogTimer);
@@ -169,10 +174,26 @@ window.unlockRoyalAudioFromPrompt = function () {
     window.syncAudioToggleButton();
 };
 
-window.playRoyalGateAudioSequence = function () {
+window.playRoyalGateAudioSequence = function (onAudioStarted) {
     window.clearOrxAudioTimers();
     window.initRoyalAudio();
-    if (window.orxAudioMuted) return;
+    const fireStartedOnce = (function () {
+        let called = false;
+        return function () {
+            if (called) return;
+            called = true;
+            if (window._orxAudioStartFallbackTimer) {
+                clearTimeout(window._orxAudioStartFallbackTimer);
+                window._orxAudioStartFallbackTimer = null;
+            }
+            if (typeof onAudioStarted === 'function') onAudioStarted();
+        };
+    })();
+
+    if (window.orxAudioMuted) {
+        fireStartedOnce();
+        return;
+    }
     window.unlockAudioContextSilently();
 
     const players = window.getOrxAudioElements();
@@ -211,14 +232,15 @@ window.playRoyalGateAudioSequence = function () {
     const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
-    const syncDurationMs = reducedMotion ? 250 : (Number(window.ORX_GATE_DURATION_MS) || 4000);
-    const fadeDurationMs = Math.min(850, Math.max(120, Math.floor(syncDurationMs * 0.25)));
+    const syncDurationMs = reducedMotion ? 250 : (Number(window.ORX_GATE_DURATION_MS) || 8000);
+    const fadeDurationMs = Math.min(600, Math.max(120, Math.floor(syncDurationMs * 0.12)));
     const fadeStartMs = Math.max(80, syncDurationMs - fadeDurationMs);
 
     let bgmStarted = false;
     const handoffToBgm = function () {
         if (bgmStarted) return;
         bgmStarted = true;
+        fireStartedOnce();
         window._orxWelcomePlaying = false;
         window.clearOrxAudioTimers();
         if (welcome) {
@@ -236,8 +258,10 @@ window.playRoyalGateAudioSequence = function () {
         }
     };
 
+    let timersArmed = false;
     const armSyncedFadeAndStop = function () {
-        if (bgmStarted) return;
+        if (bgmStarted || timersArmed) return;
+        timersArmed = true;
         if (window._orxWelcomeFadeDelayTimer) clearTimeout(window._orxWelcomeFadeDelayTimer);
         if (window._orxWelcomeFadeTimer) clearInterval(window._orxWelcomeFadeTimer);
         if (window._orxWelcomeSyncTimer) clearTimeout(window._orxWelcomeSyncTimer);
@@ -269,6 +293,11 @@ window.playRoyalGateAudioSequence = function () {
         }, syncDurationMs);
     };
 
+    const startAlignedPlayback = function () {
+        armSyncedFadeAndStop();
+        fireStartedOnce();
+    };
+
     try {
         welcome.loop = false;
         welcome.muted = false;
@@ -277,7 +306,7 @@ window.playRoyalGateAudioSequence = function () {
         welcome.onended = handoffToBgm;
         welcome.onerror = handoffToBgm;
 
-        armSyncedFadeAndStop();
+        window._orxAudioStartFallbackTimer = setTimeout(startAlignedPlayback, 600);
 
         const wPlay = welcome.play();
         if (wPlay && typeof wPlay.then === 'function') {
@@ -285,9 +314,12 @@ window.playRoyalGateAudioSequence = function () {
                 window.orxAudioUnlocked = true;
                 window.orxAudioBlocked = false;
                 window.hideAudioUnlockPrompt();
+                startAlignedPlayback();
             }).catch(function () {
                 handoffToBgm();
             });
+        } else {
+            startAlignedPlayback();
         }
     } catch (e) {
         handoffToBgm();

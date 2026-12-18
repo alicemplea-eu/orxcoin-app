@@ -98,3 +98,44 @@ jobs:
             echo "::error::Expected HTTP 401 from updated hyper-worker (HMAC initData check), got HTTP ${STATUS}."
             exit 1
           fi
+
+      - name: Configure Telegram Bot Webhook & Menu Button
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          node -e '
+          (async () => {
+            const ref = process.env.SUPABASE_PROJECT_REF;
+            const keysResp = await fetch("https://api.supabase.com/v1/projects/" + ref + "/api-keys?reveal=true", {
+              headers: { "Authorization": "Bearer " + process.env.SUPABASE_ACCESS_TOKEN }
+            });
+            if (!keysResp.ok) {
+              console.log("::warning::Could not fetch project api-keys to auto-set Telegram webhook (HTTP " + keysResp.status + ").");
+              return;
+            }
+            const keys = await keysResp.json();
+            const candidates = (Array.isArray(keys) ? keys : []).filter((k) =>
+              k && typeof k.api_key === "string" && (k.name === "service_role" || k.type === "secret")
+            );
+            for (const c of candidates) {
+              const hookResp = await fetch("https://" + ref + ".supabase.co/functions/v1/hyper-worker", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": "Bearer " + c.api_key
+                },
+                body: JSON.stringify({ action: "setup_telegram_webhook" })
+              });
+              const data = await hookResp.json().catch(() => ({}));
+              if (hookResp.ok && data.ok) {
+                console.log("Telegram Bot Webhook active for @" + (data.bot_username || "bot") + " -> " + data.webhook_url);
+                return;
+              }
+              if (data && data.code === "MISSING_BOT_TOKEN") {
+                console.log("::warning::TELEGRAM_BOT_TOKEN secret is not configured in Supabase Edge Function secrets yet.");
+                return;
+              }
+            }
+            console.log("::warning::Telegram webhook auto-setup skipped (check TELEGRAM_BOT_TOKEN & SUPABASE_SERVICE_ROLE_KEY in Supabase Secrets).");
+          })().catch((e) => console.log("::warning::Webhook setup check error:", e.message));
+          '

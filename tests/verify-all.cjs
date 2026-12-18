@@ -27,6 +27,7 @@ function logPass(name) {
   assert(html.includes('id="leaderboardContentBox"'), 'index.html missing live leaderboardContentBox');
   assert(!html.includes('id="leaderboardComingSoonText"'), 'Static leaderboardComingSoonText must be replaced');
   assert(html.includes('id="welcomeAudio"'), 'index.html must include welcomeAudio for Royal Gate opening music');
+  assert(html.includes('rel="preload" as="audio" href="welcome.mp3'), 'index.html must preload welcome.mp3 for zero-lag start');
 
   assert(html.includes('id="profileAvatarFileInput"'), 'index.html missing profileAvatarFileInput');
   assert(html.includes('id="orxAvatarPresetsGrid"'), 'index.html missing orxAvatarPresetsGrid');
@@ -63,19 +64,21 @@ function logPass(name) {
   }
 
   const metaverseCss = fs.readFileSync(path.join(ROOT, 'style-royal-metaverse.css'), 'utf8');
-  assert(metaverseCss.includes('4s'), 'style-royal-metaverse.css must use 4s unified gate split duration');
+  assert(metaverseCss.includes('8s'), 'style-royal-metaverse.css must use 8s unified gate split duration');
+  assert(metaverseCss.includes('cubic-bezier(0.45, 0.05, 0.55, 0.95)'), 'style-royal-metaverse.css must use steady ease-in-out curve across 8s');
   assert(metaverseCss.includes('object-fit: contain !important'), 'mining-stage-bg must use object-fit: contain !important');
   assert(/gate-doors-open[\s\S]{0,120}background:\s*transparent\s*!important/.test(metaverseCss), 'gate-doors-open must reveal stage transparently without black screen');
 
   const ext4Css = fs.readFileSync(path.join(ROOT, 'style-royal-ext-4.css'), 'utf8');
   assert(ext4Css.includes('#02050d'), 'style-royal-ext-4.css must enforce opaque #02050d backdrop on Royal Gate');
-  assert(ext4Css.includes('4s'), 'style-royal-ext-4.css must use 4s gate split duration');
+  assert(ext4Css.includes('8s'), 'style-royal-ext-4.css must use 8s gate split duration');
 
   const ext5Css = fs.readFileSync(path.join(ROOT, 'style-royal-ext-5.css'), 'utf8');
   assert(!/nav\.bottom-nav\s*\{/.test(ext5Css), 'style-royal-ext-5.css must NOT override nav.bottom-nav grid layout');
 
   const secGate1 = fs.readFileSync(path.join(ROOT, 'security-gate.js'), 'utf8');
-  assert(secGate1.includes('ORX_GATE_DURATION_MS = 4000'), 'security-gate.js must synchronize to 4000ms');
+  assert(secGate1.includes('ORX_GATE_DURATION_MS = 8000'), 'security-gate.js must synchronize to 8000ms');
+  assert(secGate1.includes('cubic-bezier(0.45, 0.05, 0.55, 0.95)'), 'security-gate.js must use steady curve across 8s');
   assert(secGate1.includes('_orxDeferredErrorMsg'), 'security-gate.js must flush deferred boot errors only after gate settles');
   assert(secGate1.includes('isVersionAtLeast'), 'security-gate.js must guard Telegram SDK version methods');
   assert(!/window\.orxFarmBlocked\s*=\s*true/.test(secGate1), 'security-gate.js must NOT client-ban household devices');
@@ -99,9 +102,10 @@ function logPass(name) {
   }
 
   const workerTs = fs.readFileSync(path.join(ROOT, 'supabase/functions/hyper-worker/index.ts'), 'utf8');
-  for (const act of ['boot_user', 'get_captcha_challenge', 'verify_captcha_answer', 'start_mining', 'claim_mining', 'claim_daily_checkin', 'create_ad_ticket', 'claim_boost_ad', 'claim_vision_ad', 'get_hodl_state', 'claim_hodl_task', 'link_wallet', 'disconnect_wallet', 'verify_sovereign_tx', 'request_withdrawal', 'get_withdrawals', 'update_profile', 'set_language', 'get_referrals', 'get_leaderboard']) {
+  for (const act of ['boot_user', 'get_captcha_challenge', 'verify_captcha_answer', 'start_mining', 'claim_mining', 'claim_daily_checkin', 'create_ad_ticket', 'claim_boost_ad', 'claim_vision_ad', 'get_hodl_state', 'claim_hodl_task', 'link_wallet', 'disconnect_wallet', 'verify_sovereign_tx', 'request_withdrawal', 'get_withdrawals', 'update_profile', 'set_language', 'get_referrals', 'get_leaderboard', 'setup_telegram_webhook']) {
     assert(workerTs.includes(`'${act}'`), `hyper-worker missing action ${act}`);
   }
+  assert(workerTs.includes('setWebhook') && workerTs.includes('setChatMenuButton') && workerTs.includes("rawText.startsWith('/start')"), 'hyper-worker must handle Telegram Bot /start webhook and menu button');
 
   // Check all 11 i18n languages including CAPTCHA, Pre-launch HODL & Leaderboard keys
   const sandbox = {
@@ -182,8 +186,9 @@ function logPass(name) {
   assert(deployWorkflow.includes('supabase functions deploy hyper-worker'), 'deploy-supabase.yml must deploy hyper-worker');
   assert(deployWorkflow.includes('--no-verify-jwt'), 'deploy-supabase.yml must preserve --no-verify-jwt for publishable Telegram Mini App callers');
   assert(deployWorkflow.includes('secrets.SUPABASE_ACCESS_TOKEN'), 'deploy-supabase.yml must read SUPABASE_ACCESS_TOKEN from GitHub Secrets');
+  assert(deployWorkflow.includes('setup_telegram_webhook'), 'deploy-supabase.yml must configure Telegram Bot webhook automatically');
 
-  logPass('Static HTML, zero-direct-DB/localStorage audit, Royal Gate audio + transparent 4s split, balanced CSS, 11-lang i18n, SQL/Worker/CI contracts & dist/ build');
+  logPass('Static HTML, zero-direct-DB/localStorage audit, Royal Gate audio + steady 8s split, balanced CSS, 11-lang i18n, SQL/Worker/Bot/CI contracts & dist/ build');
 })();
 
 // ---------------------------------------------------------------------------
@@ -1197,7 +1202,7 @@ async function runLanguageAndAudioTests() {
   }
 
   const audioSandbox = {
-    ORX_GATE_DURATION_MS: 4000,
+    ORX_GATE_DURATION_MS: 8000,
     orxGateSettled: false,
     window: {},
     document: {
@@ -1232,37 +1237,64 @@ async function runLanguageAndAudioTests() {
   assert.strictEqual(errorBannerNode.classList.contains('show'), false, 'Boot error banner must NOT appear over closed Royal Gate');
   assert.strictEqual(audioSandbox.window._orxDeferredErrorMsg, 'Connection error');
 
-  // Tap Royal Gate -> welcome.mp3 plays solo at 0.88 volume; bgm stays silent
-  audioSandbox.window.playRoyalGateAudioSequence();
+  // Tap Royal Gate -> welcome.mp3 plays solo at 0.88 volume & notifies gate callback; bgm stays silent
+  let callbackStarted = false;
+  audioSandbox.window.playRoyalGateAudioSequence(() => { callbackStarted = true; });
   await new Promise((r) => setImmediate(r));
+  assert.strictEqual(callbackStarted, true, 'onAudioStarted callback must fire cleanly when welcome.play() resolves');
   assert.strictEqual(welcomeAudio.paused, false, 'welcome.mp3 must play on Royal Gate tap');
   assert.strictEqual(welcomeAudio.volume, 0.88);
-  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must stay paused during 4s Royal Gate opening');
+  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must stay paused during 8s Royal Gate opening');
 
-  // Mid-opening (2000ms) -> welcome still playing, bgm still silent
-  advanceTimersTo(2000);
-  assert.strictEqual(welcomeAudio.paused, false, 'welcome.mp3 must still be playing at 2000ms');
-  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must remain silent at 2000ms');
+  // Mid-opening (5000ms) -> welcome still playing, bgm still silent
+  advanceTimersTo(5000);
+  assert.strictEqual(welcomeAudio.paused, false, 'welcome.mp3 must still be playing at 5000ms');
+  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must remain silent at 5000ms');
 
-  // During fade window (3600ms) -> welcome volume smoothly fading below 0.88, bgm still paused
-  advanceTimersTo(3600);
-  assert(welcomeAudio.volume > 0 && welcomeAudio.volume < 0.88, `Expected smooth fade-out at 3600ms, got vol=${welcomeAudio.volume}`);
-  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must wait until 4000ms gate finish');
+  // During tail fade window (7700ms) -> welcome volume smoothly fading below 0.88, bgm still paused
+  advanceTimersTo(7700);
+  assert(welcomeAudio.volume > 0 && welcomeAudio.volume < 0.88, `Expected smooth fade-out at 7700ms, got vol=${welcomeAudio.volume}`);
+  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must wait until 8000ms gate finish');
 
-  // At exact 4000ms -> welcome fades out & pauses cleanly, then bgm starts fading in
-  advanceTimersTo(4000);
+  // At exact 8000ms -> welcome fades out & pauses cleanly, then bgm starts fading in
+  advanceTimersTo(8000);
   await new Promise((r) => setImmediate(r));
-  assert.strictEqual(welcomeAudio.paused, true, 'welcome.mp3 must pause/stop at exact 4000ms gate completion');
-  assert.strictEqual(welcomeAudio.volume, 0, 'welcome.mp3 volume must be 0 at 4000ms');
+  assert.strictEqual(welcomeAudio.paused, true, 'welcome.mp3 must pause/stop at exact 8000ms gate completion');
+  assert.strictEqual(welcomeAudio.volume, 0, 'welcome.mp3 volume must be 0 at 8000ms');
   assert.strictEqual(audioSandbox.window._orxWelcomePlaying, false);
-  assert.strictEqual(bgmAudio.paused, false, 'bgm.mp3 must start cleanly right after 4000ms gate opening');
+  assert.strictEqual(bgmAudio.paused, false, 'bgm.mp3 must start cleanly right after 8000ms gate opening');
 
   // Gate completion flushes deferred boot error cleanly after gate closes
   audioSandbox.window.completeRoyalGateOpening();
   assert.strictEqual(fakeGateNode.style.display, 'none');
   assert.strictEqual(errorBannerNode.classList.contains('show'), true, 'Deferred boot error must display after Royal Gate settles');
 
-  logPass('Test 19: Strict English default + persistent language + 4s synced gate fade-out audio & deferred error verified');
+  logPass('Test 19: Strict English default + persistent language + 8s synced gate fade-out audio & deferred error verified');
+
+  // Test 20: URL query referral fallback (?tgWebAppStartParam=ref_...) from Bot /start launch button
+  const botRefSandbox = {
+    URLSearchParams,
+    localStorage: { getItem: () => 'en' },
+    window: {
+      location: { search: '?tgWebAppStartParam=ref_555444&ref=ref_555444' },
+      Telegram: {
+        WebApp: {
+          initData: '',
+          initDataUnsafe: { user: { id: 888999, first_name: 'BotGuest', username: 'guest' } }
+        }
+      }
+    },
+    document: { addEventListener: () => {} },
+    setInterval: () => 0
+  };
+  botRefSandbox.window.window = botRefSandbox.window;
+  botRefSandbox.window.document = botRefSandbox.document;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'mining-core.js'), 'utf8'), botRefSandbox, { filename: 'mining-core.js' });
+  const tgPayload = botRefSandbox.window.getTelegramUserPayload();
+  assert.strictEqual(tgPayload.referred_by, 555444);
+  assert.strictEqual(tgPayload.start_param, 'ref_555444');
+
+  logPass('Test 20: Bot /start inline button URL query referral fallback verified');
 }
 
 (async function main() {
@@ -1270,7 +1302,7 @@ async function runLanguageAndAudioTests() {
     await runPartBTests();
     await runPartCTests();
     await runLanguageAndAudioTests();
-    console.log('\nALL 19 END-TO-END TESTS PASSED');
+    console.log('\nALL 20 END-TO-END TESTS PASSED');
   } catch (err) {
     console.error('TEST FAILURE:', err);
     process.exit(1);

@@ -1,9 +1,9 @@
 // =========================================================================
 // ORXcoin ($ORX) - Double-Door Royal Gate & Anti-Tamper Security (v6.3)
-// Part 1/2: 4000ms Center-Split Gate + Device Fingerprint + Telegram Guard
+// Part 1/2: 8000ms Center-Split Gate + Device Fingerprint + Telegram Guard
 // =========================================================================
 
-window.ORX_GATE_DURATION_MS = 4000;
+window.ORX_GATE_DURATION_MS = 8000;
 window.orxGateOpened = false;
 window.orxGateSettled = false;
 window.orxGateSequenceStarted = false;
@@ -112,10 +112,6 @@ window.startRoyalGateSequence = function () {
     window.orxGateSequenceStarted = true;
     window.orxGateStartedAt = Date.now();
 
-    if (typeof window.playRoyalGateAudioSequence === 'function') {
-        window.playRoyalGateAudioSequence();
-    }
-
     const gate = document.getElementById('royalGateOverlay');
     const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -126,6 +122,9 @@ window.startRoyalGateSequence = function () {
     const fadeDurationMs = reducedMotion ? 200 : 400;
 
     if (!gate) {
+        if (typeof window.playRoyalGateAudioSequence === 'function') {
+            window.playRoyalGateAudioSequence();
+        }
         window.orxGateOpened = true;
         return;
     }
@@ -136,7 +135,7 @@ window.startRoyalGateSequence = function () {
     gate.style.opacity = '1';
     gate.style.setProperty('background', 'transparent', 'important');
 
-    const slideCurve = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const slideCurve = 'cubic-bezier(0.45, 0.05, 0.55, 0.95)';
     gate.style.setProperty(
         'transition',
         'opacity ' + fadeDurationMs + 'ms ease ' + fadeDelayMs + 'ms, visibility ' + fadeDurationMs + 'ms ease ' + fadeDelayMs + 'ms',
@@ -146,22 +145,35 @@ window.startRoyalGateSequence = function () {
         door.style.setProperty('transition', 'transform ' + totalMs + 'ms ' + slideCurve, 'important');
     });
 
-    requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-            gate.classList.add('gate-doors-open');
-            window.orxGateOpened = true;
-        });
-    });
-
     let finalized = false;
     const finalize = function () {
         if (finalized) return;
         finalized = true;
-        document.body.classList.add('royal-gate-settled');
+        if (document.body && document.body.classList) {
+            document.body.classList.add('royal-gate-settled');
+        }
         window.completeRoyalGateOpening();
     };
 
-    setTimeout(finalize, totalMs + fadeDurationMs + 40);
+    let visualStarted = false;
+    const beginVisualGateOpen = function () {
+        if (visualStarted) return;
+        visualStarted = true;
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                gate.classList.add('gate-doors-open');
+                window.orxGateOpened = true;
+            });
+        });
+        setTimeout(finalize, totalMs + fadeDurationMs + 40);
+    };
+
+    if (typeof window.playRoyalGateAudioSequence === 'function') {
+        window.playRoyalGateAudioSequence(beginVisualGateOpen);
+        setTimeout(beginVisualGateOpen, 650);
+    } else {
+        beginVisualGateOpen();
+    }
 };
 
 window.setupInteractiveRoyalGate = function () {

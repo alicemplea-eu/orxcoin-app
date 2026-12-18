@@ -57,18 +57,26 @@ window.getTelegramUserPayload = function () {
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
         if (tgUser && tgUser.id) {
-            const startParam = tg.initDataUnsafe.start_param || '';
+            let queryRef = '';
+            try {
+                if (typeof window.location !== 'undefined' && window.location.search) {
+                    const qs = new URLSearchParams(window.location.search);
+                    queryRef = qs.get('tgWebAppStartParam') || qs.get('startapp') || qs.get('ref') || '';
+                }
+            } catch (e) {}
+            const startParam = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || queryRef || '';
             let refId = null;
-            if (startParam.startsWith('ref_')) {
-                const parsed = parseInt(startParam.replace('ref_', ''), 10);
-                if (!isNaN(parsed) && parsed !== tgUser.id) refId = parsed;
+            const refMatch = String(startParam).trim().match(/^(?:ref_)?(\d+)$/);
+            if (refMatch) {
+                const parsed = parseInt(refMatch[1], 10);
+                if (!isNaN(parsed) && parsed > 0 && parsed !== tgUser.id) refId = parsed;
             }
             return {
                 tg_id: tgUser.id,
                 username: tgUser.username || '',
                 nickname: [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || ('Miner #' + tgUser.id),
                 avatar_url: tgUser.photo_url || '',
-                start_param: startParam,
+                start_param: startParam ? (String(startParam).startsWith('ref_') ? String(startParam) : (refId ? 'ref_' + refId : String(startParam))) : '',
                 referred_by: refId
             };
         }
