@@ -63,7 +63,9 @@ window.unlockAudioContextSilently = function () {
 };
 
 window.showAudioUnlockPrompt = function () {
-    if (window.orxAudioMuted || window.orxAudioUnlocked || !window.orxGateOpened) return;
+    const gate = document.getElementById('royalGateOverlay');
+    const gateSettled = !gate || (gate.style && gate.style.display === 'none') || Boolean(window.orxGateSettled);
+    if (window.orxAudioMuted || window.orxAudioUnlocked || !gateSettled) return;
     const bar = document.getElementById('royalAudioUnlockBar');
     const lbl = document.getElementById('royalAudioUnlockLabel');
     if (lbl) {
@@ -82,6 +84,18 @@ window.clearOrxAudioTimers = function () {
     if (window._orxBgmFadeTimer) {
         clearInterval(window._orxBgmFadeTimer);
         window._orxBgmFadeTimer = null;
+    }
+    if (window._orxWelcomeFadeDelayTimer) {
+        clearTimeout(window._orxWelcomeFadeDelayTimer);
+        window._orxWelcomeFadeDelayTimer = null;
+    }
+    if (window._orxWelcomeFadeTimer) {
+        clearInterval(window._orxWelcomeFadeTimer);
+        window._orxWelcomeFadeTimer = null;
+    }
+    if (window._orxWelcomeSyncTimer) {
+        clearTimeout(window._orxWelcomeSyncTimer);
+        window._orxWelcomeSyncTimer = null;
     }
     if (window._orxWelcomeWatchdogTimer) {
         clearTimeout(window._orxWelcomeWatchdogTimer);
@@ -194,6 +208,13 @@ window.playRoyalGateAudioSequence = function () {
         }
     } catch (e) {}
 
+    const reducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+    const syncDurationMs = reducedMotion ? 250 : (Number(window.ORX_GATE_DURATION_MS) || 4000);
+    const fadeDurationMs = Math.min(850, Math.max(120, Math.floor(syncDurationMs * 0.25)));
+    const fadeStartMs = Math.max(80, syncDurationMs - fadeDurationMs);
+
     let bgmStarted = false;
     const handoffToBgm = function () {
         if (bgmStarted) return;
@@ -203,10 +224,49 @@ window.playRoyalGateAudioSequence = function () {
         if (welcome) {
             welcome.onended = null;
             welcome.onerror = null;
+            welcome.onloadedmetadata = null;
+            try {
+                if (!welcome.paused) welcome.pause();
+                welcome.volume = 0;
+                welcome.currentTime = 0;
+            } catch (e) {}
         }
         if (!window.orxAudioMuted) {
             window.fadeInOrxBgm(0.26);
         }
+    };
+
+    const armSyncedFadeAndStop = function () {
+        if (bgmStarted) return;
+        if (window._orxWelcomeFadeDelayTimer) clearTimeout(window._orxWelcomeFadeDelayTimer);
+        if (window._orxWelcomeFadeTimer) clearInterval(window._orxWelcomeFadeTimer);
+        if (window._orxWelcomeSyncTimer) clearTimeout(window._orxWelcomeSyncTimer);
+
+        window._orxWelcomeFadeDelayTimer = setTimeout(function () {
+            if (bgmStarted || window.orxAudioMuted || !welcome) return;
+            const startVol = Number(welcome.volume) > 0 ? Number(welcome.volume) : 0.88;
+            const stepMs = 50;
+            const totalSteps = Math.max(1, Math.round(fadeDurationMs / stepMs));
+            let step = 0;
+            window._orxWelcomeFadeTimer = setInterval(function () {
+                if (bgmStarted || window.orxAudioMuted || !welcome) {
+                    clearInterval(window._orxWelcomeFadeTimer);
+                    window._orxWelcomeFadeTimer = null;
+                    return;
+                }
+                step += 1;
+                const ratio = Math.max(0, 1 - (step / totalSteps));
+                welcome.volume = Math.max(0, startVol * ratio);
+                if (step >= totalSteps) {
+                    clearInterval(window._orxWelcomeFadeTimer);
+                    window._orxWelcomeFadeTimer = null;
+                }
+            }, stepMs);
+        }, fadeStartMs);
+
+        window._orxWelcomeSyncTimer = setTimeout(function () {
+            handoffToBgm();
+        }, syncDurationMs);
     };
 
     try {
@@ -217,23 +277,7 @@ window.playRoyalGateAudioSequence = function () {
         welcome.onended = handoffToBgm;
         welcome.onerror = handoffToBgm;
 
-        const armWatchdog = function () {
-            if (window._orxWelcomeWatchdogTimer) clearTimeout(window._orxWelcomeWatchdogTimer);
-            const durSec = Number(welcome.duration);
-            const waitMs = (Number.isFinite(durSec) && durSec > 0.2)
-                ? Math.ceil(durSec * 1000) + 250
-                : 9000;
-            window._orxWelcomeWatchdogTimer = setTimeout(function () {
-                if (!bgmStarted && (welcome.ended || welcome.paused || welcome.readyState === 0)) {
-                    handoffToBgm();
-                } else if (!bgmStarted) {
-                    window._orxWelcomeWatchdogTimer = setTimeout(handoffToBgm, 3000);
-                }
-            }, waitMs);
-        };
-
-        welcome.onloadedmetadata = armWatchdog;
-        armWatchdog();
+        armSyncedFadeAndStop();
 
         const wPlay = welcome.play();
         if (wPlay && typeof wPlay.then === 'function') {
@@ -241,7 +285,6 @@ window.playRoyalGateAudioSequence = function () {
                 window.orxAudioUnlocked = true;
                 window.orxAudioBlocked = false;
                 window.hideAudioUnlockPrompt();
-                armWatchdog();
             }).catch(function () {
                 handoffToBgm();
             });
@@ -349,6 +392,18 @@ window.toggleRoyalAudio = function () {
 window.showRoyalError = function (msg) {
     const t = window.t || function (k, f) { return f || k; };
     const text = msg || t('action_failed_error', 'Action could not be completed. Please try again.');
+
+    const gate = document.getElementById('royalGateOverlay');
+    const gateBlocking = Boolean(
+        gate &&
+        (!gate.style || gate.style.display !== 'none') &&
+        !window.orxGateSettled &&
+        !(document.body && document.body.classList && document.body.classList.contains('royal-gate-settled'))
+    );
+    if (gateBlocking) {
+        window._orxDeferredErrorMsg = text;
+        return;
+    }
 
     let banner = document.getElementById('orxGlobalErrorBanner');
     if (!banner) {

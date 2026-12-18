@@ -1,10 +1,11 @@
 // =========================================================================
 // ORXcoin ($ORX) - Double-Door Royal Gate & Anti-Tamper Security (v6.3)
-// Part 1/2: Silent 2200ms Center-Split Gate + Device Fingerprint + Telegram Guard
+// Part 1/2: 4000ms Center-Split Gate + Device Fingerprint + Telegram Guard
 // =========================================================================
 
-window.ORX_GATE_DURATION_MS = 2200;
+window.ORX_GATE_DURATION_MS = 4000;
 window.orxGateOpened = false;
+window.orxGateSettled = false;
 window.orxGateSequenceStarted = false;
 window.orxGateStartedAt = 0;
 window.orxFarmBlocked = false;
@@ -200,6 +201,10 @@ window.setupInteractiveRoyalGate = function () {
 
 window.completeRoyalGateOpening = function () {
     window.orxGateOpened = true;
+    window.orxGateSettled = true;
+    if (document.body && document.body.classList) {
+        document.body.classList.add('royal-gate-settled');
+    }
 
     const gate = document.getElementById('royalGateOverlay');
     if (gate) {
@@ -211,8 +216,16 @@ window.completeRoyalGateOpening = function () {
         gate.setAttribute('aria-hidden', 'true');
     }
 
-    if (typeof window.hideAudioUnlockPrompt === 'function') {
+    if (window.orxAudioBlocked && !window.orxAudioMuted && !window.orxAudioUnlocked && typeof window.showAudioUnlockPrompt === 'function') {
+        window.showAudioUnlockPrompt();
+    } else if (typeof window.hideAudioUnlockPrompt === 'function') {
         window.hideAudioUnlockPrompt();
+    }
+
+    if (window._orxDeferredErrorMsg && typeof window.showRoyalError === 'function') {
+        const deferredErr = window._orxDeferredErrorMsg;
+        window._orxDeferredErrorMsg = null;
+        window.showRoyalError(deferredErr);
     }
 };
 

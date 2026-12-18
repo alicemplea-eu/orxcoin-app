@@ -12,7 +12,7 @@ body {
   overflow-x: hidden !important;
 }
 
-/* 1. Royal Gate Full Smooth Split Opening (2200ms) */
+/* 1. Royal Gate Full Smooth Split Opening (4000ms) */
 #royalGateOverlay,
 .royal-gate-overlay {
   position: fixed !important;
@@ -25,7 +25,7 @@ body {
   background: #02050d !important;
   opacity: 1 !important;
   visibility: visible !important;
-  transition: opacity 0.4s ease 2.2s, visibility 0.4s ease 2.2s !important;
+  transition: opacity 0.4s ease 4s, visibility 0.4s ease 4s !important;
 }
 
 #royalGateOverlay .gate-door-left {
@@ -39,7 +39,7 @@ body {
   background-position: left center !important;
   background-repeat: no-repeat !important;
   transform: translate3d(0, 0, 0) !important;
-  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 4s cubic-bezier(0.22, 1, 0.36, 1) !important;
   will-change: transform !important;
   box-shadow: 4px 0 28px rgba(0, 0, 0, 0.92) !important;
 }
@@ -55,7 +55,7 @@ body {
   background-position: right center !important;
   background-repeat: no-repeat !important;
   transform: translate3d(0, 0, 0) !important;
-  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 4s cubic-bezier(0.22, 1, 0.36, 1) !important;
   will-change: transform !important;
   box-shadow: -4px 0 28px rgba(0, 0, 0, 0.92) !important;
 }

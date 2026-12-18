@@ -52,7 +52,7 @@ body.home-tab-active {
   pointer-events: auto !important;
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.4s ease 2.2s, visibility 0.4s ease 2.2s !important;
+  transition: opacity 0.4s ease 4s, visibility 0.4s ease 4s !important;
 }
 
 #royalGateOverlay .gate-door {
@@ -67,7 +67,7 @@ body.home-tab-active {
   backface-visibility: hidden !important;
   will-change: transform !important;
   pointer-events: none !important;
-  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 4s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 #royalGateOverlay .gate-door-left {

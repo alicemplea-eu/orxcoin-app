@@ -63,18 +63,20 @@ function logPass(name) {
   }
 
   const metaverseCss = fs.readFileSync(path.join(ROOT, 'style-royal-metaverse.css'), 'utf8');
-  assert(metaverseCss.includes('2.2s'), 'style-royal-metaverse.css must use 2.2s gate split duration');
+  assert(metaverseCss.includes('4s'), 'style-royal-metaverse.css must use 4s unified gate split duration');
   assert(metaverseCss.includes('object-fit: contain !important'), 'mining-stage-bg must use object-fit: contain !important');
   assert(/gate-doors-open[\s\S]{0,120}background:\s*transparent\s*!important/.test(metaverseCss), 'gate-doors-open must reveal stage transparently without black screen');
 
   const ext4Css = fs.readFileSync(path.join(ROOT, 'style-royal-ext-4.css'), 'utf8');
   assert(ext4Css.includes('#02050d'), 'style-royal-ext-4.css must enforce opaque #02050d backdrop on Royal Gate');
+  assert(ext4Css.includes('4s'), 'style-royal-ext-4.css must use 4s gate split duration');
 
   const ext5Css = fs.readFileSync(path.join(ROOT, 'style-royal-ext-5.css'), 'utf8');
   assert(!/nav\.bottom-nav\s*\{/.test(ext5Css), 'style-royal-ext-5.css must NOT override nav.bottom-nav grid layout');
 
   const secGate1 = fs.readFileSync(path.join(ROOT, 'security-gate.js'), 'utf8');
-  assert(secGate1.includes('ORX_GATE_DURATION_MS = 2200'), 'security-gate.js must synchronize to 2200ms');
+  assert(secGate1.includes('ORX_GATE_DURATION_MS = 4000'), 'security-gate.js must synchronize to 4000ms');
+  assert(secGate1.includes('_orxDeferredErrorMsg'), 'security-gate.js must flush deferred boot errors only after gate settles');
   assert(secGate1.includes('isVersionAtLeast'), 'security-gate.js must guard Telegram SDK version methods');
   assert(!/window\.orxFarmBlocked\s*=\s*true/.test(secGate1), 'security-gate.js must NOT client-ban household devices');
 
@@ -82,6 +84,7 @@ function logPass(name) {
 
   const miningAds1 = fs.readFileSync(path.join(ROOT, 'mining-ads.js'), 'utf8');
   assert(miningAds1.includes('playRoyalGateAudioSequence'), 'mining-ads.js must define playRoyalGateAudioSequence for welcome.mp3 + bgm.mp3');
+  assert(miningAds1.includes('_orxDeferredErrorMsg'), 'mining-ads.js must defer boot error banners while Royal Gate is closed');
 
   // Verify SQL migrations & Edge Function server authority
   const hodlSql = fs.readFileSync(path.join(ROOT, 'supabase/migrations/20261217_hodl_5_tiers.sql'), 'utf8');
@@ -168,8 +171,19 @@ function logPass(name) {
   }
   assert(!fs.existsSync(path.join(distDir, 'supabase')), 'supabase folder must NOT be copied into dist/');
   assert(!fs.existsSync(path.join(distDir, 'tests')), 'tests folder must NOT be copied into dist/');
+  assert(!fs.existsSync(path.join(distDir, '.github')), '.github folder must NOT be copied into dist/');
 
-  logPass('Static HTML, zero-direct-DB/localStorage audit, Royal Gate audio + transparent 2.2s split, balanced CSS, 11-lang i18n, SQL/Worker contracts & dist/ build');
+  const deployWorkflowPath = path.join(ROOT, '.github/workflows/deploy-supabase.yml');
+  assert(fs.existsSync(deployWorkflowPath), 'Missing .github/workflows/deploy-supabase.yml');
+  const deployWorkflow = fs.readFileSync(deployWorkflowPath, 'utf8');
+  assert(deployWorkflow.includes('workflow_dispatch'), 'deploy-supabase.yml must allow manual workflow_dispatch');
+  assert(deployWorkflow.includes('ijsempvvoalvngmutjzf'), 'deploy-supabase.yml must target project ijsempvvoalvngmutjzf');
+  assert(deployWorkflow.includes('ORX_RECOVERY_BUNDLE.sql'), 'deploy-supabase.yml must execute ORX_RECOVERY_BUNDLE.sql');
+  assert(deployWorkflow.includes('supabase functions deploy hyper-worker'), 'deploy-supabase.yml must deploy hyper-worker');
+  assert(deployWorkflow.includes('--no-verify-jwt'), 'deploy-supabase.yml must preserve --no-verify-jwt for publishable Telegram Mini App callers');
+  assert(deployWorkflow.includes('secrets.SUPABASE_ACCESS_TOKEN'), 'deploy-supabase.yml must read SUPABASE_ACCESS_TOKEN from GitHub Secrets');
+
+  logPass('Static HTML, zero-direct-DB/localStorage audit, Royal Gate audio + transparent 4s split, balanced CSS, 11-lang i18n, SQL/Worker/CI contracts & dist/ build');
 })();
 
 // ---------------------------------------------------------------------------
@@ -1108,7 +1122,7 @@ async function runLanguageAndAudioTests() {
   assert.strictEqual(langSandbox.window.currentLang, 'ar');
   assert.strictEqual(badgeNode.textContent, 'AR');
 
-  // Test 19B: Non-overlapping Royal Gate Audio (welcome.mp3 plays solo, bgm starts ONLY after welcome.onended)
+  // Test 19B: Synchronized 4000ms Gate Audio Fade-Out + Deferred Error Banner
   function makeMockAudio(duration) {
     return {
       paused: true,
@@ -1135,47 +1149,120 @@ async function runLanguageAndAudioTests() {
       }
     };
   }
-  const welcomeAudio = makeMockAudio(2.4);
-  const bgmAudio = makeMockAudio(30);
+  const welcomeAudio = makeMockAudio(8.016);
+  const bgmAudio = makeMockAudio(157.752);
   const rewardAudio = makeMockAudio(1.2);
+  const errorBannerNode = { id: 'orxGlobalErrorBanner', className: 'royal-error-toast', textContent: '', classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); } } };
+  const fakeGateNode = { id: 'royalGateOverlay', style: { display: 'flex', opacity: '1', visibility: 'visible', pointerEvents: 'auto' }, attributes: {}, classList: { add() {}, remove() {} }, setAttribute(k, v) { this.attributes[k] = v; } };
+  const bodyClassesAudio = new Set();
+
+  let nowSimMs = 0;
+  let nextTimerId = 1;
+  const scheduled = new Map();
+  function fakeSetTimeout(fn, delay) {
+    const id = nextTimerId++;
+    scheduled.set(id, { type: 'timeout', fn, nextAt: nowSimMs + (delay || 0), interval: 0 });
+    return id;
+  }
+  function fakeSetInterval(fn, interval) {
+    const id = nextTimerId++;
+    scheduled.set(id, { type: 'interval', fn, nextAt: nowSimMs + (interval || 50), interval: interval || 50 });
+    return id;
+  }
+  function fakeClearTimer(id) {
+    scheduled.delete(id);
+  }
+  function advanceTimersTo(targetMs) {
+    while (true) {
+      let earliestId = null;
+      let earliestAt = Infinity;
+      for (const [id, t] of scheduled.entries()) {
+        if (t.nextAt <= targetMs && t.nextAt < earliestAt) {
+          earliestAt = t.nextAt;
+          earliestId = id;
+        }
+      }
+      if (earliestId === null) break;
+      const entry = scheduled.get(earliestId);
+      nowSimMs = entry.nextAt;
+      if (entry.type === 'timeout') {
+        scheduled.delete(earliestId);
+        entry.fn();
+      } else {
+        entry.nextAt = nowSimMs + entry.interval;
+        entry.fn();
+      }
+    }
+    nowSimMs = targetMs;
+  }
 
   const audioSandbox = {
+    ORX_GATE_DURATION_MS: 4000,
+    orxGateSettled: false,
     window: {},
     document: {
       documentElement: { dir: 'ltr' },
+      body: {
+        classList: {
+          add: (c) => bodyClassesAudio.add(c),
+          remove: (c) => bodyClassesAudio.delete(c),
+          contains: (c) => bodyClassesAudio.has(c)
+        },
+        appendChild: () => {}
+      },
       getElementById: (id) => ({
         welcomeAudio,
         bgmAudio,
-        rewardAudio
+        rewardAudio,
+        royalGateOverlay: fakeGateNode,
+        orxGlobalErrorBanner: errorBannerNode
       })[id] || null
     },
-    setInterval: () => 1,
-    clearInterval: () => {},
-    setTimeout: () => 1,
-    clearTimeout: () => {}
+    setInterval: fakeSetInterval,
+    clearInterval: fakeClearTimer,
+    setTimeout: fakeSetTimeout,
+    clearTimeout: fakeClearTimer
   };
   audioSandbox.window = audioSandbox;
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'mining-ads.js'), 'utf8'), audioSandbox, { filename: 'mining-ads.js' });
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'security-gate.js'), 'utf8'), audioSandbox, { filename: 'security-gate.js' });
 
+  // Boot error while gate is closed must be deferred (never shown over closed Royal Gate)
+  audioSandbox.window.showRoyalError('Connection error');
+  assert.strictEqual(errorBannerNode.classList.contains('show'), false, 'Boot error banner must NOT appear over closed Royal Gate');
+  assert.strictEqual(audioSandbox.window._orxDeferredErrorMsg, 'Connection error');
+
+  // Tap Royal Gate -> welcome.mp3 plays solo at 0.88 volume; bgm stays silent
   audioSandbox.window.playRoyalGateAudioSequence();
   await new Promise((r) => setImmediate(r));
   assert.strictEqual(welcomeAudio.paused, false, 'welcome.mp3 must play on Royal Gate tap');
-  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must stay paused while welcome.mp3 is playing');
-  assert.strictEqual(audioSandbox.window._orxWelcomePlaying, true);
+  assert.strictEqual(welcomeAudio.volume, 0.88);
+  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must stay paused during 4s Royal Gate opening');
 
-  // Mid-welcome startBgmSafely attempt must NOT overlap welcome
-  audioSandbox.window.startBgmSafely();
-  assert.strictEqual(bgmAudio.paused, true, 'startBgmSafely must not interrupt active welcome.mp3');
+  // Mid-opening (2000ms) -> welcome still playing, bgm still silent
+  advanceTimersTo(2000);
+  assert.strictEqual(welcomeAudio.paused, false, 'welcome.mp3 must still be playing at 2000ms');
+  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must remain silent at 2000ms');
 
-  // When welcome finishes -> bgm starts cleanly
-  welcomeAudio.paused = true;
-  welcomeAudio.ended = true;
-  welcomeAudio.onended();
+  // During fade window (3600ms) -> welcome volume smoothly fading below 0.88, bgm still paused
+  advanceTimersTo(3600);
+  assert(welcomeAudio.volume > 0 && welcomeAudio.volume < 0.88, `Expected smooth fade-out at 3600ms, got vol=${welcomeAudio.volume}`);
+  assert.strictEqual(bgmAudio.paused, true, 'bgm.mp3 must wait until 4000ms gate finish');
+
+  // At exact 4000ms -> welcome fades out & pauses cleanly, then bgm starts fading in
+  advanceTimersTo(4000);
   await new Promise((r) => setImmediate(r));
+  assert.strictEqual(welcomeAudio.paused, true, 'welcome.mp3 must pause/stop at exact 4000ms gate completion');
+  assert.strictEqual(welcomeAudio.volume, 0, 'welcome.mp3 volume must be 0 at 4000ms');
   assert.strictEqual(audioSandbox.window._orxWelcomePlaying, false);
-  assert.strictEqual(bgmAudio.paused, false, 'bgm.mp3 must start cleanly after welcome.onended');
+  assert.strictEqual(bgmAudio.paused, false, 'bgm.mp3 must start cleanly right after 4000ms gate opening');
 
-  logPass('Test 19: Strict English default + persistent saved language + sequential non-overlapping gate audio verified');
+  // Gate completion flushes deferred boot error cleanly after gate closes
+  audioSandbox.window.completeRoyalGateOpening();
+  assert.strictEqual(fakeGateNode.style.display, 'none');
+  assert.strictEqual(errorBannerNode.classList.contains('show'), true, 'Deferred boot error must display after Royal Gate settles');
+
+  logPass('Test 19: Strict English default + persistent language + 4s synced gate fade-out audio & deferred error verified');
 }
 
 (async function main() {
