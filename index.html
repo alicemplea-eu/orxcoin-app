@@ -1178,7 +1178,7 @@
 <script defer src="security-gate.js?v=6.8"></script>
 <script defer src="security-gate-2.js?v=6.6"></script>
 <script defer src="wallet-profile.js?v=6.6"></script>
-<script defer src="wallet-profile-2.js?v=6.9"></script>
+<script defer src="wallet-profile-2.js?v=7.0"></script>
 <script defer src="wallet-profile-3.js?v=6.6"></script>
 <script defer src="wallet-withdraw.js?v=6.3"></script>
 <script defer src="mining-core.js?v=6.8"></script>
@@ -1250,8 +1250,8 @@
         const esc = typeof window.escapeOrxHtml === 'function'
             ? window.escapeOrxHtml
             : function (s) {
-                return String(s || '').replace(/[&<>"']/g, function (c) {
-                    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '\x27' })[c];
+                return String(s || '').replace(/[&<>"]/g, function (c) {
+                    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
                 });
             };
         const safeImg = typeof window.isSafeOrxImageUrl === 'function'
@@ -1332,6 +1332,7 @@
         if (typeof window.enforceRoyalBrandAvatars === 'function') window.enforceRoyalBrandAvatars();
         if (typeof window.renderOrxProfileStatsGrid === 'function') window.renderOrxProfileStatsGrid();
         if (typeof window.renderVideoBoostTasks === 'function') window.renderVideoBoostTasks();
+        if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
     };
     document.addEventListener('DOMContentLoaded', function () {
         if (typeof window.protectSpanTagsOnLanguageChange === 'function') {
