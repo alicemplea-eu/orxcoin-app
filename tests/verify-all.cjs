@@ -65,7 +65,7 @@ function logPass(name) {
   const metaverseCss = fs.readFileSync(path.join(ROOT, 'style-royal-metaverse.css'), 'utf8');
   assert(metaverseCss.includes('2.2s'), 'style-royal-metaverse.css must use 2.2s gate split duration');
   assert(metaverseCss.includes('object-fit: contain !important'), 'mining-stage-bg must use object-fit: contain !important');
-  assert(!/gate-doors-open[\s\S]{0,120}background:\s*transparent\s*!important/.test(metaverseCss), 'gate-doors-open must keep opaque backdrop');
+  assert(/gate-doors-open[\s\S]{0,120}background:\s*transparent\s*!important/.test(metaverseCss), 'gate-doors-open must reveal stage transparently without black screen');
 
   const ext4Css = fs.readFileSync(path.join(ROOT, 'style-royal-ext-4.css'), 'utf8');
   assert(ext4Css.includes('#02050d'), 'style-royal-ext-4.css must enforce opaque #02050d backdrop on Royal Gate');

@@ -133,7 +133,7 @@ window.startRoyalGateSequence = function () {
     gate.style.display = 'flex';
     gate.style.visibility = 'visible';
     gate.style.opacity = '1';
-    gate.style.setProperty('background', '#02050d', 'important');
+    gate.style.setProperty('background', 'transparent', 'important');
 
     const slideCurve = 'cubic-bezier(0.22, 1, 0.36, 1)';
     gate.style.setProperty(

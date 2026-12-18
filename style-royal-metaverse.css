@@ -328,6 +328,7 @@ body.home-tab-active {
 
 #royalGateOverlay.gate-doors-open {
   pointer-events: none !important;
+  background: transparent !important;
   opacity: 0 !important;
   visibility: hidden !important;
 }
