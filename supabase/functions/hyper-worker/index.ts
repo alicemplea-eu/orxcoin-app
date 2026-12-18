@@ -1732,16 +1732,23 @@ serve(async (req: Request) => {
         .eq('tg_id', tgId);
       return jsonResponse({ ok: true, lang });
     }
-
     if (action === 'get_referrals') {
-      const { data: tier1 } = await supabase
+      const { data: tier1, error: refErr } = await supabase
         .from('users')
-        .select('tg_id, nickname, username, is_verified, completed_sessions, created_at')
+        .select('*')
         .eq('referred_by', tgId)
-        .order('created_at', { ascending: false })
         .limit(100);
 
-      const direct = Array.isArray(tier1) ? tier1 : [];
+      if (refErr) {
+        return jsonResponse({ ok: false, error: refErr.message }, 500);
+      }
+
+      const direct = (Array.isArray(tier1) ? tier1 : []).sort((a, b) => {
+        const ta = a.created_at ? new Date(String(a.created_at)).getTime() : 0;
+        const tb = b.created_at ? new Date(String(b.created_at)).getTime() : 0;
+        return tb - ta;
+      });
+
       const tier1Ids = direct.map((u) => Number(u.tg_id)).filter((id) => Number.isFinite(id) && id > 0);
       let tier2Count = 0;
       if (tier1Ids.length > 0) {
@@ -1759,7 +1766,7 @@ serve(async (req: Request) => {
         username: u.username ? `${String(u.username).slice(0, 2)}***` : '',
         is_verified: Boolean(u.is_verified),
         completed_sessions: Number(u.completed_sessions || 0),
-        created_at: u.created_at
+        created_at: u.created_at || null
       }));
 
       return jsonResponse({
@@ -1770,7 +1777,6 @@ serve(async (req: Request) => {
         allies: safeAllies
       });
     }
-
     if (action === 'get_leaderboard') {
       const rl = await enforceRateLimit('get_leaderboard', 20, 60);
       if (rl.blocked) return rl.response!;
