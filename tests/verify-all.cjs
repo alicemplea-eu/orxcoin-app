@@ -26,7 +26,7 @@ function logPass(name) {
   assert(html.includes('id="economyInstitutionalStatement"'), 'index.html missing economyInstitutionalStatement');
   assert(html.includes('id="leaderboardContentBox"'), 'index.html missing live leaderboardContentBox');
   assert(!html.includes('id="leaderboardComingSoonText"'), 'Static leaderboardComingSoonText must be replaced');
-  assert(!html.includes('id="welcomeAudio"'), 'welcomeAudio must be removed for silent Royal Gate');
+  assert(html.includes('id="welcomeAudio"'), 'index.html must include welcomeAudio for Royal Gate opening music');
 
   assert(html.includes('id="profileAvatarFileInput"'), 'index.html missing profileAvatarFileInput');
   assert(html.includes('id="orxAvatarPresetsGrid"'), 'index.html missing orxAvatarPresetsGrid');
@@ -78,8 +78,10 @@ function logPass(name) {
   assert(secGate1.includes('isVersionAtLeast'), 'security-gate.js must guard Telegram SDK version methods');
   assert(!/window\.orxFarmBlocked\s*=\s*true/.test(secGate1), 'security-gate.js must NOT client-ban household devices');
 
+  assert(secGate1.includes('playRoyalGateAudioSequence'), 'security-gate.js must trigger Royal Gate opening music on tap');
+
   const miningAds1 = fs.readFileSync(path.join(ROOT, 'mining-ads.js'), 'utf8');
-  assert(!/playRoyalGateAudioSequence|playRoyalGateDoorSound|playWelcomeSound|welcomeAudio/.test(miningAds1), 'mining-ads.js must NOT play Royal Gate or welcome audio');
+  assert(miningAds1.includes('playRoyalGateAudioSequence'), 'mining-ads.js must define playRoyalGateAudioSequence for welcome.mp3 + bgm.mp3');
 
   // Verify SQL migrations & Edge Function server authority
   const hodlSql = fs.readFileSync(path.join(ROOT, 'supabase/migrations/20261217_hodl_5_tiers.sql'), 'utf8');
@@ -167,7 +169,7 @@ function logPass(name) {
   assert(!fs.existsSync(path.join(distDir, 'supabase')), 'supabase folder must NOT be copied into dist/');
   assert(!fs.existsSync(path.join(distDir, 'tests')), 'tests folder must NOT be copied into dist/');
 
-  logPass('Static HTML, zero-direct-DB/localStorage audit, silent 2.2s gate, balanced CSS, 11-lang i18n, SQL/Worker contracts & dist/ build');
+  logPass('Static HTML, zero-direct-DB/localStorage audit, Royal Gate audio + transparent 2.2s split, balanced CSS, 11-lang i18n, SQL/Worker contracts & dist/ build');
 })();
 
 // ---------------------------------------------------------------------------
@@ -1032,7 +1034,16 @@ async function runPartCTests() {
   const lbOut = refEls.get('leaderboardContentBox').innerHTML;
   assert(lbOut.includes('Sovereign #1') && lbOut.includes('is-self') && lbOut.includes('orx-lb-verified-badge') && lbOut.includes('120.5000 $ORX'));
   assert(!lbOut.includes('999888'), 'Leaderboard output must NEVER expose tg_id');
-  logPass('Test 18: Privacy-masked Referrals + Live Masked Leaderboard verified');
+
+  // Verify referral pyramid & 10% / 5% percentages remain visible even before currentUser boots
+  const savedUserTemp = socialSandbox.window.currentUser;
+  socialSandbox.window.currentUser = null;
+  await socialSandbox.window.loadReferralHierarchy();
+  const fallbackPy = refEls.get('referralPyramidContainer').innerHTML;
+  assert(fallbackPy.includes('TIER 1') && fallbackPy.includes('10%') && fallbackPy.includes('TIER 2') && fallbackPy.includes('5%'), 'Referral pyramid and 10%/5% badges must render even when unbooted');
+  socialSandbox.window.currentUser = savedUserTemp;
+
+  logPass('Test 18: Privacy-masked Referrals + Always-Visible 10%/5% Pyramid + Live Masked Leaderboard verified');
 }
 
 (async function main() {

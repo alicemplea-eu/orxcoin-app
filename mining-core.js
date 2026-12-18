@@ -84,6 +84,7 @@ window.bootOrxUserSession = async function () {
         if (typeof window.renderDailySevenDaysGrid === 'function') window.renderDailySevenDaysGrid();
         if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
         if (typeof window.renderWalletStatusUI === 'function') window.renderWalletStatusUI();
+        if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
         return;
     }
 
@@ -120,6 +121,9 @@ window.bootOrxUserSession = async function () {
     } catch (err) {
         console.error('bootOrxUserSession error:', err);
         window.updateMiningStageVisuals(false, false);
+        if (typeof window.renderDailySevenDaysGrid === 'function') window.renderDailySevenDaysGrid();
+        if (typeof window.renderAllRoyalTasks === 'function') window.renderAllRoyalTasks();
+        if (typeof window.loadReferralHierarchy === 'function') window.loadReferralHierarchy();
     }
 };
 

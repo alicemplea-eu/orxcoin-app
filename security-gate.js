@@ -115,6 +115,10 @@ window.startRoyalGateSequence = function () {
     window.orxGateSequenceStarted = true;
     window.orxGateStartedAt = Date.now();
 
+    if (typeof window.playRoyalGateAudioSequence === 'function') {
+        window.playRoyalGateAudioSequence();
+    }
+
     const gate = document.getElementById('royalGateOverlay');
     const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches

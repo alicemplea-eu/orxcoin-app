@@ -16,7 +16,11 @@ window.orxRefTr = function (key, fallbackEn) {
 
 window.loadReferralHierarchy = async function () {
     try {
-        if (typeof window.orxInvokeWorker !== 'function' || !window.currentUser || !window.currentUser.tg_id) return;
+        if (typeof window.orxInvokeWorker !== 'function' || !window.currentUser || !window.currentUser.tg_id) {
+            window.renderTriangularReferralPyramid([], 0);
+            window.renderDirectAlliesList([]);
+            return;
+        }
 
         const res = await window.orxInvokeWorker('get_referrals', {});
         if (!res.ok || !res.data) {
@@ -46,6 +50,8 @@ window.loadReferralHierarchy = async function () {
         window.renderDirectAlliesList(directAllies);
     } catch (err) {
         console.error('loadReferralHierarchy error:', err);
+        window.renderTriangularReferralPyramid([], 0);
+        window.renderDirectAlliesList([]);
     }
 };
 
