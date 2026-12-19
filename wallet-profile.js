@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.3)
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v7.0)
 // Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
@@ -25,14 +25,52 @@ window.orxWalletTokenDir = function (str) {
     });
 };
 
+window.toggleBottomNavForWalletModal = function (hide) {
+    const nav = document.querySelector('.bottom-nav');
+    if (nav) {
+        nav.style.display = hide ? 'none' : '';
+    }
+};
+
+window.installTelegramWalletLinkBridge = function () {
+    if (window._orxWalletLinkBridgeInstalled) return;
+    window._orxWalletLinkBridgeInstalled = true;
+    const origOpen = window.open;
+    window.open = function (url, target, features) {
+        const strUrl = String(url || '');
+        const tg = window.Telegram && window.Telegram.WebApp;
+        const isWalletLink = /tonkeeper|tonhub|mytonwallet|ton-connect|tonconnect|sendgrams|walt\.io|safepal|bitget|okx\.com|binance\.com|bybit|dewallet|tokenpocket/i.test(strUrl);
+        if (tg && isWalletLink && /^https?:\/\//i.test(strUrl)) {
+            if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(strUrl) && typeof tg.openTelegramLink === 'function') {
+                tg.openTelegramLink(strUrl);
+                return null;
+            }
+            if (typeof tg.openLink === 'function') {
+                tg.openLink(strUrl);
+                return null;
+            }
+        }
+        return typeof origOpen === 'function' ? origOpen.call(window, url, target, features) : null;
+    };
+};
+
 window.initRoyalTonConnect = function () {
     try {
+        window.installTelegramWalletLinkBridge();
         if (window.tonConnectUI) return window.tonConnectUI;
         if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
             window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-                manifestUrl: window.location.origin + '/tonconnect-manifest.json'
+                manifestUrl: window.location.origin + '/tonconnect-manifest.json',
+                actionsConfiguration: {
+                    twaReturnUrl: 'https://t.me/ORXcoin_mine_bot/app'
+                }
+            });
+            window.tonConnectUI.onModalStateChange(function (state) {
+                const isOpen = Boolean(state && state.status === 'opened');
+                window.toggleBottomNavForWalletModal(isOpen);
             });
             window.tonConnectUI.onStatusChange(async function (walletInfo) {
+                window.toggleBottomNavForWalletModal(false);
                 if (window.orxManualDisconnectLock) return;
                 if (walletInfo && walletInfo.account && walletInfo.account.address) {
                     await window.saveConnectedWalletToDB(walletInfo.account.address);
@@ -69,8 +107,10 @@ window.connectSovereignWallet = async function () {
             }
             return;
         }
+        window.toggleBottomNavForWalletModal(true);
         await ui.openModal();
     } catch (err) {
+        window.toggleBottomNavForWalletModal(false);
         if (typeof window.showRoyalError === 'function') {
             window.showRoyalError(window.orxWalletTr('wallet_connect_failed', 'Wallet connection cancelled or failed.'));
         }
@@ -238,7 +278,6 @@ window.verifySovereignIdentity = async function () {
         const result = await ui.sendTransaction(tx);
         if (!result || !result.boc) throw new Error('Transaction rejected');
 
-        // Poll server verifier briefly so TON Mainnet indexer has time to confirm the TX
         let verifyRes = null;
         for (let attempt = 0; attempt < 3; attempt++) {
             if (attempt > 0) {
