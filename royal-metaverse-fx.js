@@ -14,7 +14,7 @@
         (navigator.deviceMemory && navigator.deviceMemory <= 2)
     );
 
-    const TARGET_FPS = prefersReducedMotion ? 1 : (lowHardware ? 28 : 55);
+    const TARGET_FPS = prefersReducedMotion ? 1 : (lowHardware ? 30 : 55);
     const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
 
     const CONTINENT_POLYGONS = [
@@ -45,7 +45,7 @@
     }
 
     const LAND_DOTS = [];
-    const step = lowHardware ? 7.5 : 5.0;
+    const step = lowHardware ? 7.0 : 4.8;
     for (let lat = -60; lat <= 74; lat += step) {
         for (let lon = -170; lon <= 175; lon += step) {
             for (let p = 0; p < CONTINENT_POLYGONS.length; p++) {
@@ -59,7 +59,6 @@
             }
         }
     }
-
     const NETWORK_NODES = [
         { lat: 40, lon: -74, gold: true },
         { lat: 51, lon: 0, gold: false },
@@ -304,6 +303,7 @@
         const homeTab = document.getElementById('homeTab');
         return Boolean(homeTab && (homeTab.classList.contains('active') || homeTab.offsetParent !== null));
     }
+
     function isMiningLive() {
         const stage = document.getElementById('miningStageWrapper');
         return Boolean(
@@ -311,7 +311,6 @@
             (stage && stage.classList.contains('mining-active'))
         );
     }
-
     function initMetaverseCanvas() {
         const canvas = document.getElementById('orxMetaverseCanvas');
         if (!canvas) return;
@@ -330,18 +329,22 @@
         function resize() {
             const rect = canvas.getBoundingClientRect();
             dpr = Math.min(window.devicePixelRatio || 1, lowHardware ? 1.5 : 2);
-            if (rect.width && rect.height) {
-                width = rect.width;
-                height = rect.height;
+            const nextW = rect.width || canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 0;
+            const nextH = rect.height || canvas.clientHeight || (canvas.parentElement && canvas.parentElement.clientHeight) || 0;
+            if (nextW > 0 && nextH > 0 && (nextW !== width || nextH !== height)) {
+                width = nextW;
+                height = nextH;
                 canvas.width = Math.round(width * dpr);
                 canvas.height = Math.round(height * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
             if (floorCanvas && floorCtx) {
                 const fRect = floorCanvas.getBoundingClientRect();
-                if (fRect.width && fRect.height) {
-                    fWidth = fRect.width;
-                    fHeight = fRect.height;
+                const nextFW = fRect.width || floorCanvas.clientWidth || 0;
+                const nextFH = fRect.height || floorCanvas.clientHeight || 0;
+                if (nextFW > 0 && nextFH > 0 && (nextFW !== fWidth || nextFH !== fHeight)) {
+                    fWidth = nextFW;
+                    fHeight = nextFH;
                     floorCanvas.width = Math.round(fWidth * dpr);
                     floorCanvas.height = Math.round(fHeight * dpr);
                     floorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -350,7 +353,12 @@
         }
 
         resize();
+        requestAnimationFrame(resize);
         window.addEventListener('resize', resize, { passive: true });
+        window.addEventListener('orientationchange', resize, { passive: true });
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) resize();
+        });
         if (typeof ResizeObserver === 'function') {
             const ro = new ResizeObserver(resize);
             ro.observe(canvas);
@@ -465,14 +473,14 @@
 
             const live = isMiningLive();
             if (live) {
-                liveBlend = Math.min(1.0, liveBlend + dt * 0.95);
+                liveBlend = Math.min(1.0, liveBlend + dt * 1.35);
             } else {
-                liveBlend = Math.max(0.0, liveBlend - dt * 1.15);
+                liveBlend = Math.max(0.0, liveBlend - dt * 1.45);
             }
 
             // Earth spins smoothly ONLY when mining is LIVE; halts cleanly when OFF
-            if (!prefersReducedMotion && liveBlend > 0.01) {
-                rotY += dt * 0.85 * liveBlend;
+            if (!prefersReducedMotion && liveBlend > 0.005) {
+                rotY += dt * 1.15 * liveBlend;
             }
 
             ctx.clearRect(0, 0, width, height);
@@ -488,6 +496,7 @@
             const coinRx = width * 0.152;
             const coinRy = width * 0.148;
             const coinRot = -0.08;
+
             // If totally OFF, keep canvas empty & silent over the darkened temple image
             if (liveBlend <= 0.015) {
                 renderFloorReflection(timeSec, 0);
@@ -520,8 +529,8 @@
             ctx.arc(cx, cy, radius, 0, Math.PI * 2);
             ctx.clip();
 
-            ctx.lineWidth = 0.7;
-            const gridAlpha = 0.22 * liveBlend;
+            ctx.lineWidth = 1.05;
+            const gridAlpha = 0.44 * liveBlend;
             for (let m = 0; m < 12; m++) {
                 const lon = (m / 12) * Math.PI * 2;
                 ctx.beginPath();
@@ -539,7 +548,7 @@
                         started = false;
                     }
                 }
-                ctx.strokeStyle = 'rgba(92, 226, 255, ' + gridAlpha.toFixed(3) + ')';
+                ctx.strokeStyle = 'rgba(116, 236, 255, ' + gridAlpha.toFixed(3) + ')';
                 ctx.stroke();
             }
 
@@ -561,23 +570,23 @@
                     }
                 }
                 ctx.strokeStyle = lat === 0
-                    ? 'rgba(255, 214, 96, ' + (0.28 * liveBlend).toFixed(3) + ')'
-                    : 'rgba(92, 226, 255, ' + (gridAlpha * 0.85).toFixed(3) + ')';
+                    ? 'rgba(255, 220, 108, ' + (0.50 * liveBlend).toFixed(3) + ')'
+                    : 'rgba(116, 236, 255, ' + (gridAlpha * 0.90).toFixed(3) + ')';
                 ctx.stroke();
             }
-
             // Razor-crisp rotating holographic land dots
             for (let i = 0; i < LAND_DOTS.length; i++) {
                 const d = LAND_DOTS[i];
                 const pt = projectSpherePoint(d.latRad, d.lonRad, rotY, radius * 0.985, cx, cy);
                 if (pt.z > 0) {
-                    const alpha = Math.min(0.62, pt.depth * 0.65) * liveBlend;
-                    ctx.fillStyle = 'rgba(156, 238, 255, ' + alpha.toFixed(3) + ')';
+                    const alpha = Math.min(0.88, (0.28 + pt.depth * 0.65)) * liveBlend;
+                    ctx.fillStyle = 'rgba(176, 244, 255, ' + alpha.toFixed(3) + ')';
                     ctx.beginPath();
-                    ctx.arc(pt.x, pt.y, 0.85 + pt.depth * 0.42, 0, Math.PI * 2);
+                    ctx.arc(pt.x, pt.y, 1.05 + pt.depth * 0.55, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
+
             // Global cyber links & pulsing network nodes
             const projNodes = NETWORK_NODES.map(function (n) {
                 return {
@@ -597,14 +606,14 @@
                     const cpx = mx + ((mx - cx) / Math.max(1, radius)) * lift;
                     const cpy = my + ((my - cy) / Math.max(1, radius)) * lift;
 
-                    const arcAlpha = Math.max(0.05, Math.min(0.38, ((a.depth + b.depth) * 0.5 + 0.3) * 0.4)) * liveBlend;
+                    const arcAlpha = Math.max(0.08, Math.min(0.52, ((a.depth + b.depth) * 0.5 + 0.35) * 0.48)) * liveBlend;
                     ctx.beginPath();
                     ctx.moveTo(a.x, a.y);
                     ctx.quadraticCurveTo(cpx, cpy, b.x, b.y);
                     ctx.strokeStyle = l % 2 === 0
-                        ? 'rgba(72, 214, 255, ' + arcAlpha.toFixed(3) + ')'
-                        : 'rgba(255, 206, 76, ' + (arcAlpha * 0.9).toFixed(3) + ')';
-                    ctx.lineWidth = 0.95;
+                        ? 'rgba(92, 224, 255, ' + arcAlpha.toFixed(3) + ')'
+                        : 'rgba(255, 214, 92, ' + (arcAlpha * 0.95).toFixed(3) + ')';
+                    ctx.lineWidth = 1.1;
                     ctx.stroke();
 
                     if (!prefersReducedMotion) {
@@ -613,10 +622,10 @@
                         const px = inv * inv * a.x + 2 * inv * t * cpx + t * t * b.x;
                         const py = inv * inv * a.y + 2 * inv * t * cpy + t * t * b.y;
                         ctx.fillStyle = l % 2 === 0
-                            ? 'rgba(202, 246, 255, ' + (0.9 * liveBlend).toFixed(2) + ')'
-                            : 'rgba(255, 236, 158, ' + (0.9 * liveBlend).toFixed(2) + ')';
+                            ? 'rgba(216, 248, 255, ' + (0.95 * liveBlend).toFixed(2) + ')'
+                            : 'rgba(255, 240, 174, ' + (0.95 * liveBlend).toFixed(2) + ')';
                         ctx.beginPath();
-                        ctx.arc(px, py, 1.45, 0, Math.PI * 2);
+                        ctx.arc(px, py, 1.65, 0, Math.PI * 2);
                         ctx.fill();
                     }
                 }
@@ -626,22 +635,21 @@
                 const node = projNodes[n];
                 if (node.pt.z > 0) {
                     const pulse = prefersReducedMotion ? 0.8 : (0.55 + 0.45 * Math.sin(timeSec * 2.1 + n));
-                    const alpha = Math.min(0.85, node.pt.depth * pulse * 0.85) * liveBlend;
+                    const alpha = Math.min(0.95, (0.30 + node.pt.depth * 0.68) * pulse) * liveBlend;
                     ctx.fillStyle = node.gold
-                        ? 'rgba(255, 224, 120, ' + alpha.toFixed(3) + ')'
-                        : 'rgba(136, 238, 255, ' + alpha.toFixed(3) + ')';
+                        ? 'rgba(255, 228, 130, ' + alpha.toFixed(3) + ')'
+                        : 'rgba(156, 242, 255, ' + alpha.toFixed(3) + ')';
                     ctx.beginPath();
-                    ctx.arc(node.pt.x, node.pt.y, 1.65 + pulse * 0.55, 0, Math.PI * 2);
+                    ctx.arc(node.pt.x, node.pt.y, 1.9 + pulse * 0.65, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
             ctx.restore();
-
             // Crisp cyan outer rim glow on Earth sphere
             ctx.beginPath();
             ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(116, 234, 255, ' + (0.36 * liveBlend).toFixed(3) + ')';
-            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = 'rgba(126, 238, 255, ' + (0.48 * liveBlend).toFixed(3) + ')';
+            ctx.lineWidth = 1.45;
             ctx.stroke();
 
             // Strictly carve rotating globe layer BEHIND the sculpted golden ORX coin so the coin face stays 100% razor sharp!
