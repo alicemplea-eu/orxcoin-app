@@ -98,7 +98,6 @@
         { tiltX: 0.16, tiltZ: 0.12, radiusMult: 1.04, speed: 0.66, gold: true, phase: 3.4 },
         { tiltX: -0.48, tiltZ: -0.15, radiusMult: 1.15, speed: -0.42, gold: false, phase: 4.9 }
     ];
-
     // Reference-matched jagged lightning arcs bursting from coin core & earth onto pedestal & marble floor
     const GLOBE_LIGHTNING_ARCS = [
         { sx: 0.455, sy: 0.465, ex: 0.76, ey: 0.40, gold: true, seed: 11, disp: 20, fork: true },
@@ -205,7 +204,6 @@
         }
         ctx.restore();
     }
-
     function projectSpherePoint(latRad, lonRad, rotY, radius, cx, cy) {
         const cosLat = Math.cos(latRad);
         const sinLat = Math.sin(latRad);
@@ -304,9 +302,8 @@
     function isHomeStageVisible() {
         if (document.hidden) return false;
         const homeTab = document.getElementById('homeTab');
-        return Boolean(homeTab && homeTab.classList.contains('active'));
+        return Boolean(homeTab && (homeTab.classList.contains('active') || homeTab.offsetParent !== null));
     }
-
     function isMiningLive() {
         const stage = document.getElementById('miningStageWrapper');
         return Boolean(
@@ -393,7 +390,6 @@
                 floorCtx.lineTo(botX, fHeight * 0.90);
                 floorCtx.stroke();
             }
-
             // Two subtle horizontal marble slab rows under pedestal
             const rowYs = [fHeight * 0.28, fHeight * 0.50];
             for (let r = 0; r < rowYs.length; r++) {
@@ -476,7 +472,7 @@
 
             // Earth spins smoothly ONLY when mining is LIVE; halts cleanly when OFF
             if (!prefersReducedMotion && liveBlend > 0.01) {
-                rotY += dt * 0.42 * liveBlend;
+                rotY += dt * 0.85 * liveBlend;
             }
 
             ctx.clearRect(0, 0, width, height);
@@ -492,7 +488,6 @@
             const coinRx = width * 0.152;
             const coinRy = width * 0.148;
             const coinRot = -0.08;
-
             // If totally OFF, keep canvas empty & silent over the darkened temple image
             if (liveBlend <= 0.015) {
                 renderFloorReflection(timeSec, 0);
@@ -583,7 +578,6 @@
                     ctx.fill();
                 }
             }
-
             // Global cyber links & pulsing network nodes
             const projNodes = NETWORK_NODES.map(function (n) {
                 return {
@@ -685,7 +679,6 @@
                 );
                 const travelT = (timeSec * 0.65 + g * 0.23) % 1;
                 drawLightningPolyline(ctx, pts, arc.gold, alpha, 1.3, 3.6, travelT);
-
                 if (arc.fork && pts.length > 5) {
                     const forkPt = pts[Math.floor(pts.length * 0.48)];
                     const forkPts = buildLightningPoints(
