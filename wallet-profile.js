@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.5)
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.6)
 // Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
@@ -25,8 +25,17 @@ window.orxWalletTokenDir = function (str) {
     });
 };
 
+window.ensureTonConnectTopLayer = function () {
+    if (document.getElementById('orx-tc-zfix')) return;
+    const style = document.createElement('style');
+    style.id = 'orx-tc-zfix';
+    style.textContent = 'tc-root, #tc-widget-root, [data-tc-modal="true"] { z-index: 2147483647 !important; position: relative; }';
+    document.head.appendChild(style);
+};
+
 window.initRoyalTonConnect = function () {
     try {
+        window.ensureTonConnectTopLayer();
         if (window.tonConnectUI) return window.tonConnectUI;
         if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
             window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
