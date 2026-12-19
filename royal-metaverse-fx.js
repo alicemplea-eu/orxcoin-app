@@ -1,8 +1,3 @@
-// =========================================================================
-// ORXcoin ($ORX) - Reference-Matched 3D Rotating Cyber Earth, Fractal
-// Lightning Veins/Roots, Crisp Metallic Gold Coin & Dark Marble Mirror (v6.0)
-// =========================================================================
-
 (function () {
     'use strict';
 
@@ -18,20 +13,14 @@
     const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
 
     const CONTINENT_POLYGONS = [
-        // North America
-        [[68, -162], [70, -135], [60, -110], [58, -78], [46, -64], [34, -77], [25, -81], [21, -97], [14, -87], [19, -104], [31, -116], [48, -125], [59, -142]],
-        // South America
-        [[11, -74], [8, -60], [-4, -36], [-18, -39], [-35, -56], [-53, -68], [-45, -74], [-18, -71], [-2, -80]],
-        // Europe
-        [[69, 18], [60, 30], [52, 22], [44, 28], [38, 16], [36, -6], [44, -9], [52, -4], [58, 6]],
-        // Africa
-        [[35, -6], [33, 11], [31, 32], [13, 44], [5, 49], [-12, 41], [-34, 20], [-20, 13], [4, 8], [14, -17], [26, -15]],
-        // Asia
-        [[68, 42], [72, 102], [65, 165], [52, 142], [38, 128], [23, 116], [10, 105], [14, 98], [22, 88], [8, 77], [24, 67], [30, 48], [42, 40], [54, 42]],
-        // Australia
-        [[-12, 131], [-18, 146], [-34, 151], [-38, 142], [-33, 115], [-21, 114]]
+        [[70, -162], [71, -135], [64, -110], [60, -82], [53, -60], [45, -64], [35, -76], [25, -80], [27, -83], [29, -94], [20, -97], [15, -85], [9, -79], [16, -94], [21, -105], [32, -117], [48, -125], [60, -144]],
+        [[82, -42], [77, -20], [66, -36], [60, -45], [68, -54], [77, -66]],
+        [[11, -74], [9, -61], [-2, -48], [-6, -35], [-18, -39], [-34, -54], [-53, -68], [-46, -75], [-24, -71], [-5, -81], [4, -77]],
+        [[69, 18], [65, 30], [58, 28], [54, 18], [50, 26], [44, 28], [39, 23], [38, 16], [43, 12], [43, 4], [36, -6], [43, -9], [48, -4], [54, 8], [61, 5]],
+        [[35, -6], [36, 10], [32, 22], [31, 32], [20, 38], [12, 44], [11, 51], [-2, 41], [-15, 40], [-26, 33], [-34, 20], [-28, 16], [-15, 12], [-4, 11], [5, -4], [14, -17], [26, -15]],
+        [[68, 42], [73, 75], [75, 112], [68, 162], [60, 164], [52, 142], [42, 132], [35, 129], [38, 120], [30, 122], [22, 114], [10, 106], [14, 98], [22, 91], [21, 87], [9, 77], [23, 68], [25, 57], [30, 48], [21, 40], [14, 44], [28, 35], [36, 36], [41, 29], [46, 39], [57, 38]],
+        [[-12, 131], [-15, 142], [-25, 153], [-37, 150], [-38, 141], [-34, 135], [-34, 115], [-21, 114], [-15, 125]]
     ];
-
     function pointInPoly(lat, lon, poly) {
         let inside = false;
         for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -44,10 +33,19 @@
         return inside;
     }
 
+    const CONTINENT_SHAPES = CONTINENT_POLYGONS.map(function (poly) {
+        return poly.map(function (pt) {
+            return {
+                latRad: (pt[0] * Math.PI) / 180,
+                lonRad: (pt[1] * Math.PI) / 180
+            };
+        });
+    });
+
     const LAND_DOTS = [];
-    const step = lowHardware ? 7.0 : 4.8;
-    for (let lat = -60; lat <= 74; lat += step) {
-        for (let lon = -170; lon <= 175; lon += step) {
+    const step = lowHardware ? 5.5 : 3.6;
+    for (let lat = -60; lat <= 78; lat += step) {
+        for (let lon = -175; lon <= 178; lon += step) {
             for (let p = 0; p < CONTINENT_POLYGONS.length; p++) {
                 if (pointInPoly(lat, lon, CONTINENT_POLYGONS[p])) {
                     LAND_DOTS.push({
@@ -59,6 +57,7 @@
             }
         }
     }
+
     const NETWORK_NODES = [
         { lat: 40, lon: -74, gold: true },
         { lat: 51, lon: 0, gold: false },
@@ -89,15 +88,13 @@
         [3, 7, 5.1],
         [6, 2, 0.7]
     ];
-
-    // Tilted 3D energy veins wrapping tightly around the cyber globe
     const WRAP_RINGS = [
         { tiltX: 0.38, tiltZ: -0.22, radiusMult: 1.07, speed: 0.58, gold: true, phase: 0.2 },
         { tiltX: -0.30, tiltZ: 0.25, radiusMult: 1.11, speed: -0.48, gold: false, phase: 1.7 },
         { tiltX: 0.16, tiltZ: 0.12, radiusMult: 1.04, speed: 0.66, gold: true, phase: 3.4 },
         { tiltX: -0.48, tiltZ: -0.15, radiusMult: 1.15, speed: -0.42, gold: false, phase: 4.9 }
     ];
-    // Reference-matched jagged lightning arcs bursting from coin core & earth onto pedestal & marble floor
+
     const GLOBE_LIGHTNING_ARCS = [
         { sx: 0.455, sy: 0.465, ex: 0.76, ey: 0.40, gold: true, seed: 11, disp: 20, fork: true },
         { sx: 0.455, sy: 0.465, ex: 0.66, ey: 0.66, gold: true, seed: 23, disp: 22, fork: true },
@@ -108,11 +105,9 @@
     ];
 
     const PEDESTAL_LIGHTNING_ROOTS = [
-        // Left side bolts onto marble steps & floor
         { sx: 0.37, sy: 0.68, ex: 0.10, ey: 0.88, gold: true, seed: 101, disp: 20 },
         { sx: 0.41, sy: 0.70, ex: 0.26, ey: 0.94, gold: false, seed: 113, disp: 18 },
         { sx: 0.46, sy: 0.71, ex: 0.35, ey: 0.84, gold: true, seed: 127, disp: 14 },
-        // Right side bolts onto marble steps & floor
         { sx: 0.54, sy: 0.71, ex: 0.65, ey: 0.84, gold: false, seed: 139, disp: 14 },
         { sx: 0.59, sy: 0.70, ex: 0.77, ey: 0.95, gold: true, seed: 149, disp: 19 },
         { sx: 0.63, sy: 0.68, ex: 0.92, ey: 0.88, gold: false, seed: 163, disp: 20 }
@@ -175,17 +170,14 @@
             ctx.lineTo(pts[i].x, pts[i].y);
         }
 
-        // Tight electric glow halo (no wide milky fog)
         ctx.strokeStyle = outerColor + (alpha * 0.42).toFixed(3) + ')';
         ctx.lineWidth = glowWidth;
         ctx.stroke();
 
-        // Razor-crisp bright filament core
         ctx.strokeStyle = coreColor + alpha.toFixed(3) + ')';
         ctx.lineWidth = coreWidth;
         ctx.stroke();
 
-        // Surge pulse traveling along the fractal bolt
         if (!prefersReducedMotion && travelT !== null) {
             const idxF = Math.max(0, Math.min(pts.length - 1.001, travelT * (pts.length - 1)));
             const i0 = Math.floor(idxF);
@@ -203,6 +195,7 @@
         }
         ctx.restore();
     }
+
     function projectSpherePoint(latRad, lonRad, rotY, radius, cx, cy) {
         const cosLat = Math.cos(latRad);
         const sinLat = Math.sin(latRad);
@@ -222,6 +215,52 @@
         };
     }
 
+    function drawLuminousContinents(ctx, rotY, radius, cx, cy, blend) {
+        if (blend <= 0.02) return;
+        ctx.save();
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        for (let c = 0; c < CONTINENT_SHAPES.length; c++) {
+            const shape = CONTINENT_SHAPES[c];
+            const projected = [];
+            let frontCount = 0;
+
+            for (let i = 0; i < shape.length; i++) {
+                const p = projectSpherePoint(shape[i].latRad, shape[i].lonRad, rotY, radius * 0.992, cx, cy);
+                if (p.z > 0) {
+                    frontCount++;
+                    projected.push(p);
+                } else {
+                    const len2d = Math.hypot(p.x - cx, p.y - cy) || 1;
+                    projected.push({
+                        x: cx + ((p.x - cx) / len2d) * radius * 0.992,
+                        y: cy + ((p.y - cy) / len2d) * radius * 0.992,
+                        z: 0,
+                        depth: 0
+                    });
+                }
+            }
+
+            if (frontCount < 2) continue;
+
+            ctx.beginPath();
+            ctx.moveTo(projected[0].x, projected[0].y);
+            for (let i = 1; i < projected.length; i++) {
+                ctx.lineTo(projected[i].x, projected[i].y);
+            }
+            ctx.closePath();
+
+            const visibility = Math.min(1, frontCount / Math.max(3, shape.length * 0.55));
+            ctx.fillStyle = 'rgba(72, 212, 255, ' + (0.28 * visibility * blend).toFixed(3) + ')';
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(186, 246, 255, ' + (0.76 * visibility * blend).toFixed(3) + ')';
+            ctx.lineWidth = 1.45;
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
     function projectWrapRingPoint(theta, ring, cx, cy, radius) {
         const r = radius * ring.radiusMult;
         const x0 = r * Math.cos(theta);
@@ -297,7 +336,6 @@
         }
         ctx.restore();
     }
-
     function isHomeStageVisible() {
         if (document.hidden) return false;
         const homeTab = document.getElementById('homeTab');
@@ -311,6 +349,7 @@
             (stage && stage.classList.contains('mining-active'))
         );
     }
+
     function initMetaverseCanvas() {
         const canvas = document.getElementById('orxMetaverseCanvas');
         if (!canvas) return;
@@ -364,7 +403,6 @@
             ro.observe(canvas);
             if (floorCanvas) ro.observe(floorCanvas);
         }
-
         let rotY = 0.65;
         let liveBlend = isMiningLive() ? 1.0 : 0.0;
         let lastFrameMs = 0;
@@ -398,6 +436,7 @@
                 floorCtx.lineTo(botX, fHeight * 0.90);
                 floorCtx.stroke();
             }
+
             // Two subtle horizontal marble slab rows under pedestal
             const rowYs = [fHeight * 0.28, fHeight * 0.50];
             for (let r = 0; r < rowYs.length; r++) {
@@ -449,7 +488,6 @@
                 floorCtx.fillRect(px - (isOuter ? 15 : 11), 0, isOuter ? 30 : 22, fHeight * 0.85);
             }
         }
-
         function renderFrame(nowMs) {
             requestAnimationFrame(renderFrame);
 
@@ -523,12 +561,24 @@
             ctx.fill();
             ctx.restore();
 
-            // 3. Rotating Cyber Earth Grid, Holographic Continents & Data Nodes (zero milky fill!)
+            // 3. Rotating Cyber Earth Core, Luminous Continents & Grid
             ctx.save();
             ctx.beginPath();
             ctx.arc(cx, cy, radius, 0, Math.PI * 2);
             ctx.clip();
 
+            // Mask static background globe core with deep cosmic navy so rotating continents shine cleanly
+            const coreShade = ctx.createRadialGradient(cx - radius * 0.18, cy - radius * 0.18, radius * 0.08, cx, cy, radius);
+            coreShade.addColorStop(0, 'rgba(10, 42, 86, ' + (0.82 * liveBlend).toFixed(3) + ')');
+            coreShade.addColorStop(0.65, 'rgba(5, 22, 52, ' + (0.88 * liveBlend).toFixed(3) + ')');
+            coreShade.addColorStop(1, 'rgba(2, 10, 26, ' + (0.94 * liveBlend).toFixed(3) + ')');
+            ctx.fillStyle = coreShade;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Luminous rotating 3D continent maps
+            drawLuminousContinents(ctx, rotY, radius, cx, cy, liveBlend);
             ctx.lineWidth = 1.05;
             const gridAlpha = 0.44 * liveBlend;
             for (let m = 0; m < 12; m++) {
@@ -574,15 +624,16 @@
                     : 'rgba(116, 236, 255, ' + (gridAlpha * 0.90).toFixed(3) + ')';
                 ctx.stroke();
             }
+
             // Razor-crisp rotating holographic land dots
             for (let i = 0; i < LAND_DOTS.length; i++) {
                 const d = LAND_DOTS[i];
-                const pt = projectSpherePoint(d.latRad, d.lonRad, rotY, radius * 0.985, cx, cy);
+                const pt = projectSpherePoint(d.latRad, d.lonRad, rotY, radius * 0.992, cx, cy);
                 if (pt.z > 0) {
-                    const alpha = Math.min(0.88, (0.28 + pt.depth * 0.65)) * liveBlend;
-                    ctx.fillStyle = 'rgba(176, 244, 255, ' + alpha.toFixed(3) + ')';
+                    const alpha = Math.min(0.92, (0.32 + pt.depth * 0.65)) * liveBlend;
+                    ctx.fillStyle = 'rgba(196, 248, 255, ' + alpha.toFixed(3) + ')';
                     ctx.beginPath();
-                    ctx.arc(pt.x, pt.y, 1.05 + pt.depth * 0.55, 0, Math.PI * 2);
+                    ctx.arc(pt.x, pt.y, 1.1 + pt.depth * 0.55, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
@@ -630,7 +681,6 @@
                     }
                 }
             }
-
             for (let n = 0; n < projNodes.length; n++) {
                 const node = projNodes[n];
                 if (node.pt.z > 0) {
@@ -645,6 +695,7 @@
                 }
             }
             ctx.restore();
+
             // Crisp cyan outer rim glow on Earth sphere
             ctx.beginPath();
             ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -698,7 +749,6 @@
                     drawLightningPolyline(ctx, forkPts, arc.gold, alpha * 0.65, 0.85, 2.4, null);
                 }
             }
-
             for (let p = 0; p < PEDESTAL_LIGHTNING_ROOTS.length; p++) {
                 const root = PEDESTAL_LIGHTNING_ROOTS[p];
                 const wave = prefersReducedMotion ? 0.85 : (0.62 + 0.38 * Math.sin(timeSec * 1.9 + root.seed));
