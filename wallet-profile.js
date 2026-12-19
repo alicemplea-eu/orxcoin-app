@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v7.0)
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v7.1)
 // Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
@@ -25,52 +25,77 @@ window.orxWalletTokenDir = function (str) {
     });
 };
 
-window.toggleBottomNavForWalletModal = function (hide) {
+window.syncBottomNavWithTonModal = function () {
     const nav = document.querySelector('.bottom-nav');
-    if (nav) {
-        nav.style.display = hide ? 'none' : '';
+    if (!nav) return;
+    const modalOpen = Boolean(document.querySelector('[data-tc-modal="true"]'));
+    nav.style.display = modalOpen ? 'none' : '';
+};
+
+window.startTonModalDomWatcher = function () {
+    if (window._orxTonModalWatcherStarted) return;
+    window._orxTonModalWatcherStarted = true;
+    try {
+        const observer = new MutationObserver(function () {
+            window.syncBottomNavWithTonModal();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+};
+
+window.openExternalWalletUrlInTelegram = function (strUrl) {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !strUrl) return false;
+    if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(strUrl) && typeof tg.openTelegramLink === 'function') {
+        tg.openTelegramLink(strUrl);
+        return true;
     }
+    if (/^https?:\/\//i.test(strUrl) && typeof tg.openLink === 'function') {
+        tg.openLink(strUrl);
+        return true;
+    }
+    return false;
 };
 
 window.installTelegramWalletLinkBridge = function () {
     if (window._orxWalletLinkBridgeInstalled) return;
     window._orxWalletLinkBridgeInstalled = true;
     const origOpen = window.open;
+    const walletPattern = /tonkeeper|tonhub|mytonwallet|ton-connect|tonconnect|sendgrams|walt\.io|safepal|bitget|okx\.com|binance\.com|bybit|dewallet|tokenpocket|t\.me\/wallet/i;
+
     window.open = function (url, target, features) {
         const strUrl = String(url || '');
-        const tg = window.Telegram && window.Telegram.WebApp;
-        const isWalletLink = /tonkeeper|tonhub|mytonwallet|ton-connect|tonconnect|sendgrams|walt\.io|safepal|bitget|okx\.com|binance\.com|bybit|dewallet|tokenpocket/i.test(strUrl);
-        if (tg && isWalletLink && /^https?:\/\//i.test(strUrl)) {
-            if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(strUrl) && typeof tg.openTelegramLink === 'function') {
-                tg.openTelegramLink(strUrl);
-                return null;
-            }
-            if (typeof tg.openLink === 'function') {
-                tg.openLink(strUrl);
-                return null;
-            }
+        if (walletPattern.test(strUrl) && window.openExternalWalletUrlInTelegram(strUrl)) {
+            return null;
         }
         return typeof origOpen === 'function' ? origOpen.call(window, url, target, features) : null;
+    };
+
+    const origAnchorClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+        const href = String(this.href || '');
+        if (walletPattern.test(href) && window.openExternalWalletUrlInTelegram(href)) {
+            return;
+        }
+        return origAnchorClick.apply(this, arguments);
     };
 };
 
 window.initRoyalTonConnect = function () {
     try {
+        window.startTonModalDomWatcher();
         window.installTelegramWalletLinkBridge();
         if (window.tonConnectUI) return window.tonConnectUI;
         if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
             window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
                 manifestUrl: window.location.origin + '/tonconnect-manifest.json',
                 actionsConfiguration: {
+                    returnStrategy: 'back',
                     twaReturnUrl: 'https://t.me/ORXcoin_mine_bot/app'
                 }
             });
-            window.tonConnectUI.onModalStateChange(function (state) {
-                const isOpen = Boolean(state && state.status === 'opened');
-                window.toggleBottomNavForWalletModal(isOpen);
-            });
             window.tonConnectUI.onStatusChange(async function (walletInfo) {
-                window.toggleBottomNavForWalletModal(false);
+                window.syncBottomNavWithTonModal();
                 if (window.orxManualDisconnectLock) return;
                 if (walletInfo && walletInfo.account && walletInfo.account.address) {
                     await window.saveConnectedWalletToDB(walletInfo.account.address);
@@ -80,7 +105,6 @@ window.initRoyalTonConnect = function () {
     } catch (e) {}
     return window.tonConnectUI;
 };
-
 window.syncWalletFromServer = async function (userRecord) {
     if (!userRecord) return;
     if (!userRecord.wallet_address) {
@@ -107,15 +131,16 @@ window.connectSovereignWallet = async function () {
             }
             return;
         }
-        window.toggleBottomNavForWalletModal(true);
         await ui.openModal();
+        setTimeout(window.syncBottomNavWithTonModal, 50);
     } catch (err) {
-        window.toggleBottomNavForWalletModal(false);
+        window.syncBottomNavWithTonModal();
         if (typeof window.showRoyalError === 'function') {
             window.showRoyalError(window.orxWalletTr('wallet_connect_failed', 'Wallet connection cancelled or failed.'));
         }
     }
 };
+
 window.disconnectSovereignWallet = async function () {
     try {
         window.orxManualDisconnectLock = true;
@@ -170,7 +195,6 @@ window.saveConnectedWalletToDB = async function (address) {
         }
     }
 };
-
 window.applyRoyalLogoBadges = function () {
     const selectors = [
         '#topBarLogoBadge',
@@ -211,6 +235,7 @@ window.applyRoyalLogoBadges = function () {
         });
     });
 };
+
 window.formatShortWallet = function (addr) {
     if (!addr || typeof addr !== 'string') return '—';
     return addr.length <= 14 ? addr : (addr.slice(0, 6) + '...' + addr.slice(-6));
