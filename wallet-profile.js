@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.4)
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.5)
 // Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
@@ -33,9 +33,6 @@ window.initRoyalTonConnect = function () {
                 manifestUrl: window.location.origin + '/tonconnect-manifest.json',
                 actionsConfiguration: {
                     twaReturnUrl: 'https://t.me/ORXcoin_mine_bot/app'
-                },
-                uiPreferences: {
-                    zIndex: 999999
                 }
             });
             window.tonConnectUI.onStatusChange(async function (walletInfo) {
@@ -45,7 +42,9 @@ window.initRoyalTonConnect = function () {
                 }
             });
         }
-    } catch (e) {}
+    } catch (e) {
+        console.error('initRoyalTonConnect error:', e);
+    }
     return window.tonConnectUI;
 };
 
@@ -244,7 +243,6 @@ window.verifySovereignIdentity = async function () {
         const result = await ui.sendTransaction(tx);
         if (!result || !result.boc) throw new Error('Transaction rejected');
 
-        // Poll server verifier briefly so TON Mainnet indexer has time to confirm the TX
         let verifyRes = null;
         for (let attempt = 0; attempt < 3; attempt++) {
             if (attempt > 0) {
