@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.9)
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.3)
 // Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
@@ -25,65 +25,12 @@ window.orxWalletTokenDir = function (str) {
     });
 };
 
-window.applySafeModalLayerStyle = function () {
-    if (document.getElementById('orx-tc-modal-layer')) return;
-    const st = document.createElement('style');
-    st.id = 'orx-tc-modal-layer';
-    st.textContent = '[data-tc-modal="true"] { z-index: 99999 !important; }';
-    document.head.appendChild(st);
-};
-
-window.installTelegramWalletLinkBridge = function () {
-    if (window._orxWalletLinkBridgeInstalled) return;
-    window._orxWalletLinkBridgeInstalled = true;
-    const origOpen = window.open;
-    window.open = function (url, target, features) {
-        const strUrl = String(url || '');
-        const tg = window.Telegram && window.Telegram.WebApp;
-        const isWalletLink = /tonkeeper|tonhub|mytonwallet|ton-connect|tonconnect|sendgrams|walt\.io|safepal|bitget|okx\.com|binance\.com|bybit|dewallet|tokenpocket/i.test(strUrl);
-        if (tg && isWalletLink && /^https?:\/\//i.test(strUrl)) {
-            if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(strUrl) && typeof tg.openTelegramLink === 'function') {
-                tg.openTelegramLink(strUrl);
-                return null;
-            }
-            if (typeof tg.openLink === 'function') {
-                tg.openLink(strUrl);
-                return null;
-            }
-        }
-        return typeof origOpen === 'function' ? origOpen.call(window, url, target, features) : null;
-    };
-};
-
-window.bindTabSwitchWalletAutoClose = function () {
-    if (window._orxTabWalletCloseBound) return;
-    if (typeof window.switchTab === 'function') {
-        window._orxTabWalletCloseBound = true;
-        const origSwitchTab = window.switchTab;
-        window.switchTab = function () {
-            try {
-                if (window.tonConnectUI && typeof window.tonConnectUI.closeModal === 'function') {
-                    window.tonConnectUI.closeModal();
-                }
-            } catch (e) {}
-            return origSwitchTab.apply(this, arguments);
-        };
-    }
-};
-
 window.initRoyalTonConnect = function () {
     try {
-        window.applySafeModalLayerStyle();
-        window.installTelegramWalletLinkBridge();
-        window.bindTabSwitchWalletAutoClose();
         if (window.tonConnectUI) return window.tonConnectUI;
         if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
             window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-                manifestUrl: window.location.origin + '/tonconnect-manifest.json',
-                enableAndroidBackHandler: false,
-                actionsConfiguration: {
-                    twaReturnUrl: 'https://t.me/ORXcoin_mine_bot/app'
-                }
+                manifestUrl: window.location.origin + '/tonconnect-manifest.json'
             });
             window.tonConnectUI.onStatusChange(async function (walletInfo) {
                 if (window.orxManualDisconnectLock) return;
@@ -92,9 +39,7 @@ window.initRoyalTonConnect = function () {
                 }
             });
         }
-    } catch (e) {
-        console.error('initRoyalTonConnect error:', e);
-    }
+    } catch (e) {}
     return window.tonConnectUI;
 };
 
@@ -113,6 +58,7 @@ window.syncWalletFromServer = async function (userRecord) {
         window.syncProfileInputsFromUser();
     }
 };
+
 window.connectSovereignWallet = async function () {
     try {
         window.orxManualDisconnectLock = false;
@@ -130,7 +76,6 @@ window.connectSovereignWallet = async function () {
         }
     }
 };
-
 window.disconnectSovereignWallet = async function () {
     try {
         window.orxManualDisconnectLock = true;
@@ -293,6 +238,7 @@ window.verifySovereignIdentity = async function () {
         const result = await ui.sendTransaction(tx);
         if (!result || !result.boc) throw new Error('Transaction rejected');
 
+        // Poll server verifier briefly so TON Mainnet indexer has time to confirm the TX
         let verifyRes = null;
         for (let attempt = 0; attempt < 3; attempt++) {
             if (attempt > 0) {
