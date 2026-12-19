@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Profile Nickname, Avatar Presets/Upload, Stats & TON HODL Sync (v6.3)
+// ORXcoin ($ORX) - Profile Nickname, Avatar Presets/Upload, Stats & TON HODL Sync (v6.4)
 // Zero Client LocalStorage Caches & Zero Direct DB/TonAPI Calls
 // =========================================================================
 
@@ -101,7 +101,6 @@ window.enforceRoyalBrandAvatars = function () {
         }
     });
 };
-
 window.renderOrxProfileStatsGrid = function () {
     const user = window.currentUser || {};
     const balEl = document.getElementById('profileBalanceDisplay');
@@ -210,7 +209,6 @@ window.selectRoyalPresetAvatar = async function (presetSrc) {
     if (typeof window.playTaskTone === 'function') window.playTaskTone();
     if (typeof window.updateUI === 'function') window.updateUI();
 };
-
 window.syncProfileInputsFromUser = function () {
     const user = window.currentUser || {};
     const effectiveNick = user.nickname || '';
@@ -408,7 +406,8 @@ window.protectSpanTagsOnLanguageChange = function () {
             const res = await origSetLang.apply(this, arguments);
             savedSpans.forEach(function (spanHtmlList, el) {
                 if (el.querySelectorAll('span[dir="ltr"], .keep-ltr').length === 0) {
-                    el.innerHTML = el.textContent.trim() + ' ' + spanHtmlList.join(' ');
+                    const cleanText = el.textContent.replace(/\$ORX/gi, '').trim();
+                    el.innerHTML = cleanText + ' ' + spanHtmlList.join(' ');
                 }
             });
             window.enforceRoyalBrandAvatars();
