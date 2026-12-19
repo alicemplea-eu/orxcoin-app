@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Atomic Mining Actions & 7-Day Check-In (v6.3 - Part 2)
+// ORXcoin ($ORX) - Atomic Mining Actions & 7-Day Check-In (v6.4 - Part 2)
 // Sub-module for mining-core.js
 // =========================================================================
 
@@ -128,6 +128,47 @@ window.claimCompletedMiningSession = async function (captchaProof) {
         }
     }
 };
+window.formatDailyCheckInCountdown = function (ms) {
+    if (typeof window.formatCountdownMs === 'function') {
+        return window.formatCountdownMs(ms);
+    }
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    return [String(hrs).padStart(2, '0'), String(mins).padStart(2, '0'), String(secs).padStart(2, '0')].join(':');
+};
+
+window.updateDailyCheckInCountdownUI = function () {
+    const claimBtn = document.getElementById('dailyCheckInClaimBtn');
+    if (!claimBtn) return;
+
+    let cdWrap = document.getElementById('dailyCheckInCountdownWrap');
+    if (!cdWrap) {
+        cdWrap = document.createElement('div');
+        cdWrap.id = 'dailyCheckInCountdownWrap';
+        cdWrap.style.cssText = 'text-align:center;margin-top:8px;font-size:12px;font-weight:700;color:#ffd970;display:none;';
+        if (claimBtn.parentNode) {
+            claimBtn.parentNode.insertBefore(cdWrap, claimBtn.nextSibling);
+        }
+    }
+
+    const user = window.currentUser || {};
+    const now = (typeof window.getOrxServerNowMs === 'function') ? window.getOrxServerNowMs() : Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const lastClaim = parseInt(user.last_claim || 0, 10);
+    const remainingMs = lastClaim > 0 ? Math.max(0, (lastClaim + dayMs) - now) : 0;
+
+    if (remainingMs > 0) {
+        cdWrap.style.display = 'block';
+        cdWrap.innerHTML = '<span class="royal-task-timer-pill ltr-num" dir="ltr">⏱ ' + window.formatDailyCheckInCountdown(remainingMs) + '</span>';
+    } else {
+        cdWrap.style.display = 'none';
+        if (claimBtn.disabled && typeof window.renderDailySevenDaysGrid === 'function') {
+            window.renderDailySevenDaysGrid();
+        }
+    }
+};
 
 window.renderDailySevenDaysGrid = function () {
     const grid = document.getElementById('dailySevenDaysGrid');
@@ -175,6 +216,7 @@ window.renderDailySevenDaysGrid = function () {
         claimBtn.disabled = claimedToday;
         claimBtn.textContent = claimedToday ? ('✓ ' + window.orxCore2Tr('claimed', 'Claimed')) : window.orxCore2Tr('claim', 'CLAIM');
     }
+    window.updateDailyCheckInCountdownUI();
 };
 
 window.claimDailyCheckIn = async function () {
@@ -236,4 +278,5 @@ setInterval(function () {
             window.dispatchMiningFinishedNotification();
         }
     }
-}, 2000);
+    window.updateDailyCheckInCountdownUI();
+}, 1000);
