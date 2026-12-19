@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v7.1)
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v7.2)
 // Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
@@ -28,8 +28,20 @@ window.orxWalletTokenDir = function (str) {
 window.syncBottomNavWithTonModal = function () {
     const nav = document.querySelector('.bottom-nav');
     if (!nav) return;
-    const modalOpen = Boolean(document.querySelector('[data-tc-modal="true"]'));
-    nav.style.display = modalOpen ? 'none' : '';
+    let isOpen = false;
+    const tcRoots = document.querySelectorAll('tc-root, #tc-widget-root');
+    for (let i = 0; i < tcRoots.length; i++) {
+        const el = tcRoots[i];
+        if (el.querySelector('[data-tc-modal="true"], [data-tc-wallets-modal-container="true"], [role="dialog"]')) {
+            isOpen = true;
+            break;
+        }
+        if (el.shadowRoot && el.shadowRoot.querySelector('[data-tc-modal="true"], [data-tc-wallets-modal-container="true"], [role="dialog"]')) {
+            isOpen = true;
+            break;
+        }
+    }
+    nav.style.display = isOpen ? 'none' : '';
 };
 
 window.startTonModalDomWatcher = function () {
@@ -41,50 +53,12 @@ window.startTonModalDomWatcher = function () {
         });
         observer.observe(document.body, { childList: true, subtree: true });
     } catch (e) {}
-};
-
-window.openExternalWalletUrlInTelegram = function (strUrl) {
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (!tg || !strUrl) return false;
-    if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(strUrl) && typeof tg.openTelegramLink === 'function') {
-        tg.openTelegramLink(strUrl);
-        return true;
-    }
-    if (/^https?:\/\//i.test(strUrl) && typeof tg.openLink === 'function') {
-        tg.openLink(strUrl);
-        return true;
-    }
-    return false;
-};
-
-window.installTelegramWalletLinkBridge = function () {
-    if (window._orxWalletLinkBridgeInstalled) return;
-    window._orxWalletLinkBridgeInstalled = true;
-    const origOpen = window.open;
-    const walletPattern = /tonkeeper|tonhub|mytonwallet|ton-connect|tonconnect|sendgrams|walt\.io|safepal|bitget|okx\.com|binance\.com|bybit|dewallet|tokenpocket|t\.me\/wallet/i;
-
-    window.open = function (url, target, features) {
-        const strUrl = String(url || '');
-        if (walletPattern.test(strUrl) && window.openExternalWalletUrlInTelegram(strUrl)) {
-            return null;
-        }
-        return typeof origOpen === 'function' ? origOpen.call(window, url, target, features) : null;
-    };
-
-    const origAnchorClick = HTMLAnchorElement.prototype.click;
-    HTMLAnchorElement.prototype.click = function () {
-        const href = String(this.href || '');
-        if (walletPattern.test(href) && window.openExternalWalletUrlInTelegram(href)) {
-            return;
-        }
-        return origAnchorClick.apply(this, arguments);
-    };
+    setInterval(window.syncBottomNavWithTonModal, 350);
 };
 
 window.initRoyalTonConnect = function () {
     try {
         window.startTonModalDomWatcher();
-        window.installTelegramWalletLinkBridge();
         if (window.tonConnectUI) return window.tonConnectUI;
         if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
             window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
@@ -100,11 +74,20 @@ window.initRoyalTonConnect = function () {
                 if (walletInfo && walletInfo.account && walletInfo.account.address) {
                     await window.saveConnectedWalletToDB(walletInfo.account.address);
                 }
+            }, function (err) {
+                if (typeof window.showRoyalError === 'function' && err && err.message) {
+                    window.showRoyalError(err.message);
+                }
             });
         }
-    } catch (e) {}
+    } catch (e) {
+        if (typeof window.showRoyalError === 'function' && e && e.message) {
+            window.showRoyalError(e.message);
+        }
+    }
     return window.tonConnectUI;
 };
+
 window.syncWalletFromServer = async function (userRecord) {
     if (!userRecord) return;
     if (!userRecord.wallet_address) {
@@ -131,16 +114,18 @@ window.connectSovereignWallet = async function () {
             }
             return;
         }
+        if (ui.connected && (!window.currentUser || !window.currentUser.wallet_address)) {
+            try { await ui.disconnect(); } catch (e) {}
+        }
         await ui.openModal();
-        setTimeout(window.syncBottomNavWithTonModal, 50);
+        window.syncBottomNavWithTonModal();
     } catch (err) {
         window.syncBottomNavWithTonModal();
         if (typeof window.showRoyalError === 'function') {
-            window.showRoyalError(window.orxWalletTr('wallet_connect_failed', 'Wallet connection cancelled or failed.'));
+            window.showRoyalError((err && err.message) || window.orxWalletTr('wallet_connect_failed', 'Wallet connection cancelled or failed.'));
         }
     }
 };
-
 window.disconnectSovereignWallet = async function () {
     try {
         window.orxManualDisconnectLock = true;
@@ -195,6 +180,7 @@ window.saveConnectedWalletToDB = async function (address) {
         }
     }
 };
+
 window.applyRoyalLogoBadges = function () {
     const selectors = [
         '#topBarLogoBadge',
@@ -235,7 +221,6 @@ window.applyRoyalLogoBadges = function () {
         });
     });
 };
-
 window.formatShortWallet = function (addr) {
     if (!addr || typeof addr !== 'string') return '—';
     return addr.length <= 14 ? addr : (addr.slice(0, 6) + '...' + addr.slice(-6));
