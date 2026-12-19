@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.6)
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.7)
 // Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
@@ -25,17 +25,16 @@ window.orxWalletTokenDir = function (str) {
     });
 };
 
-window.ensureTonConnectTopLayer = function () {
-    if (document.getElementById('orx-tc-zfix')) return;
-    const style = document.createElement('style');
-    style.id = 'orx-tc-zfix';
-    style.textContent = 'tc-root, #tc-widget-root, [data-tc-modal="true"] { z-index: 2147483647 !important; position: relative; }';
-    document.head.appendChild(style);
+window.toggleBottomNavForWalletModal = function (hide) {
+    const nav = document.querySelector('.bottom-nav');
+    if (nav) {
+        nav.style.visibility = hide ? 'hidden' : 'visible';
+        nav.style.pointerEvents = hide ? 'none' : 'auto';
+    }
 };
 
 window.initRoyalTonConnect = function () {
     try {
-        window.ensureTonConnectTopLayer();
         if (window.tonConnectUI) return window.tonConnectUI;
         if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
             window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
@@ -44,7 +43,12 @@ window.initRoyalTonConnect = function () {
                     twaReturnUrl: 'https://t.me/ORXcoin_mine_bot/app'
                 }
             });
+            window.tonConnectUI.onModalStateChange(function (state) {
+                const isOpen = Boolean(state && state.status === 'opened');
+                window.toggleBottomNavForWalletModal(isOpen);
+            });
             window.tonConnectUI.onStatusChange(async function (walletInfo) {
+                window.toggleBottomNavForWalletModal(false);
                 if (window.orxManualDisconnectLock) return;
                 if (walletInfo && walletInfo.account && walletInfo.account.address) {
                     await window.saveConnectedWalletToDB(walletInfo.account.address);
@@ -83,8 +87,10 @@ window.connectSovereignWallet = async function () {
             }
             return;
         }
+        window.toggleBottomNavForWalletModal(true);
         await ui.openModal();
     } catch (err) {
+        window.toggleBottomNavForWalletModal(false);
         if (typeof window.showRoyalError === 'function') {
             window.showRoyalError(window.orxWalletTr('wallet_connect_failed', 'Wallet connection cancelled or failed.'));
         }
