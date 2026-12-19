@@ -1,5 +1,5 @@
 // =========================================================================
-// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.3)
+// ORXcoin ($ORX) - Sovereign Wallet, Disconnect Sync & Invite Utils (v6.4)
 // Zero Direct DB Writes: All Wallet Actions & TX Verification via hyper-worker
 // =========================================================================
 
@@ -30,7 +30,13 @@ window.initRoyalTonConnect = function () {
         if (window.tonConnectUI) return window.tonConnectUI;
         if (window.TON_CONNECT_UI && typeof window.TON_CONNECT_UI.TonConnectUI === 'function') {
             window.tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-                manifestUrl: window.location.origin + '/tonconnect-manifest.json'
+                manifestUrl: window.location.origin + '/tonconnect-manifest.json',
+                actionsConfiguration: {
+                    twaReturnUrl: 'https://t.me/ORXcoin_mine_bot/app'
+                },
+                uiPreferences: {
+                    zIndex: 999999
+                }
             });
             window.tonConnectUI.onStatusChange(async function (walletInfo) {
                 if (window.orxManualDisconnectLock) return;
@@ -76,7 +82,6 @@ window.connectSovereignWallet = async function () {
         }
     }
 };
-
 window.disconnectSovereignWallet = async function () {
     try {
         window.orxManualDisconnectLock = true;
@@ -172,7 +177,6 @@ window.applyRoyalLogoBadges = function () {
         });
     });
 };
-
 window.formatShortWallet = function (addr) {
     if (!addr || typeof addr !== 'string') return '—';
     return addr.length <= 14 ? addr : (addr.slice(0, 6) + '...' + addr.slice(-6));
