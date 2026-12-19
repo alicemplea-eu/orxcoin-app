@@ -1,9 +1,9 @@
 // =========================================================================
-// ORXcoin ($ORX) - AdsGram (64453) & Royal Audio Feedback Engine (v6.4)
+// ORXcoin ($ORX) - AdsGram (66488) & Royal Audio Feedback Engine (v6.4)
 // Part 1: Gate Welcome Fanfare, BGM, Reward Audio, Task Tone & Error Banner
 // =========================================================================
 
-window.ORX_ADSGRAM_BLOCK_ID = '64453';
+window.ORX_ADSGRAM_BLOCK_ID = '66488';
 window.orxAudioMuted = false;
 window.orxAudioUnlocked = false;
 window.orxAudioBlocked = false;
@@ -62,7 +62,6 @@ window.unlockAudioContextSilently = function () {
         return Promise.resolve();
     }
 };
-
 window.showAudioUnlockPrompt = function () {
     const gate = document.getElementById('royalGateOverlay');
     const gateSettled = !gate || (gate.style && gate.style.display === 'none') || Boolean(window.orxGateSettled);
@@ -142,7 +141,6 @@ window.fadeInOrxBgm = function (targetVol) {
                 }
             }, 50);
         };
-
         if (bgm.paused) {
             const p = bgm.play();
             if (p && typeof p.then === 'function') {
@@ -209,7 +207,6 @@ window.playRoyalGateAudioSequence = function (onAudioStarted) {
             bgm.volume = 0;
         }
     } catch (e) {}
-
     // Silently prime BGM within the user tap gesture so mobile WebView permits delayed handoff
     try {
         if (bgm && !window._orxBgmPrimed) {
@@ -287,7 +284,6 @@ window.playRoyalGateAudioSequence = function (onAudioStarted) {
                 }
             }, stepMs);
         }, fadeStartMs);
-
         window._orxWelcomeSyncTimer = setTimeout(function () {
             handoffToBgm();
         }, syncDurationMs);
@@ -362,7 +358,6 @@ window.playRewardSound = function () {
         players.reward.play().catch(function () {});
     } catch (e) {}
 };
-
 window.playTaskTone = function () {
     if (window.orxAudioMuted) return;
     try {
